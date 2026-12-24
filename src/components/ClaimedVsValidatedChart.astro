@@ -176,7 +176,8 @@ const hasAny = Object.values(datasets).some((rows) => rows.length > 0);
       const values = rows.flatMap((r) => [r.claimed, r.validated].filter((v): v is number => v != null));
       const maxV = Math.max(suite.scale_max * 0.15, ...values) * 1.12;
       const rowH = compact ? 58 : 64;
-      const pad = { l: 148, r: 88, t: 16, b: 28 };
+      // Bottom pad leaves ~20px between tick numbers and the axis title
+      const pad = { l: 148, r: 88, t: 16, b: 48 };
       const W = 760;
       const H = pad.t + pad.b + rows.length * rowH;
 
@@ -277,16 +278,18 @@ const hasAny = Object.values(datasets).some((rows) => rows.length > 0);
         })
         .join("");
 
+      const tickY = H - pad.b + 14;
+      const axisTitleY = tickY + 20;
       chartEl.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Claimed versus validated ${suite.axis}">
           <rect x="0" y="0" width="${W}" height="${H}" fill="#0b261d"/>
           ${gridXs
             .map(
               (x) =>
-                `<line x1="${xScale(x)}" y1="${pad.t}" x2="${xScale(x)}" y2="${H - pad.b}" stroke="#14382c"/><text x="${xScale(x)}" y="${H - 8}" text-anchor="middle" fill="#6f8f80" font-size="11" font-family="IBM Plex Mono, monospace">${suite.unit === "tok/s" ? x.toFixed(0) : formatVal(x, suite)}</text>`
+                `<line x1="${xScale(x)}" y1="${pad.t}" x2="${xScale(x)}" y2="${H - pad.b}" stroke="#14382c"/><text x="${xScale(x)}" y="${tickY}" text-anchor="middle" fill="#6f8f80" font-size="11" font-family="IBM Plex Mono, monospace">${suite.unit === "tok/s" ? x.toFixed(0) : formatVal(x, suite)}</text>`
             )
             .join("")}
-          <text x="${W / 2}" y="${H - 2}" text-anchor="middle" fill="#9cb7aa" font-size="11">${suite.axis}</text>
+          <text x="${W / 2}" y="${axisTitleY}" text-anchor="middle" fill="#9cb7aa" font-size="11">${suite.axis}</text>
           ${body}
         </svg>`;
     }

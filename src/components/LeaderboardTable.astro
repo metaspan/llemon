@@ -30,7 +30,7 @@ const { rows, ranked = true, emptyMessage = "No entries in this tier." } = Astro
       <table class="data leaderboard-table">
         <thead>
           <tr>
-            {ranked && <th scope="col">#</th>}
+            {ranked && <th scope="col" class="col-rank">#</th>}
             <th scope="col">Recipe</th>
             <th scope="col">Quant</th>
             <th scope="col">Author</th>
@@ -68,7 +68,7 @@ const { rows, ranked = true, emptyMessage = "No entries in this tier." } = Astro
                 data-gate-pass={row.qualityPass ? "1" : "0"}
                 data-reasoning={run?.quality.reasoning_10 ?? ""}
               >
-                {ranked && <td class="mono muted">{i + 1}</td>}
+                {ranked && <td class="mono muted col-rank">{i + 1}</td>}
                 <td>
                   <a class="recipe-link" href={`${SITE_BASE}recipes/${row.recipe.id}/`}>
                     {row.recipe.title}
@@ -168,7 +168,7 @@ const { rows, ranked = true, emptyMessage = "No entries in this tier." } = Astro
                     <span class="muted">—</span>
                   )}
                 </td>
-                <td style="min-width:9rem">
+                <td>
                   <MemoryBar peakGib={run?.memory.peak_gib} headroomGib={run?.memory.headroom_128g_gib} />
                 </td>
               </tr>
