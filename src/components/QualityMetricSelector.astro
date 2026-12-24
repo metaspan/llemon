@@ -1,0 +1,35 @@
+---
+import { qualityMetricOptions, DEFAULT_QUALITY_METRIC } from "../lib/data";
+
+interface Props {
+  id?: string;
+  /** Compact label above the control */
+  caption?: string;
+}
+
+const { id = "quality-metric", caption = "Quality metric" } = Astro.props;
+const options = qualityMetricOptions();
+const defaultId = options.some((o) => o.id === DEFAULT_QUALITY_METRIC)
+  ? DEFAULT_QUALITY_METRIC
+  : options[0]?.id ?? "reasoning-10";
+---
+
+<div class="quality-metric" data-quality-metric-root>
+  <label class="quality-metric-label" for={id}>{caption}</label>
+  <select id={id} class="quality-metric-select" data-quality-metric-select>
+    {
+      options.map((opt) => {
+        const coverageLabel =
+          opt.coverage > 0 ? `${opt.coverage}` : "0 — ready";
+        return (
+          <option value={opt.id} selected={opt.id === defaultId} data-coverage={opt.coverage}>
+            {opt.label} ({coverageLabel})
+          </option>
+        );
+      })
+    }
+  </select>
+  <p class="quality-metric-hint muted" data-quality-metric-hint>
+    Switch Y-axis and leaderboard Quality column. Suites with 0 runs stay empty until measured.
+  </p>
+</div>

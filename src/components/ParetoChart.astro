@@ -1,5 +1,12 @@
 ---
 import type { LeaderboardRow } from "../lib/types";
+import {
+  benchmarks,
+  DEFAULT_QUALITY_METRIC,
+  measurementFor,
+  suiteAxisLabel,
+  suiteCoverageCount,
+} from "../lib/data";
 
 interface Props {
   rows: LeaderboardRow[];
@@ -7,13 +14,29 @@ interface Props {
 
 const { rows } = Astro.props;
 
+const suiteMeta = benchmarks.map((s) => ({
+  id: s.id,
+  name: s.name,
+  axis: suiteAxisLabel(s),
+  unit: s.unit,
+  scale_min: s.scale_min,
+  scale_max: s.scale_max,
+  coverage: suiteCoverageCount(s.id),
+}));
+
 const points = rows
   .filter((r) => r.primaryRun && r.qualityPass)
   .map((r) => {
     const run = r.primaryRun!;
+    const scores: Record<string, number | null> = {};
+    for (const suite of benchmarks) {
+      if (suite.category === "throughput") continue;
+      scores[suite.id] = measurementFor(run, suite.id, "validated")?.score ?? null;
+    }
     return {
       id: r.recipe.id,
       title: r.recipe.title,
+      quant: r.recipe.quant_label,
       short:
         r.recipe.editorial.status === "resident"
           ? "REXL3"
@@ -22,7 +45,7 @@ const points = rows
             : r.engine.name === "TensorFold"
               ? "TensorFold"
               : r.engine.name,
-      reasoning: run.quality.reasoning_10 ?? 0,
+      scores,
       prose1: run.throughput.prose_1_tps ?? null,
       code1: run.throughput.code_1_tps ?? null,
       prose4: run.throughput.prose_4_tps ?? null,
@@ -38,7 +61,12 @@ const points = rows
     <h2 id="pareto-heading">Quality vs Speed</h2>
     <p>Tier 1 measured · quality pass only · interactive Pareto</p>
   </div>
-  <div class="pareto-wrap">
+  <div
+    class="pareto-wrap"
+    data-pareto-root-wrap
+    data-default-metric={DEFAULT_QUALITY_METRIC}
+    data-suites={JSON.stringify(suiteMeta)}
+  >
     <div class="controls" role="group" aria-label="Chart metric toggles">
       <button type="button" data-streams="1" aria-pressed="true">1-stream</button>
       <button type="button" data-streams="4" aria-pressed="false">4-stream</button>
@@ -46,18 +74,29 @@ const points = rows
       <button type="button" data-metric="code" aria-pressed="false">Code</button>
     </div>
     <div id="pareto-root" data-points={JSON.stringify(points)}></div>
-    <p class="muted" style="margin:0.75rem 0 0;font-size:0.85rem">
-      X = tokens/s · Y = reasoning /10 · Points link to recipe detail.
+    <p class="muted" style="margin:0.75rem 0 0;font-size:0.85rem" data-pareto-caption>
+      X = tokens/s · Y = {suiteAxisLabel(benchmarks.find((b) => b.id === DEFAULT_QUALITY_METRIC)!)} · Points link to recipe detail.
     </p>
   </div>
 </section>
 
 <script>
+  type SuiteMeta = {
+    id: string;
+    name: string;
+    axis: string;
+    unit: string;
+    scale_min: number;
+    scale_max: number;
+    coverage: number;
+  };
+
   type Point = {
     id: string;
     title: string;
+    quant: string;
     short: string;
-    reasoning: number;
+    scores: Record<string, number | null>;
     prose1: number | null;
     code1: number | null;
     prose4: number | null;
@@ -67,12 +106,16 @@ const points = rows
   };
 
   const root = document.getElementById("pareto-root");
-  if (root) {
+  const wrap = document.querySelector<HTMLElement>("[data-pareto-root-wrap]");
+  if (root && wrap) {
     const points = JSON.parse(root.dataset.points || "[]") as Point[];
-    const wrap = root.closest(".pareto-wrap")!;
+    const suites = JSON.parse(wrap.dataset.suites || "[]") as SuiteMeta[];
+    const suiteById = new Map(suites.map((s) => [s.id, s]));
     let streams: "1" | "4" = "1";
     let metric: "prose" | "code" = "prose";
+    let qualityMetric = wrap.dataset.defaultMetric || "reasoning-10";
     const base = import.meta.env.BASE_URL;
+    const caption = wrap.querySelector<HTMLElement>("[data-pareto-caption]");
 
     function speedOf(p: Point): number | null {
       if (streams === "1") return metric === "prose" ? p.prose1 : p.code1;
@@ -80,22 +123,72 @@ const points = rows
       return p.code4 ?? p.conc8;
     }
 
+    function activeSuite(): SuiteMeta {
+      return (
+        suiteById.get(qualityMetric) ?? {
+          id: qualityMetric,
+          name: qualityMetric,
+          axis: qualityMetric,
+          unit: "score",
+          scale_min: 0,
+          scale_max: 10,
+          coverage: 0,
+        }
+      );
+    }
+
+    function formatScore(score: number, suite: SuiteMeta): string {
+      if (suite.unit === "%") return `${score}%`;
+      if (suite.unit === "/10" || suite.unit === "/12") return `${score}/${suite.scale_max}`;
+      return String(score);
+    }
+
     function render() {
+      const suite = activeSuite();
+      if (caption) {
+        caption.textContent = `X = tokens/s · Y = ${suite.axis} · Points link to recipe detail.`;
+      }
+
       const usable = points
-        .map((p) => ({ ...p, speed: speedOf(p) }))
-        .filter((p) => p.speed != null) as Array<Point & { speed: number }>;
+        .map((p) => ({
+          ...p,
+          speed: speedOf(p),
+          quality: p.scores[suite.id] ?? null,
+        }))
+        .filter((p) => p.speed != null && p.quality != null) as Array<
+        Point & { speed: number; quality: number }
+      >;
 
       const W = 720;
       const H = 360;
-      const pad = { l: 48, r: 24, t: 24, b: 44 };
-      const maxX = Math.max(40, ...usable.map((p) => p.speed)) * 1.12;
-      const minY = 0;
-      const maxY = 10;
-      const xScale = (v: number) => pad.l + (v / maxX) * (W - pad.l - pad.r);
-      const yScale = (v: number) => pad.t + (1 - (v - minY) / (maxY - minY)) * (H - pad.t - pad.b);
+      const pad = { l: 52, r: 24, t: 24, b: 44 };
 
-      const gridYs = [0, 2, 4, 6, 8, 10];
+      if (usable.length === 0) {
+        const msg =
+          suite.coverage === 0
+            ? `No verified ${suite.name} runs yet — suite is registered and ready to populate.`
+            : `No Tier 1 points have a verified ${suite.name} measurement.`;
+        root.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Empty quality versus speed chart">
+            <rect x="0" y="0" width="${W}" height="${H}" fill="#0b261d"/>
+            <text x="${W / 2}" y="${H / 2 - 8}" text-anchor="middle" fill="#facc15" font-size="15" font-family="IBM Plex Sans, sans-serif">${suite.axis}</text>
+            <text x="${W / 2}" y="${H / 2 + 18}" text-anchor="middle" fill="#9cb7aa" font-size="13" font-family="IBM Plex Sans, sans-serif">${msg}</text>
+          </svg>`;
+        return;
+      }
+
+      const maxX = Math.max(40, ...usable.map((p) => p.speed)) * 1.12;
+      const minY = suite.scale_min;
+      const maxY = suite.scale_max;
+      const xScale = (v: number) => pad.l + (v / maxX) * (W - pad.l - pad.r);
+      const yScale = (v: number) => pad.t + (1 - (v - minY) / (maxY - minY || 1)) * (H - pad.t - pad.b);
+
+      const steps = suite.unit === "%" ? [0, 25, 50, 75, 100] : suite.scale_max <= 12
+        ? Array.from({ length: Math.floor(suite.scale_max) + 1 }, (_, i) => i)
+        : [0, 0.25, 0.5, 0.75, 1].map((t) => minY + t * (maxY - minY));
+      const gridYs = steps.filter((y) => y >= minY && y <= maxY);
       const gridXs = [0, 0.25, 0.5, 0.75, 1].map((t) => t * maxX);
+      const yTick = (y: number) => (suite.unit === "%" ? `${y}` : String(y));
 
       root.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Quality versus speed scatter plot">
@@ -103,7 +196,7 @@ const points = rows
           ${gridYs
             .map(
               (y) =>
-                `<line x1="${pad.l}" y1="${yScale(y)}" x2="${W - pad.r}" y2="${yScale(y)}" stroke="#14382c"/><text x="${pad.l - 8}" y="${yScale(y) + 4}" text-anchor="end" fill="#6f8f80" font-size="11" font-family="IBM Plex Mono, monospace">${y}</text>`
+                `<line x1="${pad.l}" y1="${yScale(y)}" x2="${W - pad.r}" y2="${yScale(y)}" stroke="#14382c"/><text x="${pad.l - 8}" y="${yScale(y) + 4}" text-anchor="end" fill="#6f8f80" font-size="11" font-family="IBM Plex Mono, monospace">${yTick(y)}</text>`
             )
             .join("")}
           ${gridXs
@@ -113,7 +206,7 @@ const points = rows
             )
             .join("")}
           <text x="${W / 2}" y="${H - 2}" text-anchor="middle" fill="#9cb7aa" font-size="12">tok/s (${streams}-stream ${metric})</text>
-          <text x="14" y="${H / 2}" fill="#9cb7aa" font-size="12" transform="rotate(-90 14 ${H / 2})">reasoning /10</text>
+          <text x="14" y="${H / 2}" fill="#9cb7aa" font-size="12" transform="rotate(-90 14 ${H / 2})">${suite.axis}</text>
           ${(() => {
             type Box = { left: number; right: number; top: number; bottom: number };
             const placed: Box[] = [];
@@ -125,20 +218,18 @@ const points = rows
             const inBounds = (b: Box) =>
               b.left >= pad.l && b.right <= W - pad.r && b.top >= pad.t && b.bottom <= H - pad.b;
 
-            // Place left-to-right so nearby same-y points (e.g. ALDRISE @67.9 / REXL3 @74.2) get opposite sides
-            const ordered = [...usable].sort((a, b) => a.speed - b.speed || a.reasoning - b.reasoning);
+            const ordered = [...usable].sort((a, b) => a.speed - b.speed || a.quality - b.quality);
 
             return ordered
               .map((p, idx) => {
                 const cx = xScale(p.speed);
-                const cy = yScale(p.reasoning);
+                const cy = yScale(p.quality);
                 const href = `${base}${p.href}`;
                 const tw = Math.max(28, p.short.length * charW);
-                // Prefer outward labels when a same-band neighbor sits close on x
                 const neighbor = ordered.find(
                   (o, j) =>
                     j !== idx &&
-                    Math.abs(o.reasoning - p.reasoning) < 0.6 &&
+                    Math.abs(o.quality - p.quality) < (maxY - minY) * 0.06 &&
                     Math.abs(o.speed - p.speed) < maxX * 0.2
                 );
                 const preferLeft = neighbor != null && neighbor.speed > p.speed;
@@ -152,11 +243,11 @@ const points = rows
 
                 let chosen: { x: number; y: number; anchor: string } | null = null;
                 for (const c of candidates) {
-                  const left =
+                  const leftEdge =
                     c.anchor === "end" ? c.x - tw : c.anchor === "middle" ? c.x - tw / 2 : c.x;
                   const box: Box = {
-                    left,
-                    right: left + tw,
+                    left: leftEdge,
+                    right: leftEdge + tw,
                     top: c.y - labelH + 2,
                     bottom: c.y + 2,
                   };
@@ -169,19 +260,18 @@ const points = rows
                   break;
                 }
                 if (!chosen) {
-                  // Fallback: stack above the point, clear of prior labels
                   let y = cy - 16;
                   for (let n = 0; n < 8; n++) {
-                    const left = Math.min(Math.max(cx - tw / 2, pad.l), W - pad.r - tw);
+                    const leftEdge = Math.min(Math.max(cx - tw / 2, pad.l), W - pad.r - tw);
                     const box: Box = {
-                      left,
-                      right: left + tw,
+                      left: leftEdge,
+                      right: leftEdge + tw,
                       top: y - labelH + 2,
                       bottom: y + 2,
                     };
                     if (inBounds(box) && !placed.some((q) => overlaps(box, q))) {
                       placed.push(box);
-                      chosen = { x: left + tw / 2, y, anchor: "middle" };
+                      chosen = { x: leftEdge + tw / 2, y, anchor: "middle" };
                       break;
                     }
                     y -= 16;
@@ -189,7 +279,9 @@ const points = rows
                   if (!chosen) chosen = { x: cx + gap, y: cy + 4, anchor: "start" };
                 }
 
-                return `<a href="${href}"><circle cx="${cx}" cy="${cy}" r="7" fill="#facc15" stroke="#061a14" stroke-width="2"><title>${p.title} — ${p.reasoning}/10 @ ${p.speed.toFixed(1)} tok/s</title></circle><text x="${chosen.x}" y="${chosen.y}" text-anchor="${chosen.anchor}" fill="#f3f7f4" font-size="12" font-family="IBM Plex Sans, sans-serif">${p.short}</text></a>`;
+                const scoreLabel = formatScore(p.quality, suite);
+                const tip = `${p.title} · ${p.quant} — ${scoreLabel} @ ${p.speed.toFixed(1)} tok/s`;
+                return `<a href="${href}"><circle cx="${cx}" cy="${cy}" r="7" fill="#facc15" stroke="#061a14" stroke-width="2"><title>${tip}</title></circle><text x="${chosen.x}" y="${chosen.y}" text-anchor="${chosen.anchor}" fill="#f3f7f4" font-size="12" font-family="IBM Plex Sans, sans-serif">${p.short}</text></a>`;
               })
               .join("");
           })()}
@@ -214,6 +306,12 @@ const points = rows
         render();
       });
     });
+
+    window.addEventListener("llemon:quality-metric", ((e: CustomEvent<{ id: string }>) => {
+      qualityMetric = e.detail.id;
+      render();
+    }) as EventListener);
+
     render();
   }
 </script>

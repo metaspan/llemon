@@ -1,0 +1,48 @@
+---
+import type { Recipe } from "../lib/types";
+
+interface Props {
+  recipe: Recipe;
+}
+
+const { recipe } = Astro.props;
+const { how_it_works, tricks, compromises } = recipe.editorial;
+---
+
+<section class="section" aria-labelledby="engineering-heading">
+  <div class="section-head">
+    <h2 id="engineering-heading">Engineering analysis</h2>
+    <p>How it works · tricks · compromises · facts from this catalog only</p>
+  </div>
+
+  <div class="engineering-grid">
+    <article class="engineering-panel engineering-how">
+      <h3>How it works</h3>
+      <p>{how_it_works}</p>
+    </article>
+
+    <article class="engineering-panel engineering-tricks">
+      <h3>Tricks / What’s new</h3>
+      <ul>
+        {tricks.map((t) => (
+          <li>{t}</li>
+        ))}
+      </ul>
+    </article>
+
+    <article class="engineering-panel engineering-compromises">
+      <h3>Compromises</h3>
+      {
+        compromises.length === 0 ? (
+          <p class="muted">No material compromises logged for this recipe.</p>
+        ) : (
+          <ul>
+            {compromises.map((c) => (
+              <li>{c}</li>
+            ))}
+          </ul>
+        )
+      }
+    </article>
+  </div>
+</section>

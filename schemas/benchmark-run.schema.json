@@ -18,6 +18,7 @@
     "tested_by",
     "is_primary",
     "quality",
+    "measurements",
     "throughput",
     "latency",
     "memory",
@@ -47,6 +48,39 @@
         "cot_10": { "type": ["integer", "null"], "minimum": 0, "maximum": 10 },
         "gsm8k_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
         "notes": { "type": ["string", "null"] }
+      }
+    },
+    "measurements": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["benchmark_id", "score", "provenance"],
+        "properties": {
+          "benchmark_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
+          "score": { "type": "number" },
+          "max_score": { "type": ["number", "null"] },
+          "unit": {
+            "type": ["string", "null"],
+            "enum": ["%", "/10", "/12", "score", "tok/s", null]
+          },
+          "provenance": {
+            "type": "string",
+            "enum": ["validated", "claimed"]
+          },
+          "source_url": {
+            "type": ["string", "null"],
+            "format": "uri"
+          },
+          "subset": { "type": ["string", "null"] },
+          "harness_version": { "type": ["string", "null"] },
+          "notes": { "type": ["string", "null"] }
+        }
       }
     },
     "throughput": {

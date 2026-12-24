@@ -3,7 +3,7 @@
  * Build-time validation: JSON Schema + referential integrity for LLemon data.
  * Versions must resolve to upstream engine/model version entries — never invented.
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
@@ -33,6 +33,7 @@ const schemaMap = {
   engines: "engine.schema.json",
   recipes: "recipe.schema.json",
   runs: "benchmark-run.schema.json",
+  benchmarks: "benchmark-suite.schema.json",
   changelog: "changelog-entry.schema.json",
 };
 
@@ -46,6 +47,7 @@ const models = loadJson(join(dataDir, "models.json"));
 const engines = loadJson(join(dataDir, "engines.json"));
 const recipes = loadJson(join(dataDir, "recipes.json"));
 const runs = loadJson(join(dataDir, "runs.json"));
+const benchmarks = loadJson(join(dataDir, "benchmarks.json"));
 const changelog = loadJson(join(dataDir, "changelog.json"));
 
 const errors = [];
@@ -69,12 +71,14 @@ validateCollection("models", models, validators.models);
 validateCollection("engines", engines, validators.engines);
 validateCollection("recipes", recipes, validators.recipes);
 validateCollection("runs", runs, validators.runs);
+validateCollection("benchmarks", benchmarks, validators.benchmarks);
 validateCollection("changelog", changelog, validators.changelog);
 
 const authorById = new Map(authors.map((a) => [a.id, a]));
 const modelById = new Map(models.map((m) => [m.id, m]));
 const engineById = new Map(engines.map((e) => [e.id, e]));
 const recipeById = new Map(recipes.map((r) => [r.id, r]));
+const benchmarkById = new Map(benchmarks.map((b) => [b.id, b]));
 
 function uniqueIds(items, label) {
   const seen = new Set();
@@ -90,6 +94,13 @@ uniqueIds(models, "model");
 uniqueIds(engines, "engine");
 uniqueIds(recipes, "recipe");
 uniqueIds(runs, "run");
+uniqueIds(benchmarks, "benchmark");
+
+for (const suite of benchmarks) {
+  if (suite.scale_max < suite.scale_min) {
+    errors.push(`Benchmark ${suite.id}: scale_max must be >= scale_min`);
+  }
+}
 
 for (const model of models) {
   const versions = new Set();
@@ -150,8 +161,6 @@ for (const run of runs) {
   } else {
     const recipe = recipeById.get(run.recipe_id);
     if (run.recipe_version !== recipe.version) {
-      // Allow historical runs pinned to prior recipe versions only if they match recipe.version for Phase 1
-      // Primary invariant: recipe_version must equal the recipe's declared upstream version for seed data
       if (run.is_primary && run.recipe_version !== recipe.version) {
         errors.push(
           `Run ${run.id}: primary run recipe_version "${run.recipe_version}" != recipe.version "${recipe.version}"`
@@ -179,8 +188,46 @@ for (const run of runs) {
   }
 
   if (!authorById.has(run.tested_by) && run.tested_by !== "metaspan") {
-    // tested_by should resolve to an author id when possible
     errors.push(`Run ${run.id}: tested_by "${run.tested_by}" is not a known author id`);
+  }
+
+  if (!Array.isArray(run.measurements)) {
+    errors.push(`Run ${run.id}: measurements must be an array`);
+  } else {
+    const seenKey = new Set();
+    for (const [mi, m] of run.measurements.entries()) {
+      if (!benchmarkById.has(m.benchmark_id)) {
+        errors.push(
+          `Run ${run.id}: measurements[${mi}].benchmark_id "${m.benchmark_id}" not in benchmarks.json`
+        );
+        continue;
+      }
+      if (m.provenance !== "validated" && m.provenance !== "claimed") {
+        errors.push(
+          `Run ${run.id}: measurements[${mi}].provenance must be "validated" or "claimed"`
+        );
+      }
+      // source_url is optional but preferred for claimed entries (links back to upstream post/repo)
+      const key = `${m.benchmark_id}::${m.provenance}::${m.subset ?? ""}`;
+      if (seenKey.has(key)) {
+        errors.push(
+          `Run ${run.id}: duplicate measurement for ${m.benchmark_id} (${m.provenance}${m.subset ? ` / ${m.subset}` : ""})`
+        );
+      }
+      seenKey.add(key);
+
+      const suite = benchmarkById.get(m.benchmark_id);
+      if (m.score < suite.scale_min || m.score > suite.scale_max) {
+        errors.push(
+          `Run ${run.id}: measurement ${m.benchmark_id} score ${m.score} outside suite scale [${suite.scale_min}, ${suite.scale_max}]`
+        );
+      }
+      if (m.unit != null && m.unit !== suite.unit) {
+        errors.push(
+          `Run ${run.id}: measurement ${m.benchmark_id} unit "${m.unit}" != suite unit "${suite.unit}"`
+        );
+      }
+    }
   }
 
   if (run.is_primary) {
@@ -208,13 +255,19 @@ const privacyPatterns = [
   { re: /\/home\/[a-zA-Z0-9._-]+/, label: "local home path" },
   { re: /\b(spark1|spark2|OOMA)\b/, label: "internal hostname" },
 ];
-const dump = JSON.stringify({ authors, models, engines, recipes, runs, changelog });
+const dump = JSON.stringify({ authors, models, engines, recipes, runs, benchmarks, changelog });
 for (const { re, label } of privacyPatterns) {
   if (re.test(dump)) errors.push(`Privacy violation: found ${label} in data/*.json`);
 }
 
 if (errors.length) fail(errors);
 
+const coverage = benchmarks.map((b) => {
+  const n = runs.filter((r) => r.measurements?.some((m) => m.benchmark_id === b.id)).length;
+  return `${b.id}=${n}`;
+});
+
 console.log("✓ LLemon data validation passed");
 console.log(`  authors=${authors.length} models=${models.length} engines=${engines.length}`);
-console.log(`  recipes=${recipes.length} runs=${runs.length} changelog=${changelog.length}`);
+console.log(`  recipes=${recipes.length} runs=${runs.length} benchmarks=${benchmarks.length} changelog=${changelog.length}`);
+console.log(`  coverage: ${coverage.join(" ")}`);

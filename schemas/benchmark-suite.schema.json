@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metaspan.github.io/llemon/schemas/benchmark-suite.schema.json",
+  "title": "BenchmarkSuite",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "category",
+    "harness",
+    "unit",
+    "scale_min",
+    "scale_max",
+    "higher_is_better",
+    "url",
+    "description"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "name": { "type": "string", "minLength": 1 },
+    "category": {
+      "type": "string",
+      "enum": [
+        "quality_gate",
+        "math",
+        "reasoning",
+        "coding",
+        "instruction",
+        "agentic",
+        "general",
+        "throughput"
+      ]
+    },
+    "harness": { "type": "string", "minLength": 1 },
+    "unit": {
+      "type": "string",
+      "enum": ["%", "/10", "/12", "score", "tok/s"]
+    },
+    "scale_min": { "type": "number" },
+    "scale_max": { "type": "number" },
+    "higher_is_better": { "type": "boolean" },
+    "url": {
+      "type": ["string", "null"],
+      "format": "uri"
+    },
+    "description": { "type": "string", "minLength": 1, "maxLength": 280 }
+  }
+}

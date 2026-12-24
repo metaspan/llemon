@@ -13,6 +13,7 @@
     "model_version",
     "engine_id",
     "engine_version",
+    "quant_label",
     "source",
     "stack",
     "editorial",
@@ -27,6 +28,12 @@
     "model_version": { "type": "string", "minLength": 1 },
     "engine_id": { "type": "string", "minLength": 1 },
     "engine_version": { "type": "string", "minLength": 1 },
+    "quant_label": {
+      "description": "Concise quantization size label derived from the real model/recipe stack (e.g. EXL3 5.89 bpw (+ 4.00 bpw draft))",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
     "source": {
       "type": "object",
       "additionalProperties": false,
@@ -74,7 +81,18 @@
     "editorial": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["tier", "status", "verdict_summary", "commentary", "quality_risks", "x_draft", "rating_lemons"],
+      "required": [
+        "tier",
+        "status",
+        "verdict_summary",
+        "commentary",
+        "how_it_works",
+        "tricks",
+        "compromises",
+        "quality_risks",
+        "x_draft",
+        "rating_lemons"
+      ],
       "properties": {
         "tier": { "type": "integer", "enum": [1, 2, 3] },
         "status": {
@@ -83,6 +101,24 @@
         },
         "verdict_summary": { "type": "string", "minLength": 1 },
         "commentary": { "type": "string", "minLength": 1 },
+        "how_it_works": {
+          "description": "1–2 sentence engineering explanation of how the recipe achieves its speed or quality on DGX Spark GB10",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "tricks": {
+          "description": "Concrete techniques / novel tricks used in the recipe",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "compromises": {
+          "description": "Concrete trade-offs made (quality, memory, modality, concurrency, etc.)",
+          "type": "array",
+          "minItems": 0,
+          "items": { "type": "string", "minLength": 1 }
+        },
         "quality_risks": {
           "type": "array",
           "items": { "type": "string" }

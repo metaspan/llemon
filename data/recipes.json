@@ -8,6 +8,7 @@
     "model_version": "Qwen4-35B-A3B-EXL3-5.89bpw-SAGE-REXL3",
     "engine_id": "rexl3",
     "engine_version": "0.1.4",
+    "quant_label": "EXL3 5.89 bpw (+ 4.00 bpw draft)",
     "source": {
       "post_url": null,
       "repo_url": null,
@@ -37,7 +38,19 @@
       "commentary": "Current production daily driver. Best all-around balance of reasoning quality (8/10, GSM8K 97%), memory headroom (~59.4 GiB peak leaving room for co-resident services), 16-slot concurrency, and strong 1-stream and 4-stream speeds without sub-4-bit quality loss.",
       "quality_risks": [],
       "x_draft": "LLemon Tier 1 resident: REXL3 0.1.4 Qwen4-35B EXL3 5.89bpw + DFlash2. 4.5 lemons — PASS 8/10/10, GSM8K 97%, 74.2/117.8 tok/s (1-stream prose/code), 16 slots, 59.4 GiB peak on DGX Spark GB10 128 GB.",
-      "rating_lemons": 4.5
+      "rating_lemons": 4.5,
+      "how_it_works": "Serves Qwen4-35B-A3B on DGX Spark via EXL3 mixed-precision weights at 5.89 bpw with a DFlash2 speculative drafter at 4.00 bpw, keeping quality above the gate while leaving ~68 GiB of 128 GB headroom for co-resident work.",
+      "tricks": [
+        "EXL3 5.89 bpw SAGE mixed-precision experts",
+        "DFlash2 4.00 bpw speculative drafter",
+        "Prefix cache on with 262k max model length",
+        "16 concurrent slots with queue timeout 1500",
+        "Default reasoning effort set to high"
+      ],
+      "compromises": [
+        "--no-vision disables image input",
+        "Reasoning gate lands at 8/10 (not 9/10) despite strong GSM8K 97%"
+      ]
     },
     "claimed_metrics": []
   },
@@ -50,6 +63,7 @@
     "model_version": "RadixArk Qwen4-35B-A3B-NVFP4",
     "engine_id": "aldrise",
     "engine_version": "v8.2.0",
+    "quant_label": "NVFP4 · L8 BF16",
     "source": {
       "post_url": "https://x.com/RobertJALA/status/2133376538015912030",
       "repo_url": "https://github.com/Aldrise/aldrise-qwen4-spark",
@@ -84,7 +98,21 @@
         "FP8 dense (F8) drops 1 reasoning item vs BF16 L8"
       ],
       "x_draft": "LLemon Tier 1: ALDRISE v8.2.0 L8 BF16 dense — 4.0 lemons. PASS 8/10/10, 67.9/127.8 tok/s 1-stream, 208.8 agg @ C=8, 71 GiB peak. QTIP headline mode fails quality (5/10).",
-      "rating_lemons": 4.0
+      "rating_lemons": 4,
+      "how_it_works": "NVFP4 experts with a quality-pass L8 path that forces BF16 dense (LOSSLESS=1), DSpark + Slot-SAM speculation, and PCA-32 LM-head shortlist — delivering strong C=8 aggregate throughput once QTIP sidecars are removed.",
+      "tricks": [
+        "NVFP4 experts with QTIP sidecars removed",
+        "L8 BF16 dense via LOSSLESS=1 for quality-pass path",
+        "DSpark specialist drafters + Slot-SAM template copies",
+        "PCTree verify for speculative acceptance",
+        "PCA-32 LM-head shortlist with exact BF16 refinement",
+        "FP8 n-gram precision"
+      ],
+      "compromises": [
+        "Default ~3-bit QTIP (config B) drops reasoning from 8/10 to 5/10 and peaks ~93 GiB",
+        "L8 quality-pass path uses ~71 GiB peak and caps concurrency at 8 slots",
+        "FP8 dense (F8) drops 1 reasoning item vs BF16 L8"
+      ]
     },
     "claimed_metrics": [
       {
@@ -108,7 +136,7 @@
       {
         "by": "author",
         "metric": "V8.0 precision prose tok/s",
-        "value": 106.0,
+        "value": 106,
         "note": null
       },
       {
@@ -134,6 +162,7 @@
     "model_version": "Qwen4-35B-A3B-FP8",
     "engine_id": "tensorfold",
     "engine_version": "v1.6.0",
+    "quant_label": "FP8 (+ BF16 dense)",
     "source": {
       "post_url": "https://x.com/Haki0x/status/2133202461221351774",
       "repo_url": null,
@@ -168,7 +197,21 @@
         "Author speed claims include prompt time — not directly comparable to decode-only measurements"
       ],
       "x_draft": "LLemon Tier 1: Haki TensorFold v1.6.0 MTP x4 — 4.0 lemons. PASS 9/10/10, GSM8K 96%, 53.8/85.2 tok/s 1-stream, 57.5 GiB peak on DGX Spark GB10 128 GB.",
-      "rating_lemons": 4.0
+      "rating_lemons": 4,
+      "how_it_works": "Runs FP8 experts with BF16 dense and an embedded MTP x4 speculative head (optional n-gram suffix) under 23 GB10 patches, trading peak tok/s for the highest reasoning score tested (9/10) in a tight ~57.5 GiB footprint.",
+      "tricks": [
+        "FP8 experts with BF16 dense layers",
+        "MTP x4 embedded speculative head",
+        "Optional n-gram suffix speculation (SUFFIX_SPEC)",
+        "FP8 KV cache and FP8 PLE n-gram (BF16_NGRAM=0)",
+        "23 GB10 patches on 3d0b1b5",
+        "100% greedy-identical speculative decoding on measured configs"
+      ],
+      "compromises": [
+        "Max slots capped at 4 on measured configs",
+        "Slower 1-stream decode than REXL3 and ALDRISE L8",
+        "Author speed claims include prompt time — not directly comparable to decode-only measurements"
+      ]
     },
     "claimed_metrics": [
       {
@@ -206,6 +249,7 @@
     "model_version": "Qwen4-35B-A3B",
     "engine_id": "aldrise",
     "engine_version": "v8.3.1",
+    "quant_label": "~3-bit QTIP",
     "source": {
       "post_url": "https://x.com/robertjala/status/2135887890156777823",
       "repo_url": "https://github.com/Aldrise/aldrise-qwen4-spark",
@@ -239,7 +283,19 @@
         "Active post-tag churn on v8.3.1"
       ],
       "x_draft": "LLemon Watchlist: ALDRISE v8.3.1 reviewed 2026-12-24 — skipped for production swap (unrated). QTIP quality risk + higher RAM / lower slots vs REXL3 0.1.4 resident.",
-      "rating_lemons": null
+      "rating_lemons": null,
+      "how_it_works": "v8.3.1 headlines ~3-bit QTIP for speed on DGX Spark, with a separate 4-bit L8 path available; we kept it on the watchlist because the QTIP quality regression and higher RAM / lower slots vs REXL3 make it a poor production swap.",
+      "tricks": [
+        "~3-bit QTIP trellis quantization (headline default)",
+        "Alternate 4-bit L8 quality path",
+        "SM121-oriented ALDRISE stack (upstream v8.3.1)"
+      ],
+      "compromises": [
+        "Headline ~3-bit QTIP scored 5/10 reasoning on our 17 Dec trial vs REXL3 8/10",
+        "4-bit L8 takes ~71 GiB vs REXL3 59.4 GiB and caps at 8 slots vs 16",
+        "Lacks chat-style /tokenize and non-QTIP batched speculation without local patches",
+        "Active post-tag churn (v8.3.1 + c0c445e on 24 Dec)"
+      ]
     },
     "claimed_metrics": []
   }

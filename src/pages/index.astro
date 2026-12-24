@@ -2,13 +2,28 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import LeaderboardTable from "../components/LeaderboardTable.astro";
 import ParetoChart from "../components/ParetoChart.astro";
+import ClaimedVsValidatedChart from "../components/ClaimedVsValidatedChart.astro";
+import QualityMetricSelector from "../components/QualityMetricSelector.astro";
 import WhatsNew from "../components/WhatsNew.astro";
-import { buildLeaderboard, latestChangelog, tierBuckets } from "../lib/data";
+import {
+  benchmarks,
+  buildLeaderboard,
+  DEFAULT_QUALITY_METRIC,
+  latestChangelog,
+  suiteAxisLabel,
+  tierBuckets,
+} from "../lib/data";
 import { cardUrl, SITE_BASE } from "../lib/urls";
 
 const rows = buildLeaderboard();
 const { tier1, tier2, tier3 } = tierBuckets(rows);
 const news = latestChangelog(3);
+const suiteClientMeta = benchmarks.map((s) => ({
+  id: s.id,
+  axis: suiteAxisLabel(s),
+  unit: s.unit,
+  scale_max: s.scale_max,
+}));
 ---
 
 <BaseLayout
@@ -17,7 +32,7 @@ const news = latestChangelog(3);
   ogImage={cardUrl("site")}
   canonicalPath=""
 >
-  <div class="site-shell">
+  <div class="site-shell" data-suite-meta={JSON.stringify(suiteClientMeta)} data-default-metric={DEFAULT_QUALITY_METRIC}>
     <section class="hero">
       <div class="hero-kicker"><span aria-hidden="true">▸</span> NVIDIA DGX Spark · GB10 · 128 GB</div>
       <h1>LLemon</h1>
@@ -30,7 +45,13 @@ const news = latestChangelog(3);
 
     <WhatsNew entries={news} />
 
+    <section class="section" style="margin-bottom:0" aria-label="Quality metric">
+      <QualityMetricSelector id="quality-metric-home" />
+    </section>
+
     <ParetoChart rows={tier1} />
+
+    <ClaimedVsValidatedChart />
 
     <section class="section" aria-labelledby="board-heading">
       <div class="section-head">
@@ -48,7 +69,7 @@ const news = latestChangelog(3);
         <select id="sort-by">
           <option value="default">Sort: default rank</option>
           <option value="speed">Sort: 1-stream code tok/s</option>
-          <option value="quality">Sort: reasoning score</option>
+          <option value="quality">Sort: selected quality metric</option>
           <option value="memory">Sort: peak memory (low→high)</option>
         </select>
       </div>
@@ -84,13 +105,69 @@ const news = latestChangelog(3);
 </BaseLayout>
 
 <script>
+  type SuiteClient = { id: string; axis: string; unit: string; scale_max: number };
+
+  const shell = document.querySelector<HTMLElement>("[data-suite-meta]");
+  const suites = JSON.parse(shell?.dataset.suiteMeta || "[]") as SuiteClient[];
+  const suiteById = new Map(suites.map((s) => [s.id, s]));
+  let activeMetric = shell?.dataset.defaultMetric || "reasoning-10";
+
+  const selects = document.querySelectorAll<HTMLSelectElement>("[data-quality-metric-select]");
+
+  function formatScore(score: number, suite: SuiteClient): string {
+    if (suite.unit === "%") return `${score}%`;
+    if (suite.unit === "/10" || suite.unit === "/12") return `${score}/${suite.scale_max}`;
+    return String(score);
+  }
+
+  function applyQualityMetric(id: string) {
+    activeMetric = id;
+    const suite = suiteById.get(id);
+    const axis = suite?.axis ?? id;
+
+    document.querySelectorAll("[data-quality-col-label]").forEach((el) => {
+      el.textContent = axis;
+    });
+
+    document.querySelectorAll<HTMLTableRowElement>(".leaderboard-table tbody tr").forEach((tr) => {
+      const scores = JSON.parse(tr.dataset.scores || "{}") as Record<string, number | null>;
+      const cell = tr.querySelector("[data-quality-score]");
+      if (!cell) return;
+      const raw = scores[id];
+      if (raw == null || Number.isNaN(Number(raw))) {
+        cell.textContent = "Not measured";
+        cell.classList.add("muted");
+      } else if (suite) {
+        cell.textContent = formatScore(Number(raw), suite);
+        cell.classList.remove("muted");
+      } else {
+        cell.textContent = String(raw);
+        cell.classList.remove("muted");
+      }
+    });
+
+    window.dispatchEvent(new CustomEvent("llemon:quality-metric", { detail: { id } }));
+  }
+
+  selects.forEach((sel) => {
+    sel.addEventListener("change", () => {
+      const id = sel.value;
+      selects.forEach((other) => {
+        if (other !== sel) other.value = id;
+      });
+      applyQualityMetric(id);
+    });
+  });
+
+  applyQualityMetric(activeMetric);
+
   const q = document.getElementById("filter-q") as HTMLInputElement | null;
   const sort = document.getElementById("sort-by") as HTMLSelectElement | null;
 
   function applyFilter() {
     const term = (q?.value ?? "").trim().toLowerCase();
     document.querySelectorAll<HTMLTableRowElement>(".leaderboard-table tbody tr").forEach((tr) => {
-      const hay = `${tr.dataset.title} ${tr.dataset.author} ${tr.dataset.engine}`;
+      const hay = `${tr.dataset.title} ${tr.dataset.author} ${tr.dataset.engine} ${tr.dataset.quant}`;
       tr.style.display = !term || hay.includes(term) ? "" : "none";
     });
   }
@@ -116,12 +193,10 @@ const news = latestChangelog(3);
   }
 
   function metric(tr: HTMLTableRowElement, mode: string): number {
-    const cells = tr.querySelectorAll("td");
-    // columns vary with/without rank; find mono cells heuristically
     if (mode === "quality") {
-      const text = tr.textContent ?? "";
-      const m = text.match(/(\d+)\/(\d+)\/(\d+)/);
-      return m ? Number(m[1]) : -1;
+      const scores = JSON.parse(tr.dataset.scores || "{}") as Record<string, number | null>;
+      const v = scores[activeMetric];
+      return v == null ? -1 : Number(v);
     }
     if (mode === "speed") {
       const monos = Array.from(tr.querySelectorAll("td.mono")).map((el) => el.textContent ?? "");

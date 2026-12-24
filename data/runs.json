@@ -24,7 +24,7 @@
       "prose_1_tps": 74.2,
       "code_1_tps": 117.8,
       "prose_4_tps": 123.1,
-      "code_4_tps": 167.0,
+      "code_4_tps": 167,
       "conc8_agg_tps": null,
       "max_slots": 16
     },
@@ -40,7 +40,51 @@
       "accept_rate": null,
       "mean_accepted_len": null,
       "tok_per_step": null
-    }
+    },
+    "measurements": [
+      {
+        "benchmark_id": "reasoning-10",
+        "score": 8,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "code-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "cot-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "gsm8k",
+        "score": 97,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 117.8,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "notes": "code 1-stream decode-only"
+      },
+      {
+        "benchmark_id": "tps-4-stream",
+        "score": 167,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "notes": "code 4-stream decode-only"
+      }
+    ]
   },
   {
     "id": "aldrise-v82-l8-2026-12-17",
@@ -83,7 +127,66 @@
       "accept_rate": null,
       "mean_accepted_len": null,
       "tok_per_step": null
-    }
+    },
+    "measurements": [
+      {
+        "benchmark_id": "reasoning-10",
+        "score": 8,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "code-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "cot-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 127.8,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "notes": "code 1-stream decode-only"
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 210.7,
+        "unit": "tok/s",
+        "provenance": "claimed",
+        "source_url": "https://x.com/RobertJALA/status/2133376538015912030",
+        "subset": "precision-code",
+        "notes": "V8.0 precision code tok/s · author-attributed"
+      },
+      {
+        "benchmark_id": "sparkmodelbench",
+        "score": 9,
+        "max_score": 12,
+        "unit": "/12",
+        "provenance": "claimed",
+        "source_url": "https://x.com/RobertJALA/status/2133376538015912030",
+        "subset": "standard",
+        "notes": "Author-reported SparkModelBench standard"
+      },
+      {
+        "benchmark_id": "sparkmodelbench",
+        "score": 11,
+        "max_score": 12,
+        "unit": "/12",
+        "provenance": "claimed",
+        "source_url": "https://x.com/RobertJALA/status/2133376538015912030",
+        "subset": "precision",
+        "notes": "Author-reported SparkModelBench precision"
+      }
+    ]
   },
   {
     "id": "aldrise-v82-f8-2026-12-17",
@@ -107,7 +210,7 @@
       "notes": "FAIL/DROP — loses 1 reasoning item vs L8"
     },
     "throughput": {
-      "prose_1_tps": 99.0,
+      "prose_1_tps": 99,
       "code_1_tps": 175.6,
       "prose_4_tps": null,
       "code_4_tps": null,
@@ -126,7 +229,37 @@
       "accept_rate": null,
       "mean_accepted_len": null,
       "tok_per_step": null
-    }
+    },
+    "measurements": [
+      {
+        "benchmark_id": "reasoning-10",
+        "score": 7,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "code-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "cot-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 175.6,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "notes": "code 1-stream decode-only"
+      }
+    ]
   },
   {
     "id": "aldrise-v82-amid2-2026-12-17",
@@ -151,10 +284,10 @@
     },
     "throughput": {
       "prose_1_tps": 94.1,
-      "code_1_tps": 198.0,
+      "code_1_tps": 198,
       "prose_4_tps": null,
       "code_4_tps": null,
-      "conc8_agg_tps": 110.0,
+      "conc8_agg_tps": 110,
       "max_slots": null
     },
     "latency": {
@@ -169,7 +302,37 @@
       "accept_rate": null,
       "mean_accepted_len": null,
       "tok_per_step": null
-    }
+    },
+    "measurements": [
+      {
+        "benchmark_id": "reasoning-10",
+        "score": 7,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "code-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "cot-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 198,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "notes": "code 1-stream decode-only"
+      }
+    ]
   },
   {
     "id": "aldrise-v82-abf16-2026-12-17",
@@ -194,7 +357,7 @@
     },
     "throughput": {
       "prose_1_tps": 65.4,
-      "code_1_tps": 133.0,
+      "code_1_tps": 133,
       "prose_4_tps": null,
       "code_4_tps": null,
       "conc8_agg_tps": 80.3,
@@ -212,7 +375,37 @@
       "accept_rate": null,
       "mean_accepted_len": null,
       "tok_per_step": null
-    }
+    },
+    "measurements": [
+      {
+        "benchmark_id": "reasoning-10",
+        "score": 8,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "code-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "cot-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 133,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "notes": "code 1-stream decode-only"
+      }
+    ]
   },
   {
     "id": "aldrise-v82-b-qtip-2026-12-17",
@@ -248,14 +441,62 @@
       "ttft_32k_s": 2.68
     },
     "memory": {
-      "peak_gib": 93.0,
-      "headroom_128g_gib": 35.0
+      "peak_gib": 93,
+      "headroom_128g_gib": 35
     },
     "speculation": {
       "accept_rate": null,
       "mean_accepted_len": null,
       "tok_per_step": null
-    }
+    },
+    "measurements": [
+      {
+        "benchmark_id": "reasoning-10",
+        "score": 5,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "code-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "cot-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 230.3,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "notes": "code 1-stream decode-only"
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 414.9,
+        "unit": "tok/s",
+        "provenance": "claimed",
+        "source_url": "https://x.com/RobertJALA/status/2133376538015912030",
+        "subset": "code",
+        "notes": "V8.2 default QTIP code tok/s · author-attributed"
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 134.7,
+        "unit": "tok/s",
+        "provenance": "claimed",
+        "source_url": "https://x.com/RobertJALA/status/2133376538015912030",
+        "subset": "prose",
+        "notes": "V8.2 default QTIP prose tok/s · author-attributed"
+      }
+    ]
   },
   {
     "id": "haki-v16-mtp-suffix-2026-12-17",
@@ -298,7 +539,85 @@
       "accept_rate": 0.655,
       "mean_accepted_len": null,
       "tok_per_step": 3.37
-    }
+    },
+    "measurements": [
+      {
+        "benchmark_id": "reasoning-10",
+        "score": 9,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "code-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "cot-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "gsm8k",
+        "score": 96,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 85.2,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "notes": "code 1-stream decode-only"
+      },
+      {
+        "benchmark_id": "tps-4-stream",
+        "score": 156.8,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "notes": "code 4-stream decode-only"
+      },
+      {
+        "benchmark_id": "tool-eval-hard",
+        "score": 190,
+        "max_score": 208,
+        "unit": "score",
+        "provenance": "claimed",
+        "source_url": "https://x.com/Haki0x/status/2133202461221351774",
+        "notes": "Author-reported Tool Eval Hard"
+      },
+      {
+        "benchmark_id": "chronos",
+        "score": 84,
+        "max_score": 100,
+        "unit": "score",
+        "provenance": "claimed",
+        "source_url": "https://x.com/Haki0x/status/2133202461221351774",
+        "notes": "Author-reported Chronos"
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 79.4,
+        "unit": "tok/s",
+        "provenance": "claimed",
+        "source_url": "https://x.com/Haki0x/status/2133202461221351774",
+        "notes": "Includes prompt time; not directly comparable with decode-only numbers"
+      },
+      {
+        "benchmark_id": "tps-4-stream",
+        "score": 268.4,
+        "unit": "tok/s",
+        "provenance": "claimed",
+        "source_url": "https://x.com/Haki0x/status/2133202461221351774",
+        "notes": "4-client aggregate · includes prompt time"
+      }
+    ]
   },
   {
     "id": "haki-v16-mtp-default-2026-12-17",
@@ -322,7 +641,7 @@
       "notes": null
     },
     "throughput": {
-      "prose_1_tps": 52.0,
+      "prose_1_tps": 52,
       "code_1_tps": 83.6,
       "prose_4_tps": 113.3,
       "code_4_tps": 155.4,
@@ -341,7 +660,51 @@
       "accept_rate": 0.703,
       "mean_accepted_len": null,
       "tok_per_step": 3.53
-    }
+    },
+    "measurements": [
+      {
+        "benchmark_id": "reasoning-10",
+        "score": 9,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "code-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "cot-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "gsm8k",
+        "score": 96,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 83.6,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "notes": "code 1-stream decode-only"
+      },
+      {
+        "benchmark_id": "tps-4-stream",
+        "score": 155.4,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "notes": "code 4-stream decode-only"
+      }
+    ]
   },
   {
     "id": "haki-v16-dflash2-2026-12-17",
@@ -368,7 +731,7 @@
       "prose_1_tps": 44.4,
       "code_1_tps": 65.1,
       "prose_4_tps": 102.4,
-      "code_4_tps": 120.0,
+      "code_4_tps": 120,
       "conc8_agg_tps": null,
       "max_slots": 4
     },
@@ -384,7 +747,51 @@
       "accept_rate": 0.682,
       "mean_accepted_len": null,
       "tok_per_step": 2.38
-    }
+    },
+    "measurements": [
+      {
+        "benchmark_id": "reasoning-10",
+        "score": 9,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "code-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "cot-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "gsm8k",
+        "score": 96,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 65.1,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "notes": "code 1-stream decode-only"
+      },
+      {
+        "benchmark_id": "tps-4-stream",
+        "score": 120,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "notes": "code 4-stream decode-only"
+      }
+    ]
   },
   {
     "id": "haki-v16-no-drafter-2026-12-17",
@@ -410,7 +817,7 @@
     "throughput": {
       "prose_1_tps": 31.9,
       "code_1_tps": 31.8,
-      "prose_4_tps": 87.0,
+      "prose_4_tps": 87,
       "code_4_tps": 85.4,
       "conc8_agg_tps": null,
       "max_slots": 4
@@ -427,6 +834,50 @@
       "accept_rate": null,
       "mean_accepted_len": null,
       "tok_per_step": null
-    }
+    },
+    "measurements": [
+      {
+        "benchmark_id": "reasoning-10",
+        "score": 9,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "code-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "cot-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "gsm8k",
+        "score": 96,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 31.8,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "notes": "code 1-stream decode-only"
+      },
+      {
+        "benchmark_id": "tps-4-stream",
+        "score": 85.4,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "notes": "code 4-stream decode-only"
+      }
+    ]
   }
 ]
