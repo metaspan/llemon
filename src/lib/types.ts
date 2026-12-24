@@ -156,7 +156,7 @@ export type BenchmarkRun = {
   engine_version: string;
   config_label: string;
   date: string;
-  hardware_profile: "dgx-spark-gb10-128gb";
+  hardware_profile: "dgx-spark-gb10-128gb" | "remote" | "gb300-tp4" | "unknown";
   tested_by: string;
   is_primary: boolean;
   quality: {
