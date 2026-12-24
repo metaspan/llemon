@@ -3,15 +3,19 @@ import modelsJson from "../../data/models.json";
 import enginesJson from "../../data/engines.json";
 import recipesJson from "../../data/recipes.json";
 import runsJson from "../../data/runs.json";
+import benchmarksJson from "../../data/benchmarks.json";
 import changelogJson from "../../data/changelog.json";
 import type {
   Author,
   BaseModel,
+  BenchmarkMeasurement,
   BenchmarkRun,
+  BenchmarkSuite,
   ChangelogEntry,
   Engine,
   EngineVersion,
   LeaderboardRow,
+  MeasurementProvenance,
   Recipe,
 } from "./types";
 
@@ -20,12 +24,17 @@ export const models = modelsJson as BaseModel[];
 export const engines = enginesJson as Engine[];
 export const recipes = recipesJson as Recipe[];
 export const runs = runsJson as BenchmarkRun[];
+export const benchmarks = benchmarksJson as BenchmarkSuite[];
 export const changelog = changelogJson as ChangelogEntry[];
+
+export const DEFAULT_QUALITY_METRIC = "reasoning-10";
+export const DEFAULT_COMPARE_METRIC = "tps-1-stream";
 
 export const authorById = new Map(authors.map((a) => [a.id, a]));
 export const modelById = new Map(models.map((m) => [m.id, m]));
 export const engineById = new Map(engines.map((e) => [e.id, e]));
 export const recipeById = new Map(recipes.map((r) => [r.id, r]));
+export const benchmarkById = new Map(benchmarks.map((b) => [b.id, b]));
 
 export function runsForRecipe(recipeId: string): BenchmarkRun[] {
   return runs
@@ -53,6 +62,224 @@ export function formatEngineVersion(engineId: string, version: string): string {
 
 export function preferredAuthorHref(author: Author): string | null {
   return author.links.x || author.links.github || author.links.web || author.links.huggingface || null;
+}
+
+function pickMeasurement(
+  list: BenchmarkMeasurement[],
+  benchmarkId: string,
+  provenance?: MeasurementProvenance
+): BenchmarkMeasurement | null {
+  const filtered = list.filter(
+    (m) => m.benchmark_id === benchmarkId && (provenance == null || m.provenance === provenance)
+  );
+  if (!filtered.length) return null;
+  // Prefer code / null subset over prose / named variants for paired charts
+  const prefer = filtered.find((m) => !m.subset || m.subset === "code" || m.subset === "standard");
+  return prefer ?? filtered[0];
+}
+
+export function measurementFor(
+  run: BenchmarkRun | null | undefined,
+  benchmarkId: string,
+  provenance: MeasurementProvenance = "validated"
+): BenchmarkMeasurement | null {
+  if (!run?.measurements?.length) return null;
+  return pickMeasurement(run.measurements, benchmarkId, provenance);
+}
+
+/** Recipe-level claimed/validated pair for a suite (primary preferred for validated). */
+export function recipeMeasurementPair(recipeId: string, benchmarkId: string) {
+  const recipeRuns = runsForRecipe(recipeId);
+  const primary = recipeRuns.find((r) => r.is_primary) ?? null;
+  const validated =
+    (primary && measurementFor(primary, benchmarkId, "validated")) ||
+    recipeRuns.map((r) => measurementFor(r, benchmarkId, "validated")).find(Boolean) ||
+    null;
+
+  let claimed: BenchmarkMeasurement | null = null;
+  if (primary) claimed = measurementFor(primary, benchmarkId, "claimed");
+  if (!claimed) {
+    for (const r of recipeRuns) {
+      claimed = measurementFor(r, benchmarkId, "claimed");
+      if (claimed) break;
+    }
+  }
+
+  return { validated, claimed };
+}
+
+export function formatMeasurementScore(
+  measurement: BenchmarkMeasurement | null,
+  suite?: BenchmarkSuite | null
+): string {
+  if (!measurement) return "Not measured";
+  const unit = measurement.unit ?? suite?.unit ?? "";
+  if (unit === "%") return `${measurement.score}%`;
+  if (unit === "tok/s") return `${measurement.score} tok/s`;
+  if (unit === "/10" || unit === "/12") {
+    const max = measurement.max_score ?? suite?.scale_max ?? (unit === "/10" ? 10 : 12);
+    return `${measurement.score}/${max}`;
+  }
+  if (measurement.max_score != null) return `${measurement.score}/${measurement.max_score}`;
+  return String(measurement.score);
+}
+
+/** Compact selector / axis label, e.g. "Reasoning /10", "GSM8K %", "1-Stream tok/s". */
+export function suiteAxisLabel(suite: BenchmarkSuite): string {
+  if (suite.id === "tps-1-stream") return "1-Stream Throughput (tok/s)";
+  if (suite.id === "tps-4-stream") return "4-Stream Throughput (tok/s)";
+  if (suite.unit === "%") return `${shortSuiteName(suite)} %`;
+  if (suite.unit === "/10") return `${shortSuiteName(suite)} /10`;
+  if (suite.unit === "/12") return `${shortSuiteName(suite)} /12`;
+  if (suite.unit === "tok/s") return `${suite.name} (tok/s)`;
+  return suite.name;
+}
+
+function shortSuiteName(suite: BenchmarkSuite): string {
+  if (suite.id === "reasoning-10") return "Reasoning";
+  if (suite.id === "code-10") return "Code";
+  if (suite.id === "cot-10") return "CoT";
+  return suite.name;
+}
+
+export function suiteCoverageCount(
+  benchmarkId: string,
+  provenance?: MeasurementProvenance
+): number {
+  return runs.filter((r) =>
+    r.measurements?.some(
+      (m) =>
+        m.benchmark_id === benchmarkId && (provenance == null || m.provenance === provenance)
+    )
+  ).length;
+}
+
+export function suitePrimaryCoverageCount(benchmarkId: string): number {
+  return runs.filter(
+    (r) =>
+      r.is_primary &&
+      r.measurements?.some((m) => m.benchmark_id === benchmarkId && m.provenance === "validated")
+  ).length;
+}
+
+export type QualityMetricOption = {
+  id: string;
+  label: string;
+  coverage: number;
+  ready: boolean;
+  suite: BenchmarkSuite;
+};
+
+/** Quality suites for the Home Pareto / leaderboard selector (excludes throughput). */
+export function qualityMetricOptions(): QualityMetricOption[] {
+  return benchmarks
+    .filter((s) => s.category !== "throughput")
+    .map((suite) => {
+      const coverage = suiteCoverageCount(suite.id, "validated");
+      return {
+        id: suite.id,
+        label: suiteAxisLabel(suite),
+        coverage,
+        ready: coverage === 0,
+        suite,
+      };
+    });
+}
+
+/** Suites available in the Claimed vs Validated chart (any with claimed or validated data, plus catalog). */
+export function compareMetricOptions(): QualityMetricOption[] {
+  const preferred = [
+    "tps-1-stream",
+    "tps-4-stream",
+    "reasoning-10",
+    "gsm8k",
+    "realmark",
+    "lm-bench",
+    "sparkmodelbench",
+    "chronos",
+    "tool-eval-hard",
+    "code-10",
+    "cot-10",
+  ];
+  const ordered = [
+    ...preferred.map((id) => benchmarks.find((b) => b.id === id)).filter(Boolean),
+    ...benchmarks.filter((b) => !preferred.includes(b.id)),
+  ] as BenchmarkSuite[];
+
+  return ordered.map((suite) => {
+    const coverage =
+      suiteCoverageCount(suite.id, "validated") + suiteCoverageCount(suite.id, "claimed");
+    return {
+      id: suite.id,
+      label: suiteAxisLabel(suite),
+      coverage,
+      ready: coverage === 0,
+      suite,
+    };
+  });
+}
+
+export type CompareRow = {
+  recipeId: string;
+  title: string;
+  short: string;
+  quant: string;
+  href: string;
+  claimed: number | null;
+  validated: number | null;
+  claimedNotes: string | null;
+  validatedNotes: string | null;
+  sourceUrl: string | null;
+  status: "both" | "claimed_only" | "validated_only";
+};
+
+export function buildCompareRows(benchmarkId: string): CompareRow[] {
+  const rows: CompareRow[] = [];
+  for (const recipe of recipes) {
+    const { claimed, validated } = recipeMeasurementPair(recipe.id, benchmarkId);
+    if (!claimed && !validated) continue;
+    const engine = engineById.get(recipe.engine_id);
+    const short =
+      recipe.editorial.status === "resident"
+        ? "REXL3"
+        : engine?.name === "ALDRISE"
+          ? recipe.id.includes("v8-3")
+            ? "ALDRISE v8.3"
+            : "ALDRISE"
+          : engine?.name === "TensorFold"
+            ? "TensorFold"
+            : engine?.name ?? recipe.id;
+    rows.push({
+      recipeId: recipe.id,
+      title: recipe.title,
+      short,
+      quant: recipe.quant_label,
+      href: `recipes/${recipe.id}/`,
+      claimed: claimed?.score ?? null,
+      validated: validated?.score ?? null,
+      claimedNotes: claimed?.notes ?? null,
+      validatedNotes: validated?.notes ?? null,
+      sourceUrl: claimed?.source_url ?? null,
+      status: claimed && validated ? "both" : claimed ? "claimed_only" : "validated_only",
+    });
+  }
+  return rows;
+}
+
+export function recipeHasClaimedAndValidated(recipeId: string): boolean {
+  const recipeRuns = runsForRecipe(recipeId);
+  const claimedIds = new Set<string>();
+  const validatedIds = new Set<string>();
+  for (const run of recipeRuns) {
+    for (const m of run.measurements ?? []) {
+      if (m.provenance === "claimed") claimedIds.add(m.benchmark_id);
+      if (m.provenance === "validated") validatedIds.add(m.benchmark_id);
+    }
+  }
+  for (const id of claimedIds) {
+    if (validatedIds.has(id)) return true;
+  }
+  return claimedIds.size > 0 && validatedIds.size > 0;
 }
 
 export function buildLeaderboard(): LeaderboardRow[] {
@@ -103,10 +330,12 @@ export function tierBuckets(rows: LeaderboardRow[]) {
   }
 
   const speed = (r: LeaderboardRow) => r.primaryRun?.throughput.code_1_tps ?? 0;
-  const quality = (r: LeaderboardRow) => r.primaryRun?.quality.reasoning_10 ?? 0;
+  const quality = (r: LeaderboardRow) =>
+    measurementFor(r.primaryRun, DEFAULT_QUALITY_METRIC, "validated")?.score ??
+    r.primaryRun?.quality.reasoning_10 ??
+    0;
 
   t1.sort((a, b) => {
-    // Resident first, then quality, then code 1-stream speed
     const aRes = a.recipe.editorial.status === "resident" ? 1 : 0;
     const bRes = b.recipe.editorial.status === "resident" ? 1 : 0;
     if (aRes !== bRes) return bRes - aRes;
@@ -125,4 +354,12 @@ export function qualityScoreLabel(run: BenchmarkRun | null): string {
   if (!run) return "—";
   const { reasoning_10: r, code_10: c, cot_10: t } = run.quality;
   return `${r ?? "—"}/${c ?? "—"}/${t ?? "—"}`;
+}
+
+export function enrichedMeasurements(run: BenchmarkRun) {
+  return (run.measurements ?? []).map((m) => ({
+    measurement: m,
+    suite: benchmarkById.get(m.benchmark_id) ?? null,
+    label: formatMeasurementScore(m, benchmarkById.get(m.benchmark_id)),
+  }));
 }

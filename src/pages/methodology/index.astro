@@ -1,7 +1,19 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import LemonRating from "../../components/LemonRating.astro";
+import {
+  benchmarks,
+  suiteAxisLabel,
+  suiteCoverageCount,
+} from "../../lib/data";
 import { cardUrl, SITE_BASE } from "../../lib/urls";
+
+const suiteRows = benchmarks.map((suite) => ({
+  suite,
+  validated: suiteCoverageCount(suite.id, "validated"),
+  claimed: suiteCoverageCount(suite.id, "claimed"),
+  scale: suiteAxisLabel(suite),
+}));
 ---
 
 <BaseLayout
@@ -69,6 +81,71 @@ import { cardUrl, SITE_BASE } from "../../lib/urls";
     </div>
 
     <div class="prose section panel">
+      <h2>Supported quality benchmarks</h2>
+      <p>
+        Pluggable suites live in <code class="mono">data/benchmarks.json</code> (including <strong>RealMark</strong>,
+        lm_bench, lm-eval suites, LiveCodeBench, SparkModelBench, Chronos, Tool Eval Hard, and 1-/4-stream
+        throughput). Each run measurement carries <code class="mono">provenance: "validated" | "claimed"</code>
+        — claimed scores link back via optional <code class="mono">source_url</code>. Suites with zero coverage
+        stay listed as ready options and never receive invented numbers.
+      </p>
+      <div class="table-wrap" style="margin-top:1rem">
+        <table class="data" style="min-width:640px">
+          <thead>
+            <tr>
+              <th>Suite</th>
+              <th>Category</th>
+              <th>Harness</th>
+              <th>Scale</th>
+              <th>Validated</th>
+              <th>Claimed</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              suiteRows.map(({ suite, validated, claimed, scale }) => (
+                <tr>
+                  <td>
+                    <strong>{suite.name}</strong>
+                    <div class="muted" style="font-size:0.78rem;margin-top:0.2rem">{suite.description}</div>
+                    {suite.url && (
+                      <div style="margin-top:0.35rem">
+                        <a href={suite.url} target="_blank" rel="noopener noreferrer">
+                          upstream
+                        </a>
+                      </div>
+                    )}
+                  </td>
+                  <td class="mono" style="font-size:0.8rem">
+                    {suite.category}
+                  </td>
+                  <td class="mono" style="font-size:0.8rem">
+                    {suite.harness}
+                  </td>
+                  <td class="mono">{scale}</td>
+                  <td class="mono">
+                    {validated > 0 ? (
+                      <span class="badge badge-verified">{validated}</span>
+                    ) : (
+                      <span class="badge badge-watch">0 — ready</span>
+                    )}
+                  </td>
+                  <td class="mono">
+                    {claimed > 0 ? (
+                      <span class="badge badge-claim">{claimed}</span>
+                    ) : (
+                      <span class="muted">0</span>
+                    )}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="prose section panel">
       <h2>Verified measured vs author claims</h2>
       <p>
         <span class="badge badge-verified">Verified</span> rows come from our own DGX Spark measurements in
@@ -76,26 +153,33 @@ import { cardUrl, SITE_BASE } from "../../lib/urls";
         <span class="badge badge-claim">Claim</span> metrics live only under
         <code class="mono">claimed_metrics</code> on a recipe and are labeled <em>by: author</em>. Throughput
         claims that include prompt time are annotated as not directly comparable to decode-only numbers.
+        Author claims that name a catalog suite (for example SparkModelBench) link to that suite’s metadata
+        but never populate <code class="mono">measurements[]</code>.
       </p>
     </div>
 
     <div class="prose section panel">
-      <h2>Version-pinned ontology</h2>
+      <h2>Version-pinned ontology (7 entities)</h2>
       <p>We never invent version numbers. Every version string is taken from upstream tags, releases, commits, or checkpoints:</p>
       <ul>
         <li><strong>Authors</strong> — verified public profile links only (X preferred, then GitHub).</li>
         <li><strong>Models</strong> — <code class="mono">versions[]</code> of upstream checkpoints / quants.</li>
         <li><strong>Engines</strong> — <code class="mono">versions[]</code> with tag + commit SHA when known.</li>
-        <li><strong>Recipes</strong> — own <code class="mono">version</code> plus pinned <code class="mono">model_version</code> / <code class="mono">engine_version</code> and <code class="mono">rating_lemons</code>.</li>
+        <li><strong>Recipes</strong> — own <code class="mono">version</code> plus pinned <code class="mono">model_version</code> / <code class="mono">engine_version</code>, <code class="mono">quant_label</code>, lemon rating, and structured engineering notes (<code class="mono">how_it_works</code>, <code class="mono">tricks</code>, <code class="mono">compromises</code>).</li>
         <li>
           <strong>Runs</strong> — each measurement tags <code class="mono">recipe_version</code>,
-          <code class="mono">model_version</code>, and <code class="mono">engine_version</code> explicitly.
+          <code class="mono">model_version</code>, and <code class="mono">engine_version</code> explicitly,
+          plus pluggable <code class="mono">measurements[]</code> scores.
+        </li>
+        <li>
+          <strong>Benchmark suites</strong> — catalog in <code class="mono">data/benchmarks.json</code>
+          (quality gate, lm-eval, lm_bench, LiveCodeBench, SparkModelBench, …).
         </li>
         <li><strong>Changelog</strong> — daily watch decisions with verdict tags.</li>
       </ul>
       <p>
         Build-time validation (<code class="mono">yarn validate</code>) enforces JSON Schema and referential
-        integrity across those links.
+        integrity across those links, including <code class="mono">measurements[].benchmark_id</code> → suite id.
       </p>
     </div>
 

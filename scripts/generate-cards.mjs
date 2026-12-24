@@ -155,6 +155,7 @@ function renderSvg({
   title,
   author,
   versions,
+  quant = null,
   badge,
   stats,
   rating = null,
@@ -169,7 +170,17 @@ function renderSvg({
     )
     .join("\n");
 
-  const lemonY = titleBottom + 18;
+  const quantY = titleBottom + 10;
+  const quantSvg = quant
+    ? (() => {
+        const q = String(quant);
+        const tw = Math.min(520, Math.max(120, q.length * 9.2 + 28));
+        return `
+  <rect x="64" y="${quantY}" width="${tw}" height="30" rx="4" fill="rgba(250,204,21,0.12)" stroke="rgba(250,204,21,0.5)"/>
+  <text x="78" y="${quantY + 20}" fill="#fde047" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" font-weight="700">${escapeXml(q)}</text>`;
+      })()
+    : "";
+  const lemonY = quant ? quantY + 42 : titleBottom + 18;
   const metaY = lemonY + 40;
   const versionsY = metaY + 32;
 
@@ -208,6 +219,7 @@ function renderSvg({
   <rect x="900" y="28" width="236" height="34" rx="4" fill="#0f3025" stroke="#194536"/>
   <text x="1018" y="50" text-anchor="middle" fill="#f3f7f4" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600">${escapeXml(badge)}</text>
   ${titleSvg}
+  ${quantSvg}
   ${lemonRowSvg(rating, 64, lemonY)}
   <text x="64" y="${metaY + 18}" fill="#9cb7aa" font-family="ui-sans-serif, system-ui, sans-serif" font-size="20">${escapeXml(author)}</text>
   <text x="64" y="${versionsY + 10}" fill="#6f8f80" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16">${escapeXml(versions)}</text>
@@ -290,6 +302,7 @@ for (const recipe of recipes) {
       title: recipe.title,
       author: authorEngineSubtitle(author, engine?.name ?? recipe.engine_id),
       versions: `recipe ${recipe.version} · engine ${engVer} · model ${recipe.model_version}`,
+      quant: recipe.quant_label ?? null,
       badge: tierLabel(recipe.editorial.tier, recipe.editorial.status),
       rating: recipe.editorial.rating_lemons,
       stats,

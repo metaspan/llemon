@@ -59,6 +59,8 @@ export type Recipe = {
   model_version: string;
   engine_id: string;
   engine_version: string;
+  /** Concise quantization label from the real stack (e.g. EXL3 5.89 bpw (+ 4.00 bpw draft)). */
+  quant_label: string;
   source: {
     post_url?: string | null;
     repo_url?: string | null;
@@ -86,6 +88,12 @@ export type Recipe = {
     status: "resident" | "recommended" | "evaluated" | "watchlist" | "skipped" | "retired";
     verdict_summary: string;
     commentary: string;
+    /** 1–2 sentence engineering explanation for DGX Spark GB10. */
+    how_it_works: string;
+    /** Concrete techniques / novel tricks. */
+    tricks: string[];
+    /** Concrete trade-offs (quality, memory, modality, concurrency, …). */
+    compromises: string[];
     quality_risks: string[];
     x_draft: string;
     /** 0–5 in 0.5 steps; null = unrated (watchlist / unmeasured) */
@@ -97,6 +105,45 @@ export type Recipe = {
     value: string | number;
     note?: string | null;
   }>;
+};
+
+export type BenchmarkCategory =
+  | "quality_gate"
+  | "math"
+  | "reasoning"
+  | "coding"
+  | "instruction"
+  | "agentic"
+  | "general"
+  | "throughput";
+
+export type BenchmarkUnit = "%" | "/10" | "/12" | "score" | "tok/s";
+
+export type MeasurementProvenance = "validated" | "claimed";
+
+export type BenchmarkSuite = {
+  id: string;
+  name: string;
+  category: BenchmarkCategory;
+  harness: string;
+  unit: BenchmarkUnit;
+  scale_min: number;
+  scale_max: number;
+  higher_is_better: boolean;
+  url: string | null;
+  description: string;
+};
+
+export type BenchmarkMeasurement = {
+  benchmark_id: string;
+  score: number;
+  max_score?: number | null;
+  unit?: BenchmarkUnit | null;
+  provenance: MeasurementProvenance;
+  source_url?: string | null;
+  subset?: string | null;
+  harness_version?: string | null;
+  notes?: string | null;
 };
 
 export type BenchmarkRun = {
@@ -120,6 +167,8 @@ export type BenchmarkRun = {
     gsm8k_pct?: number | null;
     notes?: string | null;
   };
+  /** Pluggable suite scores — only verified numbers; never invent unmeasured suites. */
+  measurements: BenchmarkMeasurement[];
   throughput: {
     prose_1_tps?: number | null;
     code_1_tps?: number | null;

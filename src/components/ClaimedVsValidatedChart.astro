@@ -1,0 +1,303 @@
+---
+import {
+  benchmarks,
+  buildCompareRows,
+  compareMetricOptions,
+  DEFAULT_COMPARE_METRIC,
+  suiteAxisLabel,
+} from "../lib/data";
+
+interface Props {
+  /** Limit to one recipe (compact recipe-detail view). */
+  recipeId?: string;
+  compact?: boolean;
+}
+
+const { recipeId, compact = false } = Astro.props;
+const options = compareMetricOptions();
+const defaultId = options.some((o) => o.id === DEFAULT_COMPARE_METRIC)
+  ? DEFAULT_COMPARE_METRIC
+  : options.find((o) => o.coverage > 0)?.id ?? options[0]?.id ?? "tps-1-stream";
+
+const suiteMeta = benchmarks.map((s) => ({
+  id: s.id,
+  name: s.name,
+  axis: suiteAxisLabel(s),
+  unit: s.unit,
+  scale_min: s.scale_min,
+  scale_max: s.scale_max,
+}));
+
+const datasets: Record<string, ReturnType<typeof buildCompareRows>> = {};
+for (const opt of options) {
+  let rows = buildCompareRows(opt.id);
+  if (recipeId) rows = rows.filter((r) => r.recipeId === recipeId);
+  datasets[opt.id] = rows;
+}
+
+const hasAny = Object.values(datasets).some((rows) => rows.length > 0);
+---
+
+{
+  hasAny && (
+    <section
+      class:list={["section", compact && "compare-compact"]}
+      aria-labelledby={compact ? "compare-heading-recipe" : "compare-heading"}
+    >
+      <div class="section-head">
+        <h2 id={compact ? "compare-heading-recipe" : "compare-heading"}>
+          Claimed vs Validated
+        </h2>
+        <p>
+          Amber dashed = author claimed · lemon solid = DGX Spark validated · never invented
+        </p>
+      </div>
+      <div
+        class="compare-wrap"
+        data-compare-root
+        data-default-metric={defaultId}
+        data-suites={JSON.stringify(suiteMeta)}
+        data-datasets={JSON.stringify(datasets)}
+        data-compact={compact ? "1" : "0"}
+      >
+        <div class="compare-controls">
+          <label class="quality-metric-label" for={compact ? "compare-metric-recipe" : "compare-metric"}>
+            Measurement
+          </label>
+          <select
+            id={compact ? "compare-metric-recipe" : "compare-metric"}
+            class="quality-metric-select"
+            data-compare-select
+          >
+            {options.map((opt) => {
+              const both = (datasets[opt.id] ?? []).filter((r) => r.status === "both").length;
+              const label =
+                opt.coverage === 0
+                  ? `${opt.label} (0 — ready)`
+                  : both > 0
+                    ? `${opt.label} (${opt.coverage} · ${both} paired)`
+                    : `${opt.label} (${opt.coverage})`;
+              return (
+                <option value={opt.id} selected={opt.id === defaultId}>
+                  {label}
+                </option>
+              );
+            })}
+          </select>
+          <div class="compare-legend" aria-hidden="true">
+            <span class="compare-legend-item">
+              <span class="compare-swatch claimed" /> Claimed
+            </span>
+            <span class="compare-legend-item">
+              <span class="compare-swatch validated" /> Validated
+            </span>
+          </div>
+        </div>
+        <div data-compare-chart></div>
+        <p class="muted" style="margin:0.75rem 0 0;font-size:0.85rem" data-compare-caption></p>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  type SuiteMeta = {
+    id: string;
+    name: string;
+    axis: string;
+    unit: string;
+    scale_min: number;
+    scale_max: number;
+  };
+
+  type CompareRow = {
+    recipeId: string;
+    title: string;
+    short: string;
+    quant: string;
+    href: string;
+    claimed: number | null;
+    validated: number | null;
+    claimedNotes: string | null;
+    validatedNotes: string | null;
+    sourceUrl: string | null;
+    status: "both" | "claimed_only" | "validated_only";
+  };
+
+  document.querySelectorAll<HTMLElement>("[data-compare-root]").forEach((wrap) => {
+    const suites = JSON.parse(wrap.dataset.suites || "[]") as SuiteMeta[];
+    const datasets = JSON.parse(wrap.dataset.datasets || "{}") as Record<string, CompareRow[]>;
+    const suiteById = new Map(suites.map((s) => [s.id, s]));
+    const select = wrap.querySelector<HTMLSelectElement>("[data-compare-select]");
+    const chartEl = wrap.querySelector<HTMLElement>("[data-compare-chart]");
+    const caption = wrap.querySelector<HTMLElement>("[data-compare-caption]");
+    const compact = wrap.dataset.compact === "1";
+    const base = import.meta.env.BASE_URL;
+    let metric = wrap.dataset.defaultMetric || "tps-1-stream";
+
+    function formatVal(v: number, suite: SuiteMeta): string {
+      if (suite.unit === "%") return `${v}%`;
+      if (suite.unit === "tok/s") return `${v.toFixed(1)}`;
+      if (suite.unit === "/10" || suite.unit === "/12") return `${v}/${suite.scale_max}`;
+      return String(v);
+    }
+
+    function render() {
+      if (!chartEl) return;
+      const suite = suiteById.get(metric) ?? {
+        id: metric,
+        name: metric,
+        axis: metric,
+        unit: "score",
+        scale_min: 0,
+        scale_max: 100,
+      };
+      const rows = datasets[metric] ?? [];
+
+      if (rows.length === 0) {
+        if (caption) {
+          caption.textContent = `No claimed or validated ${suite.axis} figures logged yet — suite is ready to populate.`;
+        }
+        chartEl.innerHTML = `
+          <div class="compare-empty">
+            <strong>${suite.axis}</strong>
+            <span class="muted">No claimed or validated measurements yet.</span>
+          </div>`;
+        return;
+      }
+
+      const paired = rows.filter((r) => r.status === "both").length;
+      if (caption) {
+        caption.textContent = paired
+          ? `${rows.length} recipe(s) · ${paired} with both claimed and validated (delta shown).`
+          : `${rows.length} recipe(s) · claimed-only or validated-only (no inventing missing side).`;
+      }
+
+      const values = rows.flatMap((r) => [r.claimed, r.validated].filter((v): v is number => v != null));
+      const maxV = Math.max(suite.scale_max * 0.15, ...values) * 1.12;
+      const rowH = compact ? 58 : 64;
+      // Bottom pad leaves ~20px between tick numbers and the axis title
+      const pad = { l: 148, r: 88, t: 16, b: 48 };
+      const W = 760;
+      const H = pad.t + pad.b + rows.length * rowH;
+
+      type Box = { left: number; right: number; top: number; bottom: number };
+      const placed: Box[] = [];
+      const overlaps = (a: Box, b: Box) =>
+        a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+      const xScale = (v: number) => pad.l + (v / maxV) * (W - pad.l - pad.r);
+      const gridXs = [0, 0.25, 0.5, 0.75, 1].map((t) => t * maxV);
+
+      const body = rows
+        .map((row, i) => {
+          const cy = pad.t + i * rowH + rowH / 2;
+          const href = `${base}${row.href}`;
+          const statusLabel =
+            row.status === "both"
+              ? "paired"
+              : row.status === "claimed_only"
+                ? "claimed only"
+                : "validated";
+          const statusColor =
+            row.status === "both" ? "#facc15" : row.status === "claimed_only" ? "#fbbf24" : "#7dd3c0";
+
+          let marks = "";
+          const cxClaimed = row.claimed != null ? xScale(row.claimed) : null;
+          const cxValid = row.validated != null ? xScale(row.validated) : null;
+
+          if (cxClaimed != null && cxValid != null) {
+            const x1 = Math.min(cxClaimed, cxValid);
+            const x2 = Math.max(cxClaimed, cxValid);
+            marks += `<line x1="${x1}" y1="${cy}" x2="${x2}" y2="${cy}" stroke="#194536" stroke-width="2"/>`;
+            const delta = row.validated! - row.claimed!;
+            const mid = (x1 + x2) / 2;
+            const deltaLabel = `${delta >= 0 ? "+" : ""}${formatVal(delta, suite)}`;
+            let dy = cy - 14;
+            const tw = deltaLabel.length * 6.5;
+            for (let n = 0; n < 6; n++) {
+              const box: Box = { left: mid - tw / 2, right: mid + tw / 2, top: dy - 10, bottom: dy + 2 };
+              if (!placed.some((p) => overlaps(box, p))) {
+                placed.push(box);
+                marks += `<text x="${mid}" y="${dy}" text-anchor="middle" fill="#9cb7aa" font-size="11" font-family="IBM Plex Mono, monospace">Δ ${deltaLabel}</text>`;
+                break;
+              }
+              dy -= 12;
+            }
+          }
+
+          const tipBase = `${row.title} · ${row.quant}`;
+          if (cxClaimed != null) {
+            marks += `<circle cx="${cxClaimed}" cy="${cy}" r="8" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="3 2"><title>${tipBase} — Claimed ${formatVal(row.claimed!, suite)}${row.claimedNotes ? ` · ${row.claimedNotes}` : ""}</title></circle>`;
+          }
+          if (cxValid != null) {
+            marks += `<circle cx="${cxValid}" cy="${cy}" r="7" fill="#facc15" stroke="#061a14" stroke-width="2"><title>${tipBase} — Validated ${formatVal(row.validated!, suite)}${row.validatedNotes ? ` · ${row.validatedNotes}` : ""}</title></circle>`;
+          }
+
+          // Recipe label + quant — left side, collision-aware vertical nudge
+          let labelY = cy - 2;
+          const labelBox: Box = {
+            left: 4,
+            right: pad.l - 8,
+            top: labelY - 12,
+            bottom: labelY + 16,
+          };
+          for (let n = 0; n < 8; n++) {
+            if (!placed.some((p) => overlaps(labelBox, p))) break;
+            labelY += 12;
+            labelBox.top = labelY - 12;
+            labelBox.bottom = labelY + 16;
+          }
+          placed.push(labelBox);
+          const quantShort = row.quant.length > 26 ? row.quant.slice(0, 24) + "…" : row.quant;
+
+          // Status badge on the right
+          let badgeY = cy + 4;
+          const badgeText = statusLabel;
+          const badgeBox: Box = {
+            left: W - pad.r + 2,
+            right: W - 2,
+            top: badgeY - 12,
+            bottom: badgeY + 4,
+          };
+          for (let n = 0; n < 8; n++) {
+            if (!placed.some((p) => overlaps(badgeBox, p))) break;
+            badgeY += 12;
+            badgeBox.top = badgeY - 12;
+            badgeBox.bottom = badgeY + 4;
+          }
+          placed.push(badgeBox);
+
+          return `
+            <a href="${href}">
+              <text x="${pad.l - 10}" y="${labelY}" text-anchor="end" fill="#f3f7f4" font-size="12" font-family="IBM Plex Sans, sans-serif">${row.short}</text>
+              <text x="${pad.l - 10}" y="${labelY + 12}" text-anchor="end" fill="#facc15" font-size="9" font-family="IBM Plex Mono, monospace">${quantShort}</text>
+              ${marks}
+              <text x="${W - pad.r + 8}" y="${badgeY}" fill="${statusColor}" font-size="10" font-family="IBM Plex Mono, monospace">${badgeText}</text>
+            </a>`;
+        })
+        .join("");
+
+      const tickY = H - pad.b + 14;
+      const axisTitleY = tickY + 20;
+      chartEl.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Claimed versus validated ${suite.axis}">
+          <rect x="0" y="0" width="${W}" height="${H}" fill="#0b261d"/>
+          ${gridXs
+            .map(
+              (x) =>
+                `<line x1="${xScale(x)}" y1="${pad.t}" x2="${xScale(x)}" y2="${H - pad.b}" stroke="#14382c"/><text x="${xScale(x)}" y="${tickY}" text-anchor="middle" fill="#6f8f80" font-size="11" font-family="IBM Plex Mono, monospace">${suite.unit === "tok/s" ? x.toFixed(0) : formatVal(x, suite)}</text>`
+            )
+            .join("")}
+          <text x="${W / 2}" y="${axisTitleY}" text-anchor="middle" fill="#9cb7aa" font-size="11">${suite.axis}</text>
+          ${body}
+        </svg>`;
+    }
+
+    select?.addEventListener("change", () => {
+      metric = select.value;
+      render();
+    });
+    render();
+  });
+</script>

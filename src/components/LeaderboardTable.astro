@@ -4,7 +4,13 @@ import AuthorLink from "./AuthorLink.astro";
 import VersionBadges from "./VersionBadges.astro";
 import MemoryBar from "./MemoryBar.astro";
 import LemonRating from "./LemonRating.astro";
-import { qualityScoreLabel } from "../lib/data";
+import QuantBadge from "./QuantBadge.astro";
+import {
+  DEFAULT_QUALITY_METRIC,
+  formatMeasurementScore,
+  measurementFor,
+  qualityScoreLabel,
+} from "../lib/data";
 import { SITE_BASE } from "../lib/urls";
 
 interface Props {
@@ -24,13 +30,19 @@ const { rows, ranked = true, emptyMessage = "No entries in this tier." } = Astro
       <table class="data leaderboard-table">
         <thead>
           <tr>
-            {ranked && <th scope="col">#</th>}
+            {ranked && <th scope="col" class="col-rank">#</th>}
             <th scope="col">Recipe</th>
+            <th scope="col">Quant</th>
             <th scope="col">Author</th>
             <th scope="col">Lemons</th>
             <th scope="col">Versions</th>
             <th scope="col">Gate</th>
-            <th scope="col">Quality</th>
+            <th scope="col">
+              Quality
+              <span class="muted" style="display:block;font-weight:400;text-transform:none;letter-spacing:0;margin-top:0.15rem" data-quality-col-label>
+                Reasoning /10
+              </span>
+            </th>
             <th scope="col">1-stream</th>
             <th scope="col">Memory</th>
           </tr>
@@ -39,13 +51,31 @@ const { rows, ranked = true, emptyMessage = "No entries in this tier." } = Astro
           {rows.map((row, i) => {
             const run = row.primaryRun;
             const status = row.recipe.editorial.status;
+            const scores = {} as { [id: string]: number | null };
+            if (run?.measurements) {
+              for (const m of run.measurements) {
+                if (m.provenance === "validated") scores[m.benchmark_id] = m.score;
+              }
+            }
+            const defaultMeas = measurementFor(run, DEFAULT_QUALITY_METRIC, "validated");
             return (
-              <tr data-title={row.recipe.title.toLowerCase()} data-author={row.author.handle.toLowerCase()} data-engine={row.engine.name.toLowerCase()}>
-                {ranked && <td class="mono muted">{i + 1}</td>}
+              <tr
+                data-title={row.recipe.title.toLowerCase()}
+                data-author={row.author.handle.toLowerCase()}
+                data-engine={row.engine.name.toLowerCase()}
+                data-quant={row.recipe.quant_label.toLowerCase()}
+                data-scores={JSON.stringify(scores)}
+                data-gate-pass={row.qualityPass ? "1" : "0"}
+                data-reasoning={run?.quality.reasoning_10 ?? ""}
+              >
+                {ranked && <td class="mono muted col-rank">{i + 1}</td>}
                 <td>
                   <a class="recipe-link" href={`${SITE_BASE}recipes/${row.recipe.id}/`}>
                     {row.recipe.title}
                   </a>
+                  <div class="leaderboard-quant-mobile" style="margin-top:0.35rem">
+                    <QuantBadge label={row.recipe.quant_label} />
+                  </div>
                   {status === "resident" && (
                     <div style="margin-top:0.35rem">
                       <span class="badge badge-resident">resident daily driver</span>
@@ -56,6 +86,26 @@ const { rows, ranked = true, emptyMessage = "No entries in this tier." } = Astro
                       <span class="badge badge-watch">watchlist</span>
                     </div>
                   )}
+                  <p
+                    class="engineering-teaser muted"
+                    title={[
+                      row.recipe.editorial.how_it_works,
+                      row.recipe.editorial.tricks.slice(0, 3).join(" · "),
+                      row.recipe.editorial.compromises[0]
+                        ? `Compromise: ${row.recipe.editorial.compromises[0]}`
+                        : "",
+                    ]
+                      .filter(Boolean)
+                      .join("\n\n")}
+                  >
+                    {row.recipe.editorial.tricks[0]}
+                    {row.recipe.editorial.compromises[0]
+                      ? ` · ${row.recipe.editorial.compromises[0]}`
+                      : ""}
+                  </p>
+                </td>
+                <td class="leaderboard-quant-col">
+                  <QuantBadge label={row.recipe.quant_label} />
                 </td>
                 <td>
                   <AuthorLink author={row.author} />
@@ -81,20 +131,29 @@ const { rows, ranked = true, emptyMessage = "No entries in this tier." } = Astro
                     ) : (
                       <span class="badge badge-claim">Claim / Watch</span>
                     )}
+                    {row.verified && (
+                      <span class={`badge ${row.qualityPass ? "badge-verified" : "badge-fail"}`}>
+                        {row.qualityPass ? "Pass" : "Gate fail"}
+                      </span>
+                    )}
                   </div>
                 </td>
-                <td class="mono">
+                <td class="mono quality-metric-cell">
                   {run ? (
                     <>
-                      <span class={run.quality.pass ? "" : "badge-fail"}>{qualityScoreLabel(run)}</span>
-                      {run.quality.gsm8k_pct != null && (
-                        <div class="muted" style="font-size:0.75rem;margin-top:0.2rem">
-                          GSM8K {run.quality.gsm8k_pct}%
-                        </div>
-                      )}
+                      <span data-quality-score>
+                        {defaultMeas
+                          ? formatMeasurementScore(defaultMeas)
+                          : "Not measured"}
+                      </span>
+                      <div class="muted" style="font-size:0.72rem;margin-top:0.2rem" data-quality-gate-summary>
+                        Gate {qualityScoreLabel(run)}
+                      </div>
                     </>
                   ) : (
-                    <span class="muted">—</span>
+                    <span class="muted" data-quality-score>
+                      Not measured
+                    </span>
                   )}
                 </td>
                 <td class="mono">
@@ -109,7 +168,7 @@ const { rows, ranked = true, emptyMessage = "No entries in this tier." } = Astro
                     <span class="muted">—</span>
                   )}
                 </td>
-                <td style="min-width:9rem">
+                <td>
                   <MemoryBar peakGib={run?.memory.peak_gib} headroomGib={run?.memory.headroom_128g_gib} />
                 </td>
               </tr>

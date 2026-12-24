@@ -1,0 +1,12 @@
+---
+interface Props {
+  label: string;
+  size?: "sm" | "md";
+}
+
+const { label, size = "sm" } = Astro.props;
+---
+
+<span class:list={["badge", "badge-quant", size === "md" && "badge-quant-md"]} title={`Quantization: ${label}`}>
+  {label}
+</span>

@@ -5,12 +5,18 @@ import VersionBadges from "../../components/VersionBadges.astro";
 import MemoryBar from "../../components/MemoryBar.astro";
 import CopyButton from "../../components/CopyButton.astro";
 import LemonRating from "../../components/LemonRating.astro";
+import ClaimedVsValidatedChart from "../../components/ClaimedVsValidatedChart.astro";
+import EngineeringAnalysis from "../../components/EngineeringAnalysis.astro";
+import QuantBadge from "../../components/QuantBadge.astro";
 import {
   authorById,
+  benchmarkById,
   engineById,
+  enrichedMeasurements,
   formatEngineVersion,
   modelById,
   qualityScoreLabel,
+  recipeHasClaimedAndValidated,
   recipes,
   runsForRecipe,
 } from "../../lib/data";
@@ -33,6 +39,7 @@ const card = cardUrl(recipe.id);
 const pageUrl = recipeUrl(recipe.id);
 const xText = `${recipe.editorial.x_draft}\n\n${pageUrl}`;
 const engLabel = formatEngineVersion(recipe.engine_id, recipe.engine_version);
+const showCompare = recipeHasClaimedAndValidated(recipe.id);
 
 const statusBadge =
   recipe.editorial.status === "resident"
@@ -57,6 +64,7 @@ const statusBadge =
       </p>
       <div class="stack-inline" style="margin-bottom:0.75rem">
         <span class={`badge ${statusBadge}`}>Tier {recipe.editorial.tier} · {recipe.editorial.status}</span>
+        <QuantBadge label={recipe.quant_label} size="md" />
         {
           primary ? (
             <span class={`badge ${primary.quality.pass ? "badge-verified" : "badge-fail"}`}>
@@ -153,6 +161,8 @@ const statusBadge =
       </article>
     </div>
 
+    <EngineeringAnalysis recipe={recipe} />
+
     {
       recipe.stack.launch_flags && (
         <section class="section">
@@ -184,7 +194,7 @@ const statusBadge =
                   <th>Config</th>
                   <th>Date</th>
                   <th>Versions</th>
-                  <th>Quality</th>
+                  <th>Quality gate</th>
                   <th>Throughput</th>
                   <th>Latency</th>
                   <th>Memory</th>
@@ -215,11 +225,6 @@ const statusBadge =
                         {run.quality.pass ? "PASS" : "FAIL"}
                       </span>
                       <div style="margin-top:0.35rem">{qualityScoreLabel(run)}</div>
-                      {run.quality.gsm8k_pct != null && (
-                        <div class="muted" style="font-size:0.75rem">
-                          GSM8K {run.quality.gsm8k_pct}%
-                        </div>
-                      )}
                       {run.quality.notes && (
                         <div class="muted" style="font-size:0.75rem;margin-top:0.25rem">
                           {run.quality.notes}
@@ -276,10 +281,130 @@ const statusBadge =
       }
     </section>
 
+    {
+      showCompare && <ClaimedVsValidatedChart recipeId={recipe.id} compact />
+    }
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Quality measurements</h2>
+        <p>
+          Claimed (amber) vs validated (lemon) · pinned recipe / model / engine versions per run
+        </p>
+      </div>
+      {
+        recipeRuns.length === 0 ? (
+          <p class="muted">No measurements yet.</p>
+        ) : (
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>Config</th>
+                  <th>Versions</th>
+                  <th>Benchmark</th>
+                  <th>Provenance</th>
+                  <th>Harness</th>
+                  <th>Score</th>
+                  <th>Subset / notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recipeRuns.flatMap((run) => {
+                  const rows = enrichedMeasurements(run);
+                  if (rows.length === 0) {
+                    return [
+                      <tr>
+                        <td>
+                          <strong>{run.config_label}</strong>
+                          {run.is_primary && (
+                            <div style="margin-top:0.3rem">
+                              <span class="badge badge-verified">primary</span>
+                            </div>
+                          )}
+                        </td>
+                        <td>
+                          <div class="stack-inline">
+                            <span class="badge">recipe {run.recipe_version}</span>
+                            <span class="badge">engine {formatEngineVersion(run.engine_id, run.engine_version)}</span>
+                            <span class="badge">model {run.model_version}</span>
+                          </div>
+                        </td>
+                        <td colspan="5" class="muted">
+                          No suite measurements logged for this run.
+                        </td>
+                      </tr>,
+                    ];
+                  }
+                  return rows.map(({ measurement, suite, label }, idx) => (
+                    <tr>
+                      {idx === 0 ? (
+                        <td rowspan={rows.length}>
+                          <strong>{run.config_label}</strong>
+                          {run.is_primary && (
+                            <div style="margin-top:0.3rem">
+                              <span class="badge badge-verified">primary</span>
+                            </div>
+                          )}
+                        </td>
+                      ) : null}
+                      {idx === 0 ? (
+                        <td rowspan={rows.length}>
+                          <div class="stack-inline">
+                            <span class="badge">recipe {run.recipe_version}</span>
+                            <span class="badge">engine {formatEngineVersion(run.engine_id, run.engine_version)}</span>
+                            <span class="badge">model {run.model_version}</span>
+                          </div>
+                        </td>
+                      ) : null}
+                      <td>
+                        {suite ? (
+                          <>
+                            <strong>{suite.name}</strong>
+                            <div class="muted" style="font-size:0.75rem">{suite.category}</div>
+                          </>
+                        ) : (
+                          measurement.benchmark_id
+                        )}
+                      </td>
+                      <td>
+                        {measurement.provenance === "validated" ? (
+                          <span class="badge badge-verified">validated</span>
+                        ) : (
+                          <span class="badge badge-claim">claimed</span>
+                        )}
+                        {measurement.source_url && (
+                          <div style="margin-top:0.3rem">
+                            <a href={measurement.source_url} target="_blank" rel="noopener noreferrer">
+                              source
+                            </a>
+                          </div>
+                        )}
+                      </td>
+                      <td class="mono" style="font-size:0.8rem">
+                        {suite?.harness ?? "—"}
+                        {measurement.harness_version && (
+                          <div class="muted">{measurement.harness_version}</div>
+                        )}
+                      </td>
+                      <td class="mono">{label}</td>
+                      <td class="dim" style="font-size:0.85rem">
+                        {[measurement.subset, measurement.notes].filter(Boolean).join(" · ") || "—"}
+                      </td>
+                    </tr>
+                  ));
+                })}
+              </tbody>
+            </table>
+          </div>
+        )
+      }
+    </section>
+
     <section class="section">
       <div class="section-head">
         <h2>Author claims</h2>
-        <p>Strictly author-attributed · never mixed into Tier 1 ranking</p>
+        <p>Strictly author-attributed · never mixed into Tier 1 ranking or verified measurements</p>
       </div>
       {
         recipe.claimed_metrics.length === 0 ? (
@@ -291,21 +416,52 @@ const statusBadge =
                 <tr>
                   <th>Metric</th>
                   <th>Value</th>
+                  <th>Related suite</th>
                   <th>Note</th>
                   <th>By</th>
                 </tr>
               </thead>
               <tbody>
-                {recipe.claimed_metrics.map((c) => (
-                  <tr>
-                    <td>{c.metric}</td>
-                    <td class="mono">{c.value}</td>
-                    <td class="dim">{c.note ?? "—"}</td>
-                    <td>
-                      <span class="badge badge-claim">author</span>
-                    </td>
-                  </tr>
-                ))}
+                {recipe.claimed_metrics.map((c) => {
+                  const related =
+                    /sparkmodelbench/i.test(c.metric)
+                      ? benchmarkById.get("sparkmodelbench")
+                      : /gsm8k/i.test(c.metric)
+                        ? benchmarkById.get("gsm8k")
+                        : /mmlu/i.test(c.metric)
+                          ? benchmarkById.get("mmlu-pro")
+                          : /humaneval/i.test(c.metric)
+                            ? benchmarkById.get("humaneval")
+                            : /ifeval/i.test(c.metric)
+                              ? benchmarkById.get("ifeval")
+                              : /livecode/i.test(c.metric)
+                                ? benchmarkById.get("livecodebench")
+                                : /lm[_-]?bench/i.test(c.metric)
+                                  ? benchmarkById.get("lm-bench")
+                                  : null;
+                  return (
+                    <tr>
+                      <td>{c.metric}</td>
+                      <td class="mono">{c.value}</td>
+                      <td>
+                        {related ? (
+                          <>
+                            <span class="badge badge-claim">{related.name}</span>
+                            <div class="muted" style="font-size:0.75rem;margin-top:0.25rem">
+                              {related.harness} · catalog only until verified
+                            </div>
+                          </>
+                        ) : (
+                          <span class="muted">—</span>
+                        )}
+                      </td>
+                      <td class="dim">{c.note ?? "—"}</td>
+                      <td>
+                        <span class="badge badge-claim">author</span>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
