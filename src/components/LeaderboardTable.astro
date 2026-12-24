@@ -53,8 +53,12 @@ const { rows, ranked = true, emptyMessage = "No entries in this tier." } = Astro
             const status = row.recipe.editorial.status;
             const scores = {} as { [id: string]: number | null };
             if (run?.measurements) {
+              // Prefer full-suite (null/empty subset) over named subsets when both exist
               for (const m of run.measurements) {
-                if (m.provenance === "validated") scores[m.benchmark_id] = m.score;
+                if (m.provenance !== "validated") continue;
+                const prev = scores[m.benchmark_id];
+                const isFull = !m.subset;
+                if (prev == null || isFull) scores[m.benchmark_id] = m.score;
               }
             }
             const defaultMeas = measurementFor(run, DEFAULT_QUALITY_METRIC, "validated");

@@ -190,5 +190,65 @@
     "higher_is_better": true,
     "url": null,
     "description": "Four-stream aggregate or per-stream decode throughput in tokens per second."
+  },
+  {
+    "id": "mmlu-5shot",
+    "name": "MMLU (5-shot)",
+    "category": "general",
+    "harness": "lm-evaluation-harness",
+    "unit": "%",
+    "scale_min": 0,
+    "scale_max": 100,
+    "higher_is_better": true,
+    "url": "https://github.com/hendrycks/test",
+    "description": "Generative 5-shot MMLU (mmlu_llama / mmlu_llama_ds4) exact-match % measured on DGX Spark."
+  },
+  {
+    "id": "swe-bench-verified",
+    "name": "SWE-bench Verified",
+    "category": "coding",
+    "harness": "swe-bench",
+    "unit": "%",
+    "scale_min": 0,
+    "scale_max": 100,
+    "higher_is_better": true,
+    "url": "https://www.swebench.com/",
+    "description": "SWE-bench Verified resolve rate — claimed or validated when measured on DGX Spark."
+  },
+  {
+    "id": "terminal-bench-2-1",
+    "name": "Terminal-Bench 2.1",
+    "category": "agentic",
+    "harness": "terminal-bench",
+    "unit": "%",
+    "scale_min": 0,
+    "scale_max": 100,
+    "higher_is_better": true,
+    "url": null,
+    "description": "Terminal-Bench 2.1 agentic shell score — claimed or validated when measured."
+  },
+  {
+    "id": "ifbench",
+    "name": "IFBench",
+    "category": "instruction",
+    "harness": "ifbench",
+    "unit": "%",
+    "scale_min": 0,
+    "scale_max": 100,
+    "higher_is_better": true,
+    "url": null,
+    "description": "IFBench instruction-following (loose) score — claimed or validated when measured."
+  },
+  {
+    "id": "niah-262k",
+    "name": "NIAH 262K",
+    "category": "general",
+    "harness": "niah",
+    "unit": "score",
+    "scale_min": 0,
+    "scale_max": 8,
+    "higher_is_better": true,
+    "url": null,
+    "description": "Needle-in-a-haystack at 262K context — pass count out of 8 needles."
   }
 ]

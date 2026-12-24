@@ -298,5 +298,1025 @@
       ]
     },
     "claimed_metrics": []
+  },
+  {
+    "id": "deepseek-v4-flash-0731-ds4",
+    "title": "antirez / Entrpi ds4 — DeepSeek-V4-Flash-0731 IQ2XXS/Q2K GGUF + DSpark",
+    "version": "1.0.0",
+    "author_id": "antirez",
+    "base_model_id": "deepseek-v4-flash-0731",
+    "model_version": "antirez IQ2XXS/Q2K hybrid GGUF (0731)",
+    "engine_id": "ds4-on-spark",
+    "engine_version": "unpinned (installer from main)",
+    "quant_label": "GGUF IQ2XXS/Q2K hybrid (~81 GiB) + DSpark drafter Q2K (~7 GiB)",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/ds4/recipes/deepseek-v4-flash-0731/",
+      "hf_checkpoint_url": "https://huggingface.co/antirez/deepseek-v4-gguf",
+      "published_at": "2026-08-12"
+    },
+    "stack": {
+      "precision": {
+        "experts": "IQ2XXS/Q2K hybrid GGUF",
+        "dense": null,
+        "kv": null,
+        "lm_head": null,
+        "ngram": null
+      },
+      "drafter": {
+        "type": "DSpark",
+        "checkpoint": "bleysg/DeepSeek-V4-Flash-DSpark-drafter-GGUF (~7 GiB)",
+        "notes": "DS4_CONT_DSPARK=1, DS4_CONT_MTP_MODE=2"
+      },
+      "launch_flags": "ds4-server --cuda -m <IQ2XXS 0731 GGUF> -c 131072 (CONTEXT default) --host <host> --port 8000; DS4_BATCH_FIT_HEADROOM_MB=8192",
+      "patches": []
+    },
+    "editorial": {
+      "tier": 1,
+      "status": "evaluated",
+      "verdict_summary": "Validated generative MMLU 82.55% on DGX Spark via ds4 + DSpark GGUF path.",
+      "commentary": "Validated full-suite MMLU (mmlu_llama_ds4) 82.55% ±0.3 on one DGX Spark. No 10-item quality gate and no measured throughput in-repo; lemon rating withheld until a primary speed/headroom run lands.",
+      "how_it_works": "Fits DeepSeek-V4-Flash on one 128 GB Spark by swapping the ~155-167 GB official MXFP4 checkpoint for antirez's ~81 GiB IQ2XXS/Q2K hybrid GGUF, served by the native C/CUDA ds4 engine with a ~7 GiB DSpark drafter for speculation.",
+      "tricks": [
+        "IQ2XXS/Q2K hybrid GGUF quantisation (~81 GiB) sized for one Spark",
+        "DSpark speculative decoding with separate drafter GGUF (~7 GiB)",
+        "Native C/CUDA engine (ds4) instead of vLLM/SGLang",
+        "Continuous batching and prefix cache in ds4-on-spark",
+        "Short eval context (8192) to free KV for concurrency during MMLU"
+      ],
+      "compromises": [
+        "Very low-bit quant vs official MXFP4/FP8 weights (quality cost not quantified in repo)",
+        "262K context can hit memory floor / 503; 131K-196K recommended",
+        "Other GPU servers must be stopped first to avoid OOM",
+        "MMLU 82.55% trails Qwen3.6-35B-A3B-MTP 84.76% (different extraction path)"
+      ],
+      "quality_risks": [
+        "No 10-item reasoning/code/CoT gate measured",
+        "Very low-bit IQ2XXS/Q2K quant vs official MXFP4/FP8"
+      ],
+      "x_draft": "LLemon Tier 1: antirez / Entrpi ds4 — DeepSeek-V4-Flash-0731 IQ2XXS/Q2K GGUF + DSpark — unrated. Validated generative MMLU 82.55% on DGX Spark via ds4 + DSpark GGUF path.",
+      "rating_lemons": null
+    },
+    "claimed_metrics": [
+      {
+        "by": "author",
+        "metric": "community claim",
+        "value": "Forum thread title cites ~1,000 tok/s prefill and 59 tok/s multi-agent serving on 1x Spark; treat as community claim only.",
+        "note": "https://forums.developer.nvidia.com/t/1x-spark-deepseek-v4-flash-0731-1-000-tok-s-prefill-59-tok-s-multi-agent-serving/378855"
+      }
+    ]
+  },
+  {
+    "id": "unsloth-qwen3-8-27b-gguf",
+    "title": "Unsloth — Qwen3.8-27B GGUF UD-Q8_K_XL (llama.cpp, MTP)",
+    "version": "1.0.0",
+    "author_id": "unsloth",
+    "base_model_id": "qwen3-8-27b",
+    "model_version": "unsloth/Qwen3.8-27B-GGUF UD-Q8_K_XL",
+    "engine_id": "llama-cpp",
+    "engine_version": "ghcr.io/ggml-org/llama.cpp:server-cuda13",
+    "quant_label": "GGUF UD-Q8_K_XL (~31.5 GB)",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/llama.cpp/recipes/unsloth-qwen3.8-27b-gguf/",
+      "hf_checkpoint_url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF",
+      "published_at": "2026-08-17"
+    },
+    "stack": {
+      "precision": {
+        "experts": null,
+        "dense": "UD-Q8_K_XL",
+        "kv": "q8_0 (K and V)",
+        "lm_head": null,
+        "ngram": null
+      },
+      "drafter": {
+        "type": "MTP",
+        "checkpoint": "in-GGUF MTP tensors (draft-mtp)",
+        "notes": "--spec-type draft-mtp; PROFILE=ar disables"
+      },
+      "launch_flags": "--ctx-size 32768 --n-gpu-layers 99 --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 --parallel 4 --jinja --spec-type draft-mtp",
+      "patches": []
+    },
+    "editorial": {
+      "tier": 1,
+      "status": "evaluated",
+      "verdict_summary": "Validated MMLU 83.50% on DGX Spark (llama.cpp UD-Q8_K_XL + MTP).",
+      "commentary": "Full-suite generative MMLU 83.50% ±0.3 on DGX Spark. Lowest of the three Qwen3.8-27B quants measured in-repo; throughput not published — lemon rating withheld.",
+      "how_it_works": "Runs the dense 27B on llama.cpp with Unsloth's dynamic 8-bit GGUF (UD-Q8_K_XL), chosen as a quality peer to official FP8, plus in-GGUF MTP speculative decoding and q8_0 KV cache to keep long context within UMA.",
+      "tricks": [
+        "Unsloth Dynamic V3 mixed-precision 8-bit GGUF",
+        "MTP speculative decoding (--spec-type draft-mtp)",
+        "q8_0 KV cache for long context",
+        "Flash attention (-fa on) and full offload (-ngl 99)",
+        "Profiles: production 32K, long 262K (parallel 2), ar (no speculation)"
+      ],
+      "compromises": [
+        "MMLU 83.50% — lowest of the three Qwen3.8-27B quants (FP8 84.48%, NVFP4 84.11%)",
+        "UD-Q8_K_XL ~31.5 GB, similar footprint to FP8 ~30 GB, so little memory saving vs FP8",
+        "Text-only by default; vision needs optional mmproj",
+        "No throughput published"
+      ],
+      "quality_risks": [
+        "No 10-item quality gate",
+        "No published Spark throughput"
+      ],
+      "x_draft": "LLemon Tier 1: Unsloth — Qwen3.8-27B GGUF UD-Q8_K_XL (llama.cpp, MTP) — unrated. Validated MMLU 83.50% on DGX Spark (llama.cpp UD-Q8_K_XL + MTP).",
+      "rating_lemons": null
+    },
+    "claimed_metrics": []
+  },
+  {
+    "id": "ling-3-0-flash-int4-sglang",
+    "title": "inclusionAI — Ling-3.0-flash INT4 (SGLang, NEXTN)",
+    "version": "1.0.0",
+    "author_id": "inclusionai",
+    "base_model_id": "ling-3-0-flash",
+    "model_version": "inclusionAI/Ling-3.0-flash-int4",
+    "engine_id": "sglang",
+    "engine_version": "lmsysorg/sglang:dev-cu13-Ling-3.0-flash",
+    "quant_label": "INT4 (~72 GB)",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/sglang/recipes/ling-3.0-flash-int4/",
+      "hf_checkpoint_url": "https://huggingface.co/inclusionAI/Ling-3.0-flash-int4",
+      "published_at": "2026-08-07"
+    },
+    "stack": {
+      "precision": {
+        "experts": "INT4",
+        "dense": null,
+        "kv": null,
+        "lm_head": "FP32 (--enable-fp32-lm-head)",
+        "ngram": null
+      },
+      "drafter": {
+        "type": "NEXTN (built-in MTP)",
+        "checkpoint": "built-in (~3.5 GiB draft)",
+        "notes": "MMLU run was without NEXTN"
+      },
+      "launch_flags": "--tp-size 1 --mem-fraction-static 0.80 --max-running-requests 4 --chunked-prefill-size 8192 --context-length 262144 --max-mamba-cache-size 64 --enable-fp32-lm-head --disable-shared-experts-fusion --speculative-algorithm NEXTN --enable-cache-report",
+      "patches": []
+    },
+    "editorial": {
+      "tier": 1,
+      "status": "evaluated",
+      "verdict_summary": "Validated MMLU 83.61% on DGX Spark (SGLang INT4, NEXTN off for eval).",
+      "commentary": "Full-suite generative MMLU 83.61% ±0.3 on DGX Spark with the official Ling SGLang INT4 image. Eval config differed from serving (no NEXTN); lemon rating withheld pending throughput + gate.",
+      "how_it_works": "Uses the official Ling SGLang runtime with the INT4 checkpoint (~72 GB), the only Ling quant path documented on its card, and enables the built-in NEXTN/MTP draft with mem-fraction 0.80 so 262K context fits on one Spark.",
+      "tricks": [
+        "INT4 quant (~72 GB) instead of FP4 on vLLM, which OOM'd at load",
+        "NEXTN/MTP speculative decoding (~3.5 GiB draft)",
+        "mem-fraction-static 0.80 to leave KV room for NEXTN",
+        "--max-mamba-cache-size 64 to cap hybrid state so 262K fits",
+        "FP32 lm_head; radix prefix cache with cache report"
+      ],
+      "compromises": [
+        "Concurrency capped at 4 running requests for NEXTN on Spark",
+        "MMLU config differed: no NEXTN, mem-fraction 0.70, ctx 8192, 1 request",
+        "Ling vLLM FP4 sibling OOM'd on a single Spark"
+      ],
+      "quality_risks": [
+        "MMLU config differed from production NEXTN serving flags",
+        "No 10-item quality gate"
+      ],
+      "x_draft": "LLemon Tier 1: inclusionAI — Ling-3.0-flash INT4 (SGLang, NEXTN) — unrated. Validated MMLU 83.61% on DGX Spark (SGLang INT4, NEXTN off for eval).",
+      "rating_lemons": null
+    },
+    "claimed_metrics": []
+  },
+  {
+    "id": "radixark-qwen3-8-27b-nvfp4-bf16-lmhead-sglang",
+    "title": "RadixArk — Qwen3.8-27B NVFP4 (BF16 lm_head) (SGLang, MTP/EAGLE)",
+    "version": "1.0.0",
+    "author_id": "radixark",
+    "base_model_id": "qwen3-8-27b",
+    "model_version": "RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead",
+    "engine_id": "sglang",
+    "engine_version": "lmsysorg/sglang:dev-qwen38-27b-dflash2",
+    "quant_label": "NVFP4 W4A4, BF16 lm_head (~16-18 GB)",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/sglang/recipes/radixark-qwen3.8-27b-nvfp4-bf16-lmhead/",
+      "hf_checkpoint_url": "https://huggingface.co/RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead",
+      "published_at": "2026-12-24"
+    },
+    "stack": {
+      "precision": {
+        "experts": null,
+        "dense": "NVFP4 W4A4 MLP, FP8 attention weights",
+        "kv": "FP8 (from checkpoint, kv_cache_quant_algo FP8)",
+        "lm_head": "BF16",
+        "ngram": null
+      },
+      "drafter": {
+        "type": "MTP/EAGLE 3/1/4",
+        "checkpoint": "in-checkpoint MTP",
+        "notes": "Optional PROFILE=dspark uses RadixArk/Qwen3.8-27B-DSpark"
+      },
+      "launch_flags": "serve --tp not set (TP=1) --mem-fraction-static 0.80 --attention-backend flashinfer --chunked-prefill-size 2048 --context-length 32768 --disable-prefill-cuda-graph --speculative-algorithm EAGLE --speculative-num-steps 3 --speculative-eagle-topk 1 --speculative-num-draft-tokens 4",
+      "patches": []
+    },
+    "editorial": {
+      "tier": 3,
+      "status": "watchlist",
+      "verdict_summary": "No validated DGX Spark run — author/card claims only (GB300 / forum).",
+      "commentary": "Recipe is packaged for Spark but llm-benchmark recorded no own Spark quality or throughput run. Card GSM8K / Terminal-Bench are GB300 TP4; DSpark tok/s are community forum reports. Unrated.",
+      "how_it_works": "Serves RadixArk's ModelOpt NVFP4 W4A4 checkpoint (~16-18 GB vs ~31 GB FP8) on SGLang while keeping lm_head in BF16 to protect output quality, with in-checkpoint MTP/EAGLE speculation and FP8 KV from the checkpoint.",
+      "tricks": [
+        "NVFP4 W4A4 weights with unquantised BF16 lm_head (MTP + vision BF16)",
+        "FP8 attention weights and FP8 KV cache from checkpoint",
+        "In-checkpoint MTP via EAGLE 3/1/4 (no extra draft download)",
+        "FlashInfer attention for SM121",
+        "Optional DSpark draft profile"
+      ],
+      "compromises": [
+        "mem-fraction 0.80 instead of cookbook 0.85 (DGX OS earlyoom)",
+        "No own Spark benchmark results recorded in repo; card GSM8K/Terminal-Bench are GB300 TP4",
+        "DSpark speed figures are community forum reports"
+      ],
+      "quality_risks": [
+        "No validated DGX Spark measurement",
+        "Card evals on GB300 TP4, not Spark"
+      ],
+      "x_draft": "LLemon Tier 3: RadixArk — Qwen3.8-27B NVFP4 (BF16 lm_head) (SGLang, MTP/EAGLE) — unrated. No validated DGX Spark run — author/card claims only (GB300 / forum).",
+      "rating_lemons": null
+    },
+    "claimed_metrics": [
+      {
+        "by": "author",
+        "metric": "gsm8k",
+        "value": 96.13,
+        "note": "% · Card eval on GB300 TP4, different stack; not a Spark number. · https://huggingface.co/RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead"
+      },
+      {
+        "by": "author",
+        "metric": "terminal-bench-2.1",
+        "value": 69.4,
+        "note": "% · Card eval on GB300 TP4, different stack; not a Spark number. · https://huggingface.co/RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead"
+      },
+      {
+        "by": "author",
+        "metric": "decode-throughput",
+        "value": "~34-38",
+        "note": "tok/s with DSpark · Community forum field reports on Spark, not our run. · https://forums.developer.nvidia.com/t/qwen3-8-27b-at-34-38-tok-s-on-dgx-spark-open-source-one-command-setup-sglang-nvfp4-dspark/380257"
+      }
+    ]
+  },
+  {
+    "id": "radixark-qwen4-35b-a3b-nvfp4-sglang",
+    "title": "RadixArk — Qwen4-35B-A3B NVFP4 (SGLang + DFlash2 or MTP)",
+    "version": "1.0.0",
+    "author_id": "radixark",
+    "base_model_id": "qwen4-35b-a3b",
+    "model_version": "RadixArk Qwen4-35B-A3B-NVFP4",
+    "engine_id": "sglang",
+    "engine_version": "0.5.24.dev1 (image lmsysorg/sglang:qwen4)",
+    "quant_label": "NVFP4 (~47 GB on disk) + DFlash2 drafter BF16 (~0.8 GB)",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/sglang/recipes/radixark-qwen4-35b-a3b-nvfp4/",
+      "hf_checkpoint_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",
+      "published_at": "2026-12-04"
+    },
+    "stack": {
+      "precision": {
+        "experts": "NVFP4",
+        "dense": null,
+        "kv": null,
+        "lm_head": null,
+        "ngram": "FP8 n-gram (PLE) table per comparison report; kept in UMA (--no-ple-offload-embedding)"
+      },
+      "drafter": {
+        "type": "DFlash2 (default) or MTP NEXTN 3/1/4",
+        "checkpoint": "RadixArk/Qwen4-35B-A3B-Dflash2 (BF16)",
+        "notes": "DFlash block size 8, BF16 draft KV, block verification"
+      },
+      "launch_flags": "--tp 1 --context-length 262144 --mem-fraction-static 0.65 --max-running-requests 8 --no-ple-offload-embedding --qsa-indexer-dtype fp8_e4m3 --linear-attn-prefill-backend flashinfer --linear-attn-decode-backend flashinfer --mamba-ssm-dtype bfloat16 --speculative-algorithm DFLASH --speculative-dflash-block-size 8",
+      "patches": []
+    },
+    "editorial": {
+      "tier": 1,
+      "status": "evaluated",
+      "verdict_summary": "Validated MMLU 82.10% + DFlash2 throughput (65.9 / 254.0 tok/s) on DGX Spark.",
+      "commentary": "Full-suite MMLU 82.10% ±0.32 with measured DFlash2 decode (1-stream 65.9 tok/s, 8-stream agg 254.0 tok/s) and MTP alternate. Trails Qwen3.8-27B FP8 on MMLU; ~91–93 GB UMA. Modest lemon score for measured quality+speed without a 10-item gate.",
+      "how_it_works": "Serves the 35B/3B-active Qwen4 MoE as RadixArk NVFP4 (~47 GB) on SGLang's Qwen4 image, keeping the ~19 GiB PLE n-gram table in unified memory, and uses the DFlash2 block-8 drafter, which lifts single-stream decode from 46.9 tok/s (MTP) to 65.9 tok/s.",
+      "tricks": [
+        "NVFP4 ModelOpt quantisation",
+        "DFlash2 block-8 speculative decoding with block verification and BF16 draft KV",
+        "Alternative in-checkpoint MTP (NEXTN 3/1/4)",
+        "FP8 QSA indexer (--qsa-indexer-dtype fp8_e4m3)",
+        "FlashInfer GDN prefill/decode; PLE table kept in UMA",
+        "Cookbook mem-fraction 0.65 for Spark"
+      ],
+      "compromises": [
+        "Context limited to 262144 vs native 1,048,576 (longer untested)",
+        "MMLU 82.10% — 2.4 points below Qwen3.8-27B FP8; weakest on humanities (76.0%)",
+        "~91-93 GB UMA used during benches",
+        "DFlash2 draft card carries no licence",
+        "First start ~10 min"
+      ],
+      "quality_risks": [
+        "No 10-item reasoning/code/CoT gate",
+        "MMLU 2.4 pts below Qwen3.8-27B FP8; humanities weakest (76.0%)",
+        "~91–93 GB UMA during benches"
+      ],
+      "x_draft": "LLemon Tier 1: RadixArk — Qwen4-35B-A3B NVFP4 (SGLang + DFlash2 or MTP) — 3.5 lemons. Validated MMLU 82.10% + DFlash2 throughput (65.9 / 254.0 tok/s) on DGX Spark.",
+      "rating_lemons": 3.5
+    },
+    "claimed_metrics": []
+  },
+  {
+    "id": "inkling-2-mini-tensorfold",
+    "title": "Inkling 2 Mini on TensorFold 1.3.2 (benchmark notes)",
+    "version": "1.0.0",
+    "author_id": "ashhart",
+    "base_model_id": "inkling-2-mini",
+    "model_version": "Inkling 2 Mini (as served by TensorFold)",
+    "engine_id": "tensorfold",
+    "engine_version": "1.3.2",
+    "quant_label": "Quant not recorded",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/tensorfold/recipes/inkling-2-mini/",
+      "hf_checkpoint_url": null,
+      "published_at": "2026-12-04"
+    },
+    "stack": {
+      "precision": {
+        "experts": null,
+        "dense": null,
+        "kv": null,
+        "lm_head": null,
+        "ngram": null
+      },
+      "drafter": {
+        "type": "none recorded",
+        "checkpoint": null,
+        "notes": null
+      },
+      "launch_flags": "Endpoint only; no launch flags recorded (server already running, no config change)",
+      "patches": []
+    },
+    "editorial": {
+      "tier": 1,
+      "status": "evaluated",
+      "verdict_summary": "Validated subset MMLU 86.84% + throughput on TensorFold 1.3.2 (DGX Spark).",
+      "commentary": "Highest generative MMLU in the import, but only a 50-per-subject subset (2,850 Qs) with 154 invalid extractions and a short reasoning preamble. Measured 1-stream 57.4 tok/s / 8-stream agg 215.8 tok/s. Quant not recorded. Lemon score tempered by subset caveat.",
+      "how_it_works": "Benchmark notes only: Inkling 2 Mini was measured at its already-running TensorFold 1.3.2 endpoint on one Spark. It writes a short reasoning preamble even with thinking disabled, so MMLU needed max_tokens=1024 and reasoning_effort=none.",
+      "tricks": [
+        "TensorFold native CUDA engine",
+        "Prompt cache on; 8 lanes max batch",
+        "reasoning_effort=none + max_tokens=1024 to get scorable answers"
+      ],
+      "compromises": [
+        "Quantisation not recorded",
+        "Only 50-per-subject MMLU subset (2,850 questions), not full suite",
+        "154 invalid extractions in subset",
+        "Reasoning preamble means its score includes reasoning the other runs did not do",
+        "~87 GB resident"
+      ],
+      "quality_risks": [
+        "MMLU is 50-per-subject subset only (not full suite)",
+        "154 invalid extractions; reasoning preamble differs from other runs",
+        "Quantisation not recorded",
+        "No 10-item quality gate"
+      ],
+      "x_draft": "LLemon Tier 1: Inkling 2 Mini on TensorFold 1.3.2 (benchmark notes) — 3 lemons. Validated subset MMLU 86.84% + throughput on TensorFold 1.3.2 (DGX Spark).",
+      "rating_lemons": 3
+    },
+    "claimed_metrics": []
+  },
+  {
+    "id": "ling-3-0-flash-fp4-vllm",
+    "title": "inclusionAI — Ling-3.0-flash FP4 (Ling vLLM fork)",
+    "version": "1.0.0",
+    "author_id": "inclusionai",
+    "base_model_id": "ling-3-0-flash",
+    "model_version": "inclusionAI/Ling-3.0-flash-fp4",
+    "engine_id": "vllm-ling-v3",
+    "engine_version": "ling_3_0 branch",
+    "quant_label": "FP4 (~70 GB)",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/ling-3.0-flash/",
+      "hf_checkpoint_url": "https://huggingface.co/inclusionAI/Ling-3.0-flash-fp4",
+      "published_at": "2026-12-24"
+    },
+    "stack": {
+      "precision": {
+        "experts": "FP4",
+        "dense": null,
+        "kv": null,
+        "lm_head": null,
+        "ngram": null
+      },
+      "drafter": {
+        "type": "MTP",
+        "checkpoint": "in-checkpoint",
+        "notes": "num_speculative_tokens 3"
+      },
+      "launch_flags": "vllm serve inclusionAI/Ling-3.0-flash-fp4 --tensor-parallel-size 1 --gpu-memory-utilization 0.70 --max-model-len 131072 --max-num-seqs 4 --enable-prefix-caching --mamba-cache-mode align --speculative-config '{\"method\":\"mtp\",\"num_speculative_tokens\":3}'",
+      "patches": []
+    },
+    "editorial": {
+      "tier": 2,
+      "status": "skipped",
+      "verdict_summary": "OOM on single Spark at load — prefer SGLang INT4 sibling.",
+      "commentary": "Repo README records OOM on a single Spark (load ~82→121 GiB). No benchmark results. SGLang INT4 is the preferred Ling path on Spark. Unrated.",
+      "how_it_works": "Uses inclusionAI's Ling vLLM fork and the official FP4 checkpoint (~70 GB), the smallest Ling checkpoint that leaves KV room on one Spark, with MTP speculation and prefix caching.",
+      "tricks": [
+        "FP4 quant (~70 GB)",
+        "MTP speculative decoding (3 tokens)",
+        "Prefix caching + mamba-cache-mode align",
+        "Persistent VLLM_CACHE_ROOT to avoid re-autotune"
+      ],
+      "compromises": [
+        "Repo README: OOM'd on single Spark (load ~82 to 121 GiB) per Ling INT4 README",
+        "Cold start ~21 min (warm ~5 min)",
+        "Context 131072 below native; max 4 seqs",
+        "No benchmark results recorded",
+        "SGLang INT4 preferred on Spark"
+      ],
+      "quality_risks": [
+        "OOM on 1× DGX Spark at load",
+        "No validated quality or throughput"
+      ],
+      "x_draft": "LLemon Tier 2: inclusionAI — Ling-3.0-flash FP4 (Ling vLLM fork) — unrated. OOM on single Spark at load — prefer SGLang INT4 sibling.",
+      "rating_lemons": null
+    },
+    "claimed_metrics": []
+  },
+  {
+    "id": "meta-muse-glimmer-30b-vllm",
+    "title": "meta-models — Muse Glimmer-30B BF16 (vLLM PR #51655)",
+    "version": "1.0.0",
+    "author_id": "meta-models",
+    "base_model_id": "muse-glimmer-30b",
+    "model_version": "meta-models/Muse-Glimmer-30B BF16",
+    "engine_id": "vllm",
+    "engine_version": "Muse support branch (vLLM PR #51655)",
+    "quant_label": "BF16 (~59.5 GB)",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/meta-muse-glimmer-30b/",
+      "hf_checkpoint_url": "https://huggingface.co/meta-models/Muse-Glimmer-30B",
+      "published_at": "2026-12-24"
+    },
+    "stack": {
+      "precision": {
+        "experts": null,
+        "dense": "BF16",
+        "kv": null,
+        "lm_head": null,
+        "ngram": null
+      },
+      "drafter": {
+        "type": "DFlash (optional, ENABLE_DFLASH=1)",
+        "checkpoint": "meta-models/Muse-Glimmer-30B-assistant (~5 GB)",
+        "notes": "num_speculative_tokens 16; needs local registry alias patch"
+      },
+      "launch_flags": "vllm serve meta-models/Muse-Glimmer-30B --dtype bfloat16 --max-model-len 131072 --max-num-seqs 2 --max-num-batched-tokens 8192 --gpu-memory-utilization 0.70 --attention-backend TRITON_ATTN --enable-prefix-caching --enable-chunked-prefill --reasoning-parser muse_glimmer --tool-call-parser muse_glimmer",
+      "patches": []
+    },
+    "editorial": {
+      "tier": 2,
+      "status": "evaluated",
+      "verdict_summary": "Recipe packaged; no validated DGX Spark results file in llm-benchmark.",
+      "commentary": "BF16 Muse Glimmer on the Muse-support vLLM branch. 82.13% cited only as context in a DeepSeek report — not a committed results artifact. Unrated until a primary Spark run lands.",
+      "how_it_works": "Runs the official BF16 multimodal checkpoint (~59.5 GB) on a dedicated vLLM build from the Muse support branch (PR #51655), using Triton attention and CUTE_DSL_ARCH=sm_121a for GB10, with optional DFlash speculation from Meta's assistant model.",
+      "tricks": [
+        "Native Muse support from vLLM PR #51655 (model + muse_glimmer parsers + DFlash head)",
+        "TRITON_ATTN backend for Spark reliability",
+        "CUTE_DSL_ARCH=sm_121a",
+        "Optional DFlash drafter (16 speculative tokens)",
+        "Mostly sliding-window 2048 layers limits KV growth"
+      ],
+      "compromises": [
+        "BF16 ~59.5 GB leaves less KV headroom than quantised alternatives",
+        "max-num-seqs 2",
+        "Needs dedicated venv/fork until merged upstream",
+        "Local registry alias patch needed for DFlash",
+        "No benchmark results file (82.13% cited only as context in DeepSeek report)"
+      ],
+      "quality_risks": [
+        "No validated Spark results file",
+        "BF16 leaves less KV headroom"
+      ],
+      "x_draft": "LLemon Tier 2: meta-models — Muse Glimmer-30B BF16 (vLLM PR #51655) — unrated. Recipe packaged; no validated DGX Spark results file in llm-benchmark.",
+      "rating_lemons": null
+    },
+    "claimed_metrics": []
+  },
+  {
+    "id": "nemotron-3-5-lightning-30b-nvfp4-vllm",
+    "title": "NVIDIA — Nemotron 3.5 Lightning 30B-A3B NVFP4 + DSpark (vLLM 0.27.1)",
+    "version": "1.0.0",
+    "author_id": "nvidia",
+    "base_model_id": "nemotron-3-5-lightning-30b-a3b",
+    "model_version": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+    "engine_id": "vllm",
+    "engine_version": "0.27.1",
+    "quant_label": "NVFP4",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/nemotron-3.5-lightning-30b-nvfp4/",
+      "hf_checkpoint_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+      "published_at": "2026-12-24"
+    },
+    "stack": {
+      "precision": {
+        "experts": "NVFP4",
+        "dense": null,
+        "kv": "fp8",
+        "lm_head": null,
+        "ngram": null
+      },
+      "drafter": {
+        "type": "DSpark",
+        "checkpoint": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark",
+        "notes": "num_speculative_tokens 3; ENABLE_DSPARK=0 disables"
+      },
+      "launch_flags": "vllm serve nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4 --moe-backend marlin --kv-cache-dtype fp8 --max-model-len 262144 --max-num-seqs 8 --max-num-batched-tokens 16384 --gpu-memory-utilization 0.91 --enable-prefix-caching --mamba-backend flashinfer --mamba-cache-mode align --speculative-config '{\"model\":\"nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-DSpark\",\"num_speculative_tokens\":3}'",
+      "patches": []
+    },
+    "editorial": {
+      "tier": 3,
+      "status": "watchlist",
+      "verdict_summary": "Official NVIDIA Spark recipe — card-claimed quality only (no repo run).",
+      "commentary": "Follows NVIDIA’s 1× Spark NVFP4 + DSpark recipe. Quality figures (MMLU Pro, GPQA Diamond, SWE-bench Verified, IFBench) are card claims only; no llm-benchmark Spark measurement. Unrated.",
+      "how_it_works": "Follows NVIDIA's official single-Spark recipe: NVFP4 MoE (30B total / 3B active) with Marlin MoE backend, FP8 KV, FlashInfer Mamba, and NVIDIA's DSpark drafter for speculative decoding.",
+      "tricks": [
+        "NVFP4 quantisation",
+        "DSpark speculative decoding (3 tokens)",
+        "Marlin MoE backend for NVFP4 on Blackwell",
+        "FP8 KV cache",
+        "FlashInfer Mamba backend + align cache mode"
+      ],
+      "compromises": [
+        "Context set to 262144 although card supports 1M (UMA safety)",
+        "gpu-memory-utilization 0.91 is high",
+        "Only NVIDIA card-claimed quality figures (MMLU Pro 81.62, GPQA Diamond 75.57, SWE-bench Verified 52.80, IFBench loose 72.88); no repo run"
+      ],
+      "quality_risks": [
+        "No validated DGX Spark measurement",
+        "gpu-memory-utilization 0.91 is high"
+      ],
+      "x_draft": "LLemon Tier 3: NVIDIA — Nemotron 3.5 Lightning 30B-A3B NVFP4 + DSpark (vLLM 0.27.1) — unrated. Official NVIDIA Spark recipe — card-claimed quality only (no repo run).",
+      "rating_lemons": null
+    },
+    "claimed_metrics": [
+      {
+        "by": "author",
+        "metric": "mmlu-pro",
+        "value": 81.62,
+        "note": "Official NVIDIA benchmarks (NVFP4) quoted in recipe README; hardware not stated. · https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4#benchmarks"
+      },
+      {
+        "by": "author",
+        "metric": "gpqa-diamond",
+        "value": 75.57,
+        "note": "Official NVIDIA benchmarks (NVFP4) quoted in recipe README; hardware not stated. · https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4#benchmarks"
+      },
+      {
+        "by": "author",
+        "metric": "swe-bench-verified",
+        "value": 52.8,
+        "note": "Official NVIDIA benchmarks (NVFP4) quoted in recipe README; hardware not stated. · https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4#benchmarks"
+      },
+      {
+        "by": "author",
+        "metric": "ifbench",
+        "value": 72.88,
+        "note": "loose · Official NVIDIA benchmarks (NVFP4) quoted in recipe README; hardware not stated. · https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4#benchmarks"
+      }
+    ]
+  },
+  {
+    "id": "nemotron-puzzle-vllm",
+    "title": "NVIDIA — Nemotron Labs 3 Puzzle 75B-A9B NVFP4 (vLLM Docker)",
+    "version": "1.0.0",
+    "author_id": "nvidia",
+    "base_model_id": "nemotron-labs-3-puzzle-75b-a9b",
+    "model_version": "nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-NVFP4",
+    "engine_id": "vllm",
+    "engine_version": "sha256:9fc353626ac2558f638c06f23e7e42f65f3b92bc949cbc04a1d38de9a7784b16",
+    "quant_label": "NVFP4",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/nemotron-puzzle/",
+      "hf_checkpoint_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-NVFP4",
+      "published_at": "2026-08-06"
+    },
+    "stack": {
+      "precision": {
+        "experts": "NVFP4",
+        "dense": null,
+        "kv": "fp8",
+        "lm_head": null,
+        "ngram": null
+      },
+      "drafter": {
+        "type": "MTP",
+        "checkpoint": "in-checkpoint",
+        "notes": "num_speculative_tokens 3"
+      },
+      "launch_flags": "nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-NVFP4 --tensor-parallel-size 1 --moe-backend flashinfer_cutlass --mamba-backend flashinfer --mamba_ssm_cache_dtype float16 --enable-mamba-cache-stochastic-rounding --kv-cache-dtype fp8 --gpu-memory-utilization 0.75 --max-model-len 262144 --max-num-seqs 8 --async-scheduling --enable-prefix-caching --enable-expert-parallel --speculative-config '{\"method\":\"mtp\",\"num_speculative_tokens\":3}'",
+      "patches": []
+    },
+    "editorial": {
+      "tier": 1,
+      "status": "evaluated",
+      "verdict_summary": "Validated MMLU 82.42% on DGX Spark (NVFP4 Puzzle 75B-A9B).",
+      "commentary": "Full-suite generative MMLU 82.42% ±0.31 on DGX Spark. No throughput published in-repo; lemon rating withheld pending speed/headroom.",
+      "how_it_works": "Fits the 75B-A9B Nemotron MoE on one Spark via its NVFP4 checkpoint, with FP8 KV, FlashInfer-Cutlass MoE kernels, Mamba cache stochastic rounding, and MTP speculative decoding.",
+      "tricks": [
+        "NVFP4 quantisation of a 75B MoE",
+        "MTP speculative decoding (3 tokens)",
+        "FP8 KV cache",
+        "flashinfer_cutlass MoE backend; FlashInfer Mamba",
+        "Mamba SSM cache stochastic rounding (philox rounds 5)",
+        "Async scheduling, chunked prefill, prefix caching"
+      ],
+      "compromises": [
+        "MMLU 82.42%, 2.34 points below Qwen3.6-35B-A3B-MTP baseline (decode settings differ)",
+        "gpu-memory-utilization 0.75",
+        "Thinking disabled server-side"
+      ],
+      "quality_risks": [
+        "No 10-item quality gate",
+        "No published Spark throughput"
+      ],
+      "x_draft": "LLemon Tier 1: NVIDIA — Nemotron Labs 3 Puzzle 75B-A9B NVFP4 (vLLM Docker) — unrated. Validated MMLU 82.42% on DGX Spark (NVFP4 Puzzle 75B-A9B).",
+      "rating_lemons": null
+    },
+    "claimed_metrics": []
+  },
+  {
+    "id": "ornith-1-5-35b-a3b-nvfp4-vllm",
+    "title": "ornith-ai — Ornith-1.5-35B-A3B NVFP4 (vLLM 0.27.1)",
+    "version": "1.0.0",
+    "author_id": "ornith-ai",
+    "base_model_id": "ornith-1-5-35b-a3b",
+    "model_version": "ornith-ai/Ornith-1.5-35B-A3B-NVFP4",
+    "engine_id": "vllm",
+    "engine_version": "0.27.1",
+    "quant_label": "NVFP4",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/ornith-1.5-35b-a3b-nvfp4/",
+      "hf_checkpoint_url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-NVFP4",
+      "published_at": "2026-08-21"
+    },
+    "stack": {
+      "precision": {
+        "experts": "NVFP4",
+        "dense": null,
+        "kv": "fp8",
+        "lm_head": null,
+        "ngram": null
+      },
+      "drafter": {
+        "type": "none",
+        "checkpoint": null,
+        "notes": "No speculative decoding configured"
+      },
+      "launch_flags": "ornith-ai/Ornith-1.5-35B-A3B-NVFP4 --tensor-parallel-size 1 --max-model-len 262144 --max-num-seqs 2 --max-num-batched-tokens 8192 --gpu-memory-utilization 0.85 --kv-cache-dtype fp8 --enforce-eager --no-enable-prefix-caching --enable-chunked-prefill",
+      "patches": []
+    },
+    "editorial": {
+      "tier": 1,
+      "status": "evaluated",
+      "verdict_summary": "Validated MMLU 82.12% on DGX Spark (NVFP4, eager, no speculation).",
+      "commentary": "Full-suite generative MMLU 82.12% ±0.31 on DGX Spark. Eager mode + no speculation; max-num-seqs 2. Lemon rating withheld pending throughput.",
+      "how_it_works": "Serves Ornith's NVFP4 checkpoint, the smallest footprint on Blackwell, on stock vLLM 0.27.1 with FP8 KV and 262K context, hardened for SM121 by disabling CUDA graphs and prefix caching.",
+      "tricks": [
+        "NVFP4 quantisation",
+        "FP8 KV cache",
+        "Full 262144 card context",
+        "--enforce-eager to avoid SM121 illegal instruction/address crashes with CUDA graphs",
+        "Prefix cache off (hybrid Mamba prefix cache correlated with engine deaths)"
+      ],
+      "compromises": [
+        "No speculative decoding",
+        "max-num-seqs 2 limits concurrency",
+        "Eager mode gives up CUDA-graph speed",
+        "MMLU 82.12%, 2.64 points below Qwen3.6 baseline",
+        "FP8/BF16 available via MODEL= override but not benchmarked"
+      ],
+      "quality_risks": [
+        "No speculative decoding",
+        "No 10-item quality gate",
+        "max-num-seqs 2"
+      ],
+      "x_draft": "LLemon Tier 1: ornith-ai — Ornith-1.5-35B-A3B NVFP4 (vLLM 0.27.1) — unrated. Validated MMLU 82.12% on DGX Spark (NVFP4, eager, no speculation).",
+      "rating_lemons": null
+    },
+    "claimed_metrics": []
+  },
+  {
+    "id": "qwen-agentworld-35b-a3b-2spark-vllm",
+    "title": "Qwen — Qwen-AgentWorld-35B-A3B on 2x DGX Spark (vLLM 0.23.0, TP=2)",
+    "version": "1.0.0",
+    "author_id": "qwen",
+    "base_model_id": "qwen-agentworld-35b-a3b",
+    "model_version": "Qwen/Qwen-AgentWorld-35B-A3B",
+    "engine_id": "vllm",
+    "engine_version": "0.23.0",
+    "quant_label": "HF checkpoint precision not stated; optional GGUF Q8_0 conversion",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/qwen-agentworld/",
+      "hf_checkpoint_url": "https://huggingface.co/Qwen/Qwen-AgentWorld-35B-A3B",
+      "published_at": "2026-12-24"
+    },
+    "stack": {
+      "precision": {
+        "experts": "not stated",
+        "dense": null,
+        "kv": null,
+        "lm_head": null,
+        "ngram": null
+      },
+      "drafter": {
+        "type": "none",
+        "checkpoint": null,
+        "notes": "GGUF conversion uses --no-mtp"
+      },
+      "launch_flags": "vllm serve Qwen/Qwen-AgentWorld-35B-A3B --tensor-parallel-size 2 --nnodes 2 --node-rank <0|1> --max-model-len 131072 --reasoning-parser qwen3 --language-model-only --distributed-executor-backend mp",
+      "patches": []
+    },
+    "editorial": {
+      "tier": 2,
+      "status": "evaluated",
+      "verdict_summary": "2× Spark TP=2 recipe; no validated quality or throughput yet.",
+      "commentary": "Splits AgentWorld across two Sparks (TP=2). No llm-benchmark quality or throughput results recorded. Unrated.",
+      "how_it_works": "Splits Qwen-AgentWorld-35B-A3B across two Sparks with tensor parallelism (TP=2) over the QSFP interconnect, scaling the model card's TP=4 intent to two GPUs, at ~32 GiB weights per GPU.",
+      "tricks": [
+        "Tensor parallel TP=2 across 2 Sparks (multi-node mp executor)",
+        "--language-model-only (checkpoint has no vision weights)",
+        "NCCL/Gloo interface pinning per NVIDIA playbook",
+        "Version check enforces vLLM 0.23.0 on both nodes"
+      ],
+      "compromises": [
+        "Needs two Sparks and interconnect setup",
+        "First launch JIT-compiles FlashInfer MoE kernels (15-30+ min); earlyoom may kill vLLM",
+        "Context 131072 starting point vs 262144 model default",
+        "No benchmark results recorded"
+      ],
+      "quality_risks": [
+        "Requires two Sparks",
+        "No validated measurements"
+      ],
+      "x_draft": "LLemon Tier 2: Qwen — Qwen-AgentWorld-35B-A3B on 2x DGX Spark (vLLM 0.23.0, TP=2) — unrated. 2× Spark TP=2 recipe; no validated quality or throughput yet.",
+      "rating_lemons": null
+    },
+    "claimed_metrics": []
+  },
+  {
+    "id": "qwen-qwen3-8-27b-fp8-vllm",
+    "title": "Qwen — Qwen3.8-27B-FP8 VLM + MTP (vLLM 0.27.1)",
+    "version": "1.0.0",
+    "author_id": "qwen",
+    "base_model_id": "qwen3-8-27b",
+    "model_version": "Qwen/Qwen3.8-27B-FP8",
+    "engine_id": "vllm",
+    "engine_version": "0.27.1",
+    "quant_label": "FP8 (fine-grained block FP8, block 128), ~31 GB",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/qwen-qwen3.8-27b-fp8/",
+      "hf_checkpoint_url": "https://huggingface.co/Qwen/Qwen3.8-27B-FP8",
+      "published_at": "2026-08-16"
+    },
+    "stack": {
+      "precision": {
+        "experts": null,
+        "dense": "FP8 (block 128)",
+        "kv": "fp8",
+        "lm_head": null,
+        "ngram": null
+      },
+      "drafter": {
+        "type": "MTP",
+        "checkpoint": "in-checkpoint",
+        "notes": "num_speculative_tokens 3"
+      },
+      "launch_flags": "Qwen/Qwen3.8-27B-FP8 --kv-cache-dtype fp8 --max-model-len 262144 --max-num-seqs 8 --max-num-batched-tokens 8192 --gpu-memory-utilization 0.85 --enable-prefix-caching --enable-chunked-prefill --mamba-backend flashinfer --mamba-cache-mode align --mm-encoder-tp-mode data --speculative-config '{\"method\":\"mtp\",\"num_speculative_tokens\":3}'",
+      "patches": []
+    },
+    "editorial": {
+      "tier": 1,
+      "status": "evaluated",
+      "verdict_summary": "Validated MMLU 84.48% on DGX Spark — best of three Qwen3.8-27B quants.",
+      "commentary": "Full-suite generative MMLU 84.48% ±0.29 on DGX Spark (official FP8 + MTP). Best quality among the three Qwen3.8-27B paths measured in-repo; throughput not published — lemon rating withheld.",
+      "how_it_works": "Runs Qwen's official block-FP8 27B (~31 GB) on vLLM 0.27.1 with FP8 KV, FlashInfer Mamba backend and aligned Mamba cache for hybrid GDN prefix caching, plus 3-token MTP speculative decoding.",
+      "tricks": [
+        "Official fine-grained FP8 weights",
+        "FP8 KV cache",
+        "MTP speculative decoding (3 tokens)",
+        "FlashInfer Mamba backend + mamba-cache-mode align for GDN prefix cache",
+        "Prefix caching + chunked prefill",
+        "Optional --language-model-only to free KV for text-only"
+      ],
+      "compromises": [
+        "Best MMLU of the three Qwen3.8-27B quants (84.48%) but full run took 7.2 h",
+        "~30 GB weights, larger than NVFP4 (~16-18 GB)",
+        "No throughput published",
+        "1M context via YaRN raises KV pressure"
+      ],
+      "quality_risks": [
+        "No published Spark throughput",
+        "No 10-item quality gate"
+      ],
+      "x_draft": "LLemon Tier 1: Qwen — Qwen3.8-27B-FP8 VLM + MTP (vLLM 0.27.1) — unrated. Validated MMLU 84.48% on DGX Spark — best of three Qwen3.8-27B quants.",
+      "rating_lemons": null
+    },
+    "claimed_metrics": []
+  },
+  {
+    "id": "qwen3-6-27b-nvfp4-vllm",
+    "title": "NVIDIA — Qwen3.6-27B NVFP4 (vLLM 0.23.0)",
+    "version": "1.0.0",
+    "author_id": "nvidia",
+    "base_model_id": "qwen3-6-27b",
+    "model_version": "nvidia/Qwen3.6-27B-NVFP4",
+    "engine_id": "vllm",
+    "engine_version": "0.23.0",
+    "quant_label": "NVFP4 (ModelOpt)",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/qwen3.6-27b-nvfp4/",
+      "hf_checkpoint_url": "https://huggingface.co/nvidia/Qwen3.6-27B-NVFP4",
+      "published_at": "2026-12-24"
+    },
+    "stack": {
+      "precision": {
+        "experts": null,
+        "dense": "NVFP4",
+        "kv": null,
+        "lm_head": null,
+        "ngram": null
+      },
+      "drafter": {
+        "type": "none",
+        "checkpoint": null,
+        "notes": null
+      },
+      "launch_flags": "vllm serve nvidia/Qwen3.6-27B-NVFP4 --quantization modelopt --max-model-len 262144 --max-num-seqs 4 --max-num-batched-tokens 8192 --gpu-memory-utilization 0.75 --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser qwen3_xml",
+      "patches": []
+    },
+    "editorial": {
+      "tier": 2,
+      "status": "evaluated",
+      "verdict_summary": "NVIDIA ModelOpt NVFP4 recipe packaged; no validated Spark results.",
+      "commentary": "Minimal host-venv NVFP4 recipe on vLLM 0.23.0. No llm-benchmark quality or throughput recorded. Unrated.",
+      "how_it_works": "Minimal host-venv recipe serving NVIDIA's ModelOpt NVFP4 build of Qwen3.6-27B on stock vLLM 0.23.0 with 262K context.",
+      "tricks": [
+        "NVFP4 ModelOpt quantisation (--quantization modelopt)",
+        "262144 context"
+      ],
+      "compromises": [
+        "max-num-seqs 4; gpu-memory-utilization 0.75",
+        "No speculative decoding configured",
+        "No benchmark results recorded"
+      ],
+      "quality_risks": [
+        "No validated measurements",
+        "No speculative decoding configured"
+      ],
+      "x_draft": "LLemon Tier 2: NVIDIA — Qwen3.6-27B NVFP4 (vLLM 0.23.0) — unrated. NVIDIA ModelOpt NVFP4 recipe packaged; no validated Spark results.",
+      "rating_lemons": null
+    },
+    "claimed_metrics": []
+  },
+  {
+    "id": "r0b0tlab-qwen3-8-27b-nvfp4-mtp-sm121",
+    "title": "r0b0tlab — Qwen3.8-27B NVFP4 + MTP (SM121 vLLM image)",
+    "version": "1.0.0",
+    "author_id": "r0b0tlab",
+    "base_model_id": "qwen3-8-27b",
+    "model_version": "r0b0tlab/Qwen3.8-27B-NVFP4-MTP-sm121",
+    "engine_id": "vllm",
+    "engine_version": "0.27.2rc0-sm121",
+    "quant_label": "NVFP4 W4A16 + FP8 attention + BF16 MTP head",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/r0b0tlab-qwen3.8-27b-nvfp4-mtp-sm121/",
+      "hf_checkpoint_url": "https://huggingface.co/r0b0tlab/Qwen3.8-27B-NVFP4-MTP-sm121",
+      "published_at": "2026-08-17"
+    },
+    "stack": {
+      "precision": {
+        "experts": null,
+        "dense": "NVFP4 W4A16 (193x) + FP8 attention (208x) + BF16 remainder",
+        "kv": "fp8 (required)",
+        "lm_head": null,
+        "ngram": null
+      },
+      "drafter": {
+        "type": "MTP K=3",
+        "checkpoint": "trained MTP head in BF16 (15x)",
+        "notes": "Optional DSpark K=7 with RadixArk/Qwen3.8-27B-DSpark"
+      },
+      "launch_flags": "--kv-cache-dtype fp8 --max-model-len 32768 --max-num-seqs 8 --gpu-memory-utilization 0.70 --enforce-eager --no-enable-prefix-caching --speculative-config '{\"method\":\"mtp\",\"num_speculative_tokens\":3}'",
+      "patches": []
+    },
+    "editorial": {
+      "tier": 1,
+      "status": "evaluated",
+      "verdict_summary": "Validated MMLU 84.11% on DGX Spark; author-card throughput kept as claims.",
+      "commentary": "Full-suite generative MMLU 84.11% ±0.3 on DGX Spark with r0b0tlab’s SM121 NVFP4+MTP image. Author-card GSM8K / NIAH / tok/s stay labeled claimed and never enter lemon ranking. Lemon rating withheld pending verified throughput.",
+      "how_it_works": "Pairs r0b0tlab's self-quantised NVFP4 (W4A16) checkpoint, which keeps a trained BF16 MTP head, with the author's SM121-verified vLLM image; MTP K=3 gives ~2.45x single-stream decode over autoregressive (~28 vs ~11.35 tok/s, author card).",
+      "tricks": [
+        "ModelOpt NVFP4 W4A16 PTQ with FP8 attention",
+        "Trained MTP head kept in BF16",
+        "FP8 KV cache required by checkpoint (kv_cache_quant_algo FP8)",
+        "SM121-specific vLLM image verified with checkpoint",
+        "Profiles: production MTP 32K, long 262K without MTP, AR baseline"
+      ],
+      "compromises": [
+        "Production context 32K; 262K profile drops MTP",
+        "Eager mode, prefix cache off",
+        "FP8 KV mismatch causes wrong arithmetic",
+        "MMLU 84.11%, 0.37 points below FP8",
+        "Depends on third-party image"
+      ],
+      "quality_risks": [
+        "Author throughput/GSM8K/NIAH are claimed, not LLemon-validated",
+        "No 10-item quality gate"
+      ],
+      "x_draft": "LLemon Tier 1: r0b0tlab — Qwen3.8-27B NVFP4 + MTP (SM121 vLLM image) — unrated. Validated MMLU 84.11% on DGX Spark; author-card throughput kept as claims.",
+      "rating_lemons": null
+    },
+    "claimed_metrics": [
+      {
+        "by": "author",
+        "metric": "1-stream tok/s",
+        "value": "~27.8-28.1 (MTP K=3)",
+        "note": "author card"
+      },
+      {
+        "by": "author",
+        "metric": "8-stream agg tok/s",
+        "value": "~82.9-84.3 (MTP K=3)",
+        "note": "author card"
+      }
+    ]
+  },
+  {
+    "id": "fuse-1-lite-remote",
+    "title": "Akahsizrr — fuse-1-Lite (benchmark-only remote endpoint)",
+    "version": "1.0.0",
+    "author_id": "akahsizrr",
+    "base_model_id": "fuse-1-lite",
+    "model_version": "Akahsizrr/fuse-1-Lite",
+    "engine_id": "vllm",
+    "engine_version": "unpinned-remote",
+    "quant_label": "Quant not recorded",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/fuse-1-lite/MMLU_LLAMA_REPORT.md",
+      "hf_checkpoint_url": "https://huggingface.co/Akahsizrr/fuse-1-Lite",
+      "published_at": "2026-08-07"
+    },
+    "stack": {
+      "precision": {
+        "experts": null,
+        "dense": null,
+        "kv": null,
+        "lm_head": null,
+        "ngram": null
+      },
+      "drafter": {
+        "type": "none",
+        "checkpoint": null,
+        "notes": "No recipe folder; remote endpoint only"
+      },
+      "launch_flags": null,
+      "patches": []
+    },
+    "editorial": {
+      "tier": 2,
+      "status": "evaluated",
+      "verdict_summary": "Validated remote MMLU 60.84% — no Spark recipe folder; hardware not stated.",
+      "commentary": "Benchmark-only entry: generative MMLU 60.84% ±0.4 against a remote vLLM endpoint. No serving recipe folder in llm-benchmark; hardware profile not stated. Not a Spark production pick. Unrated.",
+      "how_it_works": "No serving recipe — llm-benchmark scored Akahsizrr/fuse-1-Lite via a remote vLLM endpoint (max_model_len 4096). Included only to preserve the audited MMLU artifact.",
+      "tricks": [
+        "Remote OpenAI-compatible endpoint for lm-eval only"
+      ],
+      "compromises": [
+        "No recipe folder or launch flags",
+        "Hardware not stated (not confirmed as DGX Spark)",
+        "MMLU 60.84% well below Spark Tier 1 cohort"
+      ],
+      "quality_risks": [
+        "Hardware not confirmed as DGX Spark",
+        "No serving recipe"
+      ],
+      "x_draft": "LLemon Tier 2: fuse-1-Lite remote MMLU 60.84% — unrated. Benchmark-only; no Spark recipe.",
+      "rating_lemons": null
+    },
+    "claimed_metrics": []
   }
 ]

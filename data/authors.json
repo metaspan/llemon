@@ -46,5 +46,173 @@
       "huggingface": null,
       "web": "https://metaspan.github.io/llemon/"
     }
+  },
+  {
+    "id": "antirez",
+    "name": "antirez (Salvatore Sanfilippo)",
+    "handle": "antirez",
+    "bio": "Repo links antirez/ds4 and antirez/deepseek-v4-gguf as the IQ2XXS/Q2K GGUF source; GitHub profile name verified via API.",
+    "links": {
+      "x": null,
+      "github": "https://github.com/antirez",
+      "huggingface": "https://huggingface.co/antirez",
+      "web": null
+    }
+  },
+  {
+    "id": "entrpi",
+    "name": "Entrpi",
+    "handle": "Entrpi",
+    "bio": "Repo names Entrpi/ds4-on-spark as the Spark-tuned runtime.",
+    "links": {
+      "x": null,
+      "github": "https://github.com/Entrpi",
+      "huggingface": null,
+      "web": null
+    }
+  },
+  {
+    "id": "bleysg",
+    "name": "bleysg",
+    "handle": "bleysg",
+    "bio": "Repo names bleysg/DeepSeek-V4-Flash-DSpark-drafter-GGUF as the DSpark drafter.",
+    "links": {
+      "x": null,
+      "github": null,
+      "huggingface": "https://huggingface.co/bleysg",
+      "web": null
+    }
+  },
+  {
+    "id": "deepseek-ai",
+    "name": "DeepSeek",
+    "handle": "deepseek-ai",
+    "bio": "Base model publisher deepseek-ai/DeepSeek-V4-Flash-0731.",
+    "links": {
+      "x": null,
+      "github": "https://github.com/deepseek-ai",
+      "huggingface": "https://huggingface.co/deepseek-ai",
+      "web": null
+    }
+  },
+  {
+    "id": "unsloth",
+    "name": "Unsloth",
+    "handle": "unsloth",
+    "bio": "HF org unsloth publishes unsloth/Qwen3.8-27B-GGUF (verified via HF API). No GitHub org found under that name.",
+    "links": {
+      "x": null,
+      "github": null,
+      "huggingface": "https://huggingface.co/unsloth",
+      "web": null
+    }
+  },
+  {
+    "id": "inclusionai",
+    "name": "inclusionAI",
+    "handle": "inclusionAI",
+    "bio": "HF org inclusionAI publishes Ling-3.0-flash INT4/FP4 and the Ling vLLM/SGLang forks named in the recipes.",
+    "links": {
+      "x": null,
+      "github": "https://github.com/inclusionAI",
+      "huggingface": "https://huggingface.co/inclusionAI",
+      "web": null
+    }
+  },
+  {
+    "id": "radixark",
+    "name": "RadixArk",
+    "handle": "RadixArk",
+    "bio": "HF org RadixArk publishes the NVFP4 checkpoints and DSpark/DFlash2 drafters named in the recipes; GitHub org radixark verified via API.",
+    "links": {
+      "x": null,
+      "github": "https://github.com/radixark",
+      "huggingface": "https://huggingface.co/RadixArk",
+      "web": null
+    }
+  },
+  {
+    "id": "r0b0tlab",
+    "name": "r0b0tlab (mr-r0b0t)",
+    "handle": "r0b0tlab",
+    "bio": "Recipe is built on r0b0tlab/Qwen3.8-27B-NVFP4-MTP-sm121 and the author's SM121 image; companion repo r0b0tlab/qwen38-27b-nvfp4-sm121-vllm.",
+    "links": {
+      "x": null,
+      "github": "https://github.com/r0b0tlab",
+      "huggingface": "https://huggingface.co/r0b0tlab",
+      "web": null
+    }
+  },
+  {
+    "id": "qwen",
+    "name": "Qwen",
+    "handle": "Qwen",
+    "bio": "Base/official checkpoints Qwen/Qwen3.8-27B-FP8, Qwen/Qwen4-35B-A3B, Qwen/Qwen-AgentWorld-35B-A3B.",
+    "links": {
+      "x": null,
+      "github": "https://github.com/qwen",
+      "huggingface": "https://huggingface.co/Qwen",
+      "web": null
+    }
+  },
+  {
+    "id": "nvidia",
+    "name": "NVIDIA",
+    "handle": "nvidia",
+    "bio": "HF org nvidia publishes nvidia/Qwen3.6-27B-NVFP4, Nemotron 3.5 Lightning NVFP4 and Nemotron Labs 3 Puzzle NVFP4.",
+    "links": {
+      "x": null,
+      "github": "https://github.com/NVIDIA",
+      "huggingface": "https://huggingface.co/nvidia",
+      "web": null
+    }
+  },
+  {
+    "id": "meta-models",
+    "name": "Meta (meta-models)",
+    "handle": "meta-models",
+    "bio": "HF org meta-models publishes Muse-Glimmer-30B and its DFlash assistant.",
+    "links": {
+      "x": null,
+      "github": "https://github.com/meta-models",
+      "huggingface": "https://huggingface.co/meta-models",
+      "web": null
+    }
+  },
+  {
+    "id": "ornith-ai",
+    "name": "Ornith (ornith-ai)",
+    "handle": "ornith-ai",
+    "bio": "HF org ornith-ai publishes Ornith-1.5-35B-A3B-NVFP4.",
+    "links": {
+      "x": null,
+      "github": "https://github.com/ornith-ai",
+      "huggingface": "https://huggingface.co/ornith-ai",
+      "web": "https://ornith.ai/ornith_1_5.html"
+    }
+  },
+  {
+    "id": "akahsizrr",
+    "name": "Akahsizrr",
+    "handle": "Akahsizrr",
+    "bio": "HF org Akahsizrr publishes Akahsizrr/fuse-1-Lite (benchmark only; no recipe folder).",
+    "links": {
+      "x": null,
+      "github": null,
+      "huggingface": "https://huggingface.co/Akahsizrr",
+      "web": null
+    }
+  },
+  {
+    "id": "ashhart",
+    "name": "Ash (ashhart)",
+    "handle": "ashhart",
+    "bio": "Inkling notes link TensorFold to github.com/ashhart/TensorFold; GitHub profile name 'Ash' verified via API. TensorFold is the engine; the Inkling 2 Mini model publisher is not identified in the repo.",
+    "links": {
+      "x": null,
+      "github": "https://github.com/ashhart",
+      "huggingface": null,
+      "web": null
+    }
   }
 ]
