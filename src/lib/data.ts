@@ -358,6 +358,17 @@ export function qualityScoreLabel(run: BenchmarkRun | null): string {
   return `${r ?? "—"}/${c ?? "—"}/${t ?? "—"}`;
 }
 
+const HARDWARE_PROFILE_LABELS: Record<BenchmarkRun["hardware_profile"], string> = {
+  "dgx-spark-gb10-128gb": "DGX Spark GB10 · 128 GB",
+  remote: "Remote endpoint · hardware not stated",
+  "gb300-tp4": "GB300 TP4",
+  unknown: "Hardware not stated",
+};
+
+export function hardwareProfileLabel(profile: BenchmarkRun["hardware_profile"]): string {
+  return HARDWARE_PROFILE_LABELS[profile];
+}
+
 export function enrichedMeasurements(run: BenchmarkRun) {
   return (run.measurements ?? []).map((m) => ({
     measurement: m,
