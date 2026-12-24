@@ -1,0 +1,19 @@
+[
+  {
+    "date": "2026-12-24",
+    "headline": "SparkLadder launches — REXL3 0.1.4 resident, V8.3.1 watchlisted",
+    "verdict": "adopted",
+    "recipe_ids": [
+      "rexl3-qwen4-35b-dflash2",
+      "aldrise-v8-2-nvfp4",
+      "haki-tensorfold-v1-6",
+      "aldrise-v8-3"
+    ],
+    "summary": "Launches SparkLadder with REXL3 0.1.4 as the Tier 1 resident baseline, ALDRISE v8.2.0 and Haki TensorFold v1.6.0 as verified Tier 1 entries, and ALDRISE v8.3.1 reviewed and placed on Watchlist (skipped for swap).",
+    "source_links": [
+      "https://x.com/RobertJALA/status/2133376538015912030",
+      "https://x.com/Haki0x/status/2133202461221351774",
+      "https://x.com/robertjala/status/2135887890156777823"
+    ]
+  }
+]

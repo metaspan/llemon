@@ -1,0 +1,337 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import AuthorLink from "../../components/AuthorLink.astro";
+import VersionBadges from "../../components/VersionBadges.astro";
+import MemoryBar from "../../components/MemoryBar.astro";
+import CopyButton from "../../components/CopyButton.astro";
+import {
+  authorById,
+  engineById,
+  formatEngineVersion,
+  modelById,
+  qualityScoreLabel,
+  recipes,
+  runsForRecipe,
+} from "../../lib/data";
+import { cardUrl, recipeUrl, SITE_BASE } from "../../lib/urls";
+
+export function getStaticPaths() {
+  return recipes.map((recipe) => ({
+    params: { slug: recipe.id },
+    props: { recipe },
+  }));
+}
+
+const { recipe } = Astro.props;
+const author = authorById.get(recipe.author_id)!;
+const engine = engineById.get(recipe.engine_id)!;
+const model = modelById.get(recipe.base_model_id)!;
+const recipeRuns = runsForRecipe(recipe.id);
+const primary = recipeRuns.find((r) => r.is_primary) ?? null;
+const card = cardUrl(recipe.id);
+const pageUrl = recipeUrl(recipe.id);
+const xText = `${recipe.editorial.x_draft}\n\n${pageUrl}`;
+const engLabel = formatEngineVersion(recipe.engine_id, recipe.engine_version);
+
+const statusBadge =
+  recipe.editorial.status === "resident"
+    ? "badge-resident"
+    : recipe.editorial.status === "watchlist"
+      ? "badge-watch"
+      : recipe.editorial.tier === 1
+        ? "badge-verified"
+        : "badge-claim";
+---
+
+<BaseLayout
+  title={recipe.title}
+  description={recipe.editorial.verdict_summary}
+  ogImage={card}
+  canonicalPath={`recipes/${recipe.id}/`}
+>
+  <div class="site-shell">
+    <section class="hero" style="padding-bottom:1rem">
+      <p class="muted" style="margin:0 0 0.75rem">
+        <a href={SITE_BASE}>← Leaderboard</a>
+      </p>
+      <div class="stack-inline" style="margin-bottom:0.75rem">
+        <span class={`badge ${statusBadge}`}>Tier {recipe.editorial.tier} · {recipe.editorial.status}</span>
+        {
+          primary ? (
+            <span class={`badge ${primary.quality.pass ? "badge-verified" : "badge-fail"}`}>
+              {primary.quality.pass ? "Verified PASS" : "Verified FAIL"}
+            </span>
+          ) : (
+            <span class="badge badge-claim">No primary measured run</span>
+          )
+        }
+      </div>
+      <h1 style="max-width:28ch;font-size:clamp(1.45rem,3.2vw,2.1rem)">{recipe.title}</h1>
+      <p class="hero-lead" style="margin-bottom:0.85rem">
+        Author: <AuthorLink author={author} />
+        · Engine: {engine.name}
+        · Model: {model.name}
+      </p>
+      <VersionBadges
+        recipeVersion={recipe.version}
+        engineId={recipe.engine_id}
+        engineVersion={recipe.engine_version}
+        modelVersion={recipe.model_version}
+      />
+      <div class="btn-row">
+        <CopyButton text={xText} />
+        {
+          recipe.source.post_url && (
+            <a class="btn" href={recipe.source.post_url} target="_blank" rel="noopener noreferrer">
+              Source post
+            </a>
+          )
+        }
+        {
+          recipe.source.repo_url && (
+            <a class="btn" href={recipe.source.repo_url} target="_blank" rel="noopener noreferrer">
+              Repo
+            </a>
+          )
+        }
+        {
+          recipe.source.hf_checkpoint_url && (
+            <a class="btn" href={recipe.source.hf_checkpoint_url} target="_blank" rel="noopener noreferrer">
+              HF checkpoint
+            </a>
+          )
+        }
+      </div>
+    </section>
+
+    <div class="grid-2 section">
+      <article class="panel">
+        <h2>Verdict</h2>
+        <p><strong>{recipe.editorial.verdict_summary}</strong></p>
+        <p class="dim">{recipe.editorial.commentary}</p>
+        {
+          recipe.editorial.quality_risks.length > 0 && (
+            <>
+              <h3>Quality risks</h3>
+              <ul>
+                {recipe.editorial.quality_risks.map((r) => (
+                  <li>{r}</li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+      </article>
+      <article class="panel">
+        <h2>128 GB headroom</h2>
+        {
+          primary?.memory.peak_gib != null ? (
+            <MemoryBar peakGib={primary.memory.peak_gib} headroomGib={primary.memory.headroom_128g_gib} />
+          ) : (
+            <p class="muted">No primary measured peak memory for this recipe.</p>
+          )
+        }
+        <h3 style="margin-top:1.25rem">Stack</h3>
+        <ul class="dim" style="padding-left:1.1rem">
+          {recipe.stack.precision.experts && <li>Experts: {recipe.stack.precision.experts}</li>}
+          {recipe.stack.precision.dense && <li>Dense: {recipe.stack.precision.dense}</li>}
+          {recipe.stack.precision.kv && <li>KV: {recipe.stack.precision.kv}</li>}
+          {recipe.stack.precision.lm_head && <li>LM head: {recipe.stack.precision.lm_head}</li>}
+          {recipe.stack.precision.ngram && <li>N-gram: {recipe.stack.precision.ngram}</li>}
+          <li>
+            Drafter: {recipe.stack.drafter.type}
+            {recipe.stack.drafter.checkpoint ? ` · ${recipe.stack.drafter.checkpoint}` : ""}
+          </li>
+        </ul>
+        {
+          recipe.stack.drafter.notes && <p class="muted" style="font-size:0.9rem">{recipe.stack.drafter.notes}</p>
+        }
+      </article>
+    </div>
+
+    {
+      recipe.stack.launch_flags && (
+        <section class="section">
+          <div class="section-head">
+            <h2>Launch flags</h2>
+            <p>Sanitized · copyable</p>
+          </div>
+          <pre class="flags"><code>{recipe.stack.launch_flags}</code></pre>
+          <div class="btn-row">
+            <CopyButton text={recipe.stack.launch_flags} label="Copy flags" />
+          </div>
+        </section>
+      )
+    }
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Measured runs</h2>
+        <p>Every row tags recipe / model / engine versions · NVIDIA DGX Spark GB10 128 GB</p>
+      </div>
+      {
+        recipeRuns.length === 0 ? (
+          <p class="muted">No verified measured runs yet. Author claims (if any) appear below.</p>
+        ) : (
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>Config</th>
+                  <th>Date</th>
+                  <th>Versions</th>
+                  <th>Quality</th>
+                  <th>Throughput</th>
+                  <th>Latency</th>
+                  <th>Memory</th>
+                  <th>Spec</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recipeRuns.map((run) => (
+                  <tr>
+                    <td>
+                      <strong>{run.config_label}</strong>
+                      {run.is_primary && (
+                        <div style="margin-top:0.3rem">
+                          <span class="badge badge-verified">primary</span>
+                        </div>
+                      )}
+                    </td>
+                    <td class="mono" style="white-space:nowrap">{run.date}</td>
+                    <td>
+                      <div class="stack-inline">
+                        <span class="badge">recipe {run.recipe_version}</span>
+                        <span class="badge">engine {formatEngineVersion(run.engine_id, run.engine_version)}</span>
+                        <span class="badge">model {run.model_version}</span>
+                      </div>
+                    </td>
+                    <td class="mono">
+                      <span class={run.quality.pass ? "badge badge-verified" : "badge badge-fail"}>
+                        {run.quality.pass ? "PASS" : "FAIL"}
+                      </span>
+                      <div style="margin-top:0.35rem">{qualityScoreLabel(run)}</div>
+                      {run.quality.gsm8k_pct != null && (
+                        <div class="muted" style="font-size:0.75rem">
+                          GSM8K {run.quality.gsm8k_pct}%
+                        </div>
+                      )}
+                      {run.quality.notes && (
+                        <div class="muted" style="font-size:0.75rem;margin-top:0.25rem">
+                          {run.quality.notes}
+                        </div>
+                      )}
+                    </td>
+                    <td class="mono" style="font-size:0.8rem">
+                      {run.throughput.prose_1_tps != null && (
+                        <div>
+                          1s {run.throughput.prose_1_tps.toFixed(1)} / {run.throughput.code_1_tps?.toFixed(1) ?? "—"}
+                        </div>
+                      )}
+                      {run.throughput.prose_4_tps != null && (
+                        <div>
+                          4s {run.throughput.prose_4_tps.toFixed(1)} / {run.throughput.code_4_tps?.toFixed(1) ?? "—"}
+                        </div>
+                      )}
+                      {run.throughput.conc8_agg_tps != null && (
+                        <div>C8 agg {run.throughput.conc8_agg_tps.toFixed(1)}</div>
+                      )}
+                      {run.throughput.max_slots != null && <div class="muted">slots {run.throughput.max_slots}</div>}
+                    </td>
+                    <td class="mono" style="font-size:0.8rem">
+                      {run.latency.ttft_8k_s != null ? (
+                        <>
+                          <div>8k {run.latency.ttft_8k_s.toFixed(2)}s</div>
+                          <div>32k {run.latency.ttft_32k_s?.toFixed(2) ?? "—"}s</div>
+                        </>
+                      ) : (
+                        <span class="muted">—</span>
+                      )}
+                    </td>
+                    <td style="min-width:8.5rem">
+                      <MemoryBar peakGib={run.memory.peak_gib} headroomGib={run.memory.headroom_128g_gib} />
+                    </td>
+                    <td class="mono" style="font-size:0.8rem">
+                      {run.speculation.accept_rate != null ? (
+                        <>
+                          <div>acc {(run.speculation.accept_rate * 100).toFixed(1)}%</div>
+                          {run.speculation.tok_per_step != null && (
+                            <div>{run.speculation.tok_per_step.toFixed(2)} tok/step</div>
+                          )}
+                        </>
+                      ) : (
+                        <span class="muted">—</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+      }
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Author claims</h2>
+        <p>Strictly author-attributed · never mixed into Tier 1 ranking</p>
+      </div>
+      {
+        recipe.claimed_metrics.length === 0 ? (
+          <p class="muted">No author-attributed claims recorded for this recipe.</p>
+        ) : (
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Value</th>
+                  <th>Note</th>
+                  <th>By</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recipe.claimed_metrics.map((c) => (
+                  <tr>
+                    <td>{c.metric}</td>
+                    <td class="mono">{c.value}</td>
+                    <td class="dim">{c.note ?? "—"}</td>
+                    <td>
+                      <span class="badge badge-claim">author</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+      }
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>X Verdict Card</h2>
+        <p>1200×675 · build-time PNG · preview / download</p>
+      </div>
+      <div class="panel">
+        <img
+          src={`${SITE_BASE}cards/${recipe.id}.png`}
+          width="1200"
+          height="675"
+          alt={`SparkLadder verdict card for ${recipe.title}`}
+          style="width:100%;border:1px solid var(--line)"
+        />
+        <div class="btn-row">
+          <a class="btn" href={`${SITE_BASE}cards/${recipe.id}.png`} download={`${recipe.id}.png`}>
+            Download PNG
+          </a>
+          <CopyButton text={xText} label="Copy X summary" />
+        </div>
+        <p class="muted" style="font-size:0.85rem;margin-bottom:0">
+          Engine display: {engLabel}. Card URL: <code class="mono">{card}</code>
+        </p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

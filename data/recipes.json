@@ -1,0 +1,242 @@
+[
+  {
+    "id": "rexl3-qwen4-35b-dflash2",
+    "title": "REXL3 — Qwen4-35B-A3B EXL3 5.89 bpw + DFlash2 4.00 bpw",
+    "version": "0.1.4",
+    "author_id": "rexl3",
+    "base_model_id": "qwen4-35b-a3b",
+    "model_version": "Qwen4-35B-A3B-EXL3-5.89bpw-SAGE-REXL3",
+    "engine_id": "rexl3",
+    "engine_version": "0.1.4",
+    "source": {
+      "post_url": null,
+      "repo_url": null,
+      "hf_checkpoint_url": null,
+      "published_at": "2026-12-18"
+    },
+    "stack": {
+      "precision": {
+        "experts": "EXL3 5.89 bpw",
+        "dense": null,
+        "kv": null,
+        "lm_head": null,
+        "ngram": null
+      },
+      "drafter": {
+        "type": "DFlash2",
+        "checkpoint": "Qwen4-35B-A3B-DFlash2-EXL3-4.00bpw",
+        "notes": "DFlash2 drafter at 4.00 bpw EXL3"
+      },
+      "launch_flags": "--spec auto --max-model-len 262144 --prefix-cache on --no-vision --default-reasoning-effort high --slots 16 --queue-timeout 1500",
+      "patches": []
+    },
+    "editorial": {
+      "tier": 1,
+      "status": "resident",
+      "verdict_summary": "Current Daily Driver — best all-around quality / speed / headroom balance.",
+      "commentary": "Current production daily driver. Best all-around balance of reasoning quality (8/10, GSM8K 97%), memory headroom (~59.4 GiB peak leaving room for co-resident services), 16-slot concurrency, and strong 1-stream and 4-stream speeds without sub-4-bit quality loss.",
+      "quality_risks": [],
+      "x_draft": "SparkLadder Tier 1 resident: REXL3 0.1.4 Qwen4-35B EXL3 5.89bpw + DFlash2. PASS 8/10/10, GSM8K 97%, 74.2/117.8 tok/s (1-stream prose/code), 16 slots, 59.4 GiB peak on DGX Spark GB10 128 GB."
+    },
+    "claimed_metrics": []
+  },
+  {
+    "id": "aldrise-v8-2-nvfp4",
+    "title": "ALDRISE V8.2 — Qwen4-35B-A3B NVFP4 Batch 8",
+    "version": "v8.2.0",
+    "author_id": "robertjala",
+    "base_model_id": "qwen4-35b-a3b",
+    "model_version": "RadixArk Qwen4-35B-A3B-NVFP4",
+    "engine_id": "aldrise",
+    "engine_version": "v8.2.0",
+    "source": {
+      "post_url": "https://x.com/RobertJALA/status/2133376538015912030",
+      "repo_url": "https://github.com/Aldrise/aldrise-qwen4-spark",
+      "hf_checkpoint_url": "https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121",
+      "published_at": "2026-12-17"
+    },
+    "stack": {
+      "precision": {
+        "experts": "NVFP4 (QTIP sidecars removed)",
+        "dense": "BF16 (LOSSLESS=1) or FP8",
+        "kv": "BF16",
+        "lm_head": "PCA-32 shortlist + exact BF16 refinement",
+        "ngram": "FP8"
+      },
+      "drafter": {
+        "type": "DSpark + Slot-SAM",
+        "checkpoint": null,
+        "notes": "DSpark specialist drafters + Slot-SAM template copies, PCTree verify"
+      },
+      "launch_flags": null,
+      "patches": [
+        "NVFP4 + BF16 dense (LOSSLESS=1) for L8 quality-pass path"
+      ]
+    },
+    "editorial": {
+      "tier": 1,
+      "status": "evaluated",
+      "verdict_summary": "Strong 8-stream throughput on L8 BF16 dense; QTIP headline mode fails quality gate.",
+      "commentary": "Strong 8-stream throughput when patched for NVFP4 + BF16 dense (L8, 208.8 tok/s at C=8, 8/10/10 quality), but uses 71 GiB and caps at 8 slots. The headline ~3-bit QTIP mode (B) hits 230.3 code tok/s at the cost of a 5/10 reasoning drop and 93 GiB RAM.",
+      "quality_risks": [
+        "Default ~3-bit QTIP (config B) fails quality gate at 5/10 reasoning",
+        "FP8 dense (F8) drops 1 reasoning item vs BF16 L8"
+      ],
+      "x_draft": "SparkLadder Tier 1: ALDRISE v8.2.0 L8 BF16 dense — PASS 8/10/10, 67.9/127.8 tok/s 1-stream, 208.8 agg @ C=8, 71 GiB peak. QTIP headline mode fails quality (5/10)."
+    },
+    "claimed_metrics": [
+      {
+        "by": "author",
+        "metric": "V8.2 default QTIP code tok/s",
+        "value": 414.9,
+        "note": "~3-bit QTIP; author-attributed, not Tier 1 ranking input"
+      },
+      {
+        "by": "author",
+        "metric": "V8.2 default QTIP prose tok/s",
+        "value": 134.7,
+        "note": "~3-bit QTIP; author-attributed"
+      },
+      {
+        "by": "author",
+        "metric": "V8.0 precision code tok/s",
+        "value": 210.7,
+        "note": null
+      },
+      {
+        "by": "author",
+        "metric": "V8.0 precision prose tok/s",
+        "value": 106.0,
+        "note": null
+      },
+      {
+        "by": "author",
+        "metric": "SparkModelBench standard",
+        "value": "9/12",
+        "note": null
+      },
+      {
+        "by": "author",
+        "metric": "SparkModelBench precision",
+        "value": "11/12",
+        "note": null
+      }
+    ]
+  },
+  {
+    "id": "haki-tensorfold-v1-6",
+    "title": "Haki TensorFold v1.6.0 — Qwen4-35B-A3B FP8 + MTP x4",
+    "version": "v1.6.0",
+    "author_id": "haki0x",
+    "base_model_id": "qwen4-35b-a3b",
+    "model_version": "Qwen4-35B-A3B-FP8",
+    "engine_id": "tensorfold",
+    "engine_version": "v1.6.0",
+    "source": {
+      "post_url": "https://x.com/Haki0x/status/2133202461221351774",
+      "repo_url": null,
+      "hf_checkpoint_url": null,
+      "published_at": "2026-12-17"
+    },
+    "stack": {
+      "precision": {
+        "experts": "FP8",
+        "dense": "BF16",
+        "kv": "FP8",
+        "lm_head": null,
+        "ngram": "FP8 PLE (BF16_NGRAM=0)"
+      },
+      "drafter": {
+        "type": "MTP x4",
+        "checkpoint": null,
+        "notes": "MTP x4 embedded head (+ optional n-gram suffix)"
+      },
+      "launch_flags": null,
+      "patches": [
+        "23 GB10 patches on 3d0b1b5 (sha256:a32c6313)"
+      ]
+    },
+    "editorial": {
+      "tier": 1,
+      "status": "evaluated",
+      "verdict_summary": "Highest reasoning score tested (9/10/10) with tight memory footprint.",
+      "commentary": "Highest reasoning score tested (9/10/10) with tight 57.5 GiB footprint and 100% greedy-identical speculative decoding, though slower than REXL3 and ALDRISE L8 on raw throughput.",
+      "quality_risks": [
+        "Max slots capped at 4 on measured configs",
+        "Author speed claims include prompt time — not directly comparable to decode-only measurements"
+      ],
+      "x_draft": "SparkLadder Tier 1: Haki TensorFold v1.6.0 MTP x4 — PASS 9/10/10, GSM8K 96%, 53.8/85.2 tok/s 1-stream, 57.5 GiB peak on DGX Spark GB10 128 GB."
+    },
+    "claimed_metrics": [
+      {
+        "by": "author",
+        "metric": "Tool Eval Hard",
+        "value": "190/208",
+        "note": null
+      },
+      {
+        "by": "author",
+        "metric": "Chronos",
+        "value": "84/100",
+        "note": null
+      },
+      {
+        "by": "author",
+        "metric": "1-client speed tok/s",
+        "value": 79.4,
+        "note": "Includes prompt time; not directly comparable with decode-only numbers"
+      },
+      {
+        "by": "author",
+        "metric": "4-client aggregate tok/s",
+        "value": 268.4,
+        "note": "Includes prompt time; not directly comparable with decode-only numbers"
+      }
+    ]
+  },
+  {
+    "id": "aldrise-v8-3",
+    "title": "ALDRISE V8.3 — Qwen4-35B-A3B Watchlist",
+    "version": "v8.3.1",
+    "author_id": "robertjala",
+    "base_model_id": "qwen4-35b-a3b",
+    "model_version": "Qwen4-35B-A3B",
+    "engine_id": "aldrise",
+    "engine_version": "v8.3.1",
+    "source": {
+      "post_url": "https://x.com/robertjala/status/2135887890156777823",
+      "repo_url": "https://github.com/Aldrise/aldrise-qwen4-spark",
+      "hf_checkpoint_url": null,
+      "published_at": "2026-12-24"
+    },
+    "stack": {
+      "precision": {
+        "experts": "~3-bit QTIP (default headline) / 4-bit L8 path",
+        "dense": null,
+        "kv": null,
+        "lm_head": null,
+        "ngram": null
+      },
+      "drafter": {
+        "type": "unverified-default",
+        "checkpoint": null,
+        "notes": "Lacks chat-style /tokenize and non-QTIP batched speculation without local patches"
+      },
+      "launch_flags": null,
+      "patches": []
+    },
+    "editorial": {
+      "tier": 3,
+      "status": "watchlist",
+      "verdict_summary": "Skipped for production swap — Watchlist.",
+      "commentary": "Default headline speeds rely on ~3-bit QTIP weights (our 17 Dec QTIP trial scored 5/10 reasoning vs REXL3's 8/10). 4-bit L8 takes ~71 GiB vs REXL3's 59.4 GiB, caps at 8 slots vs 16, lacks chat-style /tokenize and non-QTIP batched speculation without local patches, and saw active post-tag churn (v8.3.1 + c0c445e on 24 Dec).",
+      "quality_risks": [
+        "Headline ~3-bit QTIP quality regression (5/10 reasoning on prior trial)",
+        "Higher peak memory and lower slot cap vs REXL3 resident",
+        "Active post-tag churn on v8.3.1"
+      ],
+      "x_draft": "SparkLadder Watchlist: ALDRISE v8.3.1 reviewed 2026-12-24 — skipped for production swap. QTIP quality risk + higher RAM / lower slots vs REXL3 0.1.4 resident."
+    },
+    "claimed_metrics": []
+  }
+]

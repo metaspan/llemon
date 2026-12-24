@@ -1,0 +1,28 @@
+---
+interface Props {
+  peakGib: number | null | undefined;
+  headroomGib?: number | null;
+  totalGib?: number;
+}
+
+const { peakGib, headroomGib, totalGib = 128 } = Astro.props;
+const peak = peakGib ?? null;
+const headroom = headroomGib ?? (peak != null ? totalGib - peak : null);
+const pct = peak != null ? Math.min(100, Math.max(0, (peak / totalGib) * 100)) : 0;
+---
+
+{
+  peak == null ? (
+    <span class="muted">—</span>
+  ) : (
+    <div>
+      <div class="memory-bar" style={`--pct: ${pct}%`} title={`Peak ${peak.toFixed(1)} GiB of ${totalGib} GB`}>
+        <span></span>
+      </div>
+      <div class="memory-meta">
+        <span>{peak.toFixed(1)} GiB peak</span>
+        <span>{headroom != null ? `${headroom.toFixed(1)} free` : `${totalGib} GB`}</span>
+      </div>
+    </div>
+  )
+}

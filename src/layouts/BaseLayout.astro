@@ -1,0 +1,93 @@
+---
+import "../styles/global.css";
+import { SITE_BASE, SITE_URL, absUrl, cardUrl } from "../lib/urls";
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  canonicalPath?: string;
+}
+
+const {
+  title,
+  description = "Quality-gated daily leaderboard for NVIDIA DGX Spark (GB10, 128 GB) LLM serving recipes. Verified measured runs, version-pinned engines and models, author claims kept separate.",
+  ogImage = cardUrl("site"),
+  canonicalPath = "",
+} = Astro.props;
+
+const pageTitle = title.includes("SparkLadder") ? title : `${title} · SparkLadder`;
+const canonical = absUrl(canonicalPath);
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SparkLadder" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href={`${SITE_BASE}favicon.svg`} type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-shell site-header-inner">
+        <a class="brand" href={SITE_BASE}>
+          <span class="brand-mark" aria-hidden="true"></span>
+          SparkLadder
+        </a>
+        <nav class="nav" aria-label="Primary">
+          <a href={SITE_BASE} aria-current={path === SITE_BASE || path === `${SITE_BASE}` ? "page" : undefined}
+            >Leaderboard</a
+          >
+          <a
+            href={`${SITE_BASE}changelog/`}
+            aria-current={path.includes("/changelog") ? "page" : undefined}>Changelog</a
+          >
+          <a
+            href={`${SITE_BASE}methodology/`}
+            aria-current={path.includes("/methodology") ? "page" : undefined}>Methodology</a
+          >
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="site-shell">
+        <p>
+          SparkLadder measures LLM serving recipes on <strong>NVIDIA DGX Spark GB10 · 128 GB</strong> unified
+          memory. Engine, model, and recipe versions are pinned to upstream tags — never invented.
+        </p>
+        <p>
+          <a href={SITE_URL}>{SITE_URL.replace(/\/$/, "")}</a>
+          ·
+          <a href="https://github.com/metaspan/sparkladder">Source</a>
+          ·
+          <a href={`${SITE_BASE}methodology/`}>Methodology</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "qwen4-35b-a3b",
+    "name": "Qwen/Qwen4-35B-A3B",
+    "family": "Qwen4",
+    "architecture": "MoE",
+    "params_total_b": 35,
+    "params_active_b": 3,
+    "hf_url": "https://huggingface.co/Qwen",
+    "license": "Apache-2.0",
+    "versions": [
+      {
+        "version": "Qwen4-35B-A3B-EXL3-5.89bpw-SAGE-REXL3",
+        "checkpoint": "Qwen4-35B-A3B-EXL3-5.89bpw-SAGE-REXL3",
+        "precision_note": "EXL3 5.89 bpw SAGE quant for REXL3",
+        "hf_url": null
+      },
+      {
+        "version": "RadixArk Qwen4-35B-A3B-NVFP4",
+        "checkpoint": "RadixArk Qwen4-35B-A3B-NVFP4",
+        "precision_note": "NVFP4 experts; QTIP sidecars removed in V8.2 L8 path",
+        "hf_url": "https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121"
+      },
+      {
+        "version": "Qwen4-35B-A3B-FP8",
+        "checkpoint": "Qwen4-35B-A3B-FP8",
+        "precision_note": "FP8 experts / BF16 dense TensorFold path",
+        "hf_url": null
+      },
+      {
+        "version": "Qwen4-35B-A3B",
+        "checkpoint": "Qwen4-35B-A3B",
+        "precision_note": "Base upstream checkpoint reference (ALDRISE V8.3 watchlist)",
+        "hf_url": null
+      }
+    ]
+  }
+]

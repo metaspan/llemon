@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metaspan.github.io/sparkladder/schemas/changelog-entry.schema.json",
+  "title": "ChangelogEntry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["date", "headline", "verdict", "recipe_ids", "summary", "source_links"],
+  "properties": {
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "headline": { "type": "string", "minLength": 1 },
+    "verdict": {
+      "type": "string",
+      "enum": ["adopted", "watchlist", "skipped", "no_change"]
+    },
+    "recipe_ids": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "summary": { "type": "string", "minLength": 1 },
+    "source_links": {
+      "type": "array",
+      "items": { "type": "string", "format": "uri" }
+    }
+  }
+}

@@ -1,0 +1,163 @@
+---
+import type { LeaderboardRow } from "../lib/types";
+
+interface Props {
+  rows: LeaderboardRow[];
+}
+
+const { rows } = Astro.props;
+
+const points = rows
+  .filter((r) => r.primaryRun && r.qualityPass)
+  .map((r) => {
+    const run = r.primaryRun!;
+    return {
+      id: r.recipe.id,
+      title: r.recipe.title,
+      short:
+        r.recipe.editorial.status === "resident"
+          ? "REXL3"
+          : r.engine.name === "ALDRISE"
+            ? "ALDRISE L8"
+            : r.engine.name === "TensorFold"
+              ? "TensorFold"
+              : r.engine.name,
+      reasoning: run.quality.reasoning_10 ?? 0,
+      prose1: run.throughput.prose_1_tps ?? null,
+      code1: run.throughput.code_1_tps ?? null,
+      prose4: run.throughput.prose_4_tps ?? null,
+      code4: run.throughput.code_4_tps ?? null,
+      conc8: run.throughput.conc8_agg_tps ?? null,
+      href: `recipes/${r.recipe.id}/`,
+    };
+  });
+---
+
+<section class="section" aria-labelledby="pareto-heading">
+  <div class="section-head">
+    <h2 id="pareto-heading">Quality vs Speed</h2>
+    <p>Tier 1 measured · quality pass only · interactive Pareto</p>
+  </div>
+  <div class="pareto-wrap">
+    <div class="controls" role="group" aria-label="Chart metric toggles">
+      <button type="button" data-streams="1" aria-pressed="true">1-stream</button>
+      <button type="button" data-streams="4" aria-pressed="false">4-stream</button>
+      <button type="button" data-metric="prose" aria-pressed="true">Prose</button>
+      <button type="button" data-metric="code" aria-pressed="false">Code</button>
+    </div>
+    <div id="pareto-root" data-points={JSON.stringify(points)}></div>
+    <p class="muted" style="margin:0.75rem 0 0;font-size:0.85rem">
+      X = tokens/s · Y = reasoning /10 · Points link to recipe detail.
+    </p>
+  </div>
+</section>
+
+<script>
+  type Point = {
+    id: string;
+    title: string;
+    short: string;
+    reasoning: number;
+    prose1: number | null;
+    code1: number | null;
+    prose4: number | null;
+    code4: number | null;
+    conc8: number | null;
+    href: string;
+  };
+
+  const root = document.getElementById("pareto-root");
+  if (root) {
+    const points = JSON.parse(root.dataset.points || "[]") as Point[];
+    const wrap = root.closest(".pareto-wrap")!;
+    let streams: "1" | "4" = "1";
+    let metric: "prose" | "code" = "prose";
+    const base = import.meta.env.BASE_URL;
+
+    function speedOf(p: Point): number | null {
+      if (streams === "1") return metric === "prose" ? p.prose1 : p.code1;
+      if (metric === "prose") return p.prose4 ?? p.conc8;
+      return p.code4 ?? p.conc8;
+    }
+
+    function render() {
+      const usable = points
+        .map((p) => ({ ...p, speed: speedOf(p) }))
+        .filter((p) => p.speed != null) as Array<Point & { speed: number }>;
+
+      const W = 720;
+      const H = 360;
+      const pad = { l: 48, r: 24, t: 24, b: 44 };
+      const maxX = Math.max(40, ...usable.map((p) => p.speed)) * 1.12;
+      const minY = 0;
+      const maxY = 10;
+      const xScale = (v: number) => pad.l + (v / maxX) * (W - pad.l - pad.r);
+      const yScale = (v: number) => pad.t + (1 - (v - minY) / (maxY - minY)) * (H - pad.t - pad.b);
+
+      const gridYs = [0, 2, 4, 6, 8, 10];
+      const gridXs = [0, 0.25, 0.5, 0.75, 1].map((t) => t * maxX);
+
+      root.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Quality versus speed scatter plot">
+          <rect x="0" y="0" width="${W}" height="${H}" fill="#0c1219"/>
+          ${gridYs
+            .map(
+              (y) =>
+                `<line x1="${pad.l}" y1="${yScale(y)}" x2="${W - pad.r}" y2="${yScale(y)}" stroke="#1a2532"/><text x="${pad.l - 8}" y="${yScale(y) + 4}" text-anchor="end" fill="#6d7f91" font-size="11" font-family="IBM Plex Mono, monospace">${y}</text>`
+            )
+            .join("")}
+          ${gridXs
+            .map(
+              (x) =>
+                `<line x1="${xScale(x)}" y1="${pad.t}" x2="${xScale(x)}" y2="${H - pad.b}" stroke="#1a2532"/><text x="${xScale(x)}" y="${H - 14}" text-anchor="middle" fill="#6d7f91" font-size="11" font-family="IBM Plex Mono, monospace">${x.toFixed(0)}</text>`
+            )
+            .join("")}
+          <text x="${W / 2}" y="${H - 2}" text-anchor="middle" fill="#9aabbc" font-size="12">tok/s (${streams}-stream ${metric})</text>
+          <text x="14" y="${H / 2}" fill="#9aabbc" font-size="12" transform="rotate(-90 14 ${H / 2})">reasoning /10</text>
+          ${(() => {
+            const placed: Array<{ x: number; y: number }> = [];
+            return usable
+              .map((p) => {
+                const cx = xScale(p.speed);
+                const cy = yScale(p.reasoning);
+                const href = `${base}${p.href}`;
+                let labelX = cx + 10;
+                let labelY = cy + 4;
+                // Nudge away from previously placed labels
+                for (let attempt = 0; attempt < 6; attempt++) {
+                  const clash = placed.some(
+                    (q) => Math.abs(q.x - labelX) < 70 && Math.abs(q.y - labelY) < 14
+                  );
+                  if (!clash) break;
+                  labelY += attempt % 2 === 0 ? -16 : 16;
+                }
+                if (labelX + p.short.length * 7 > W - pad.r) labelX = cx - 10 - p.short.length * 7;
+                placed.push({ x: labelX, y: labelY });
+                return `<a href="${href}"><circle cx="${cx}" cy="${cy}" r="7" fill="#3ddc97" stroke="#0b1219" stroke-width="2"><title>${p.title} — ${p.reasoning}/10 @ ${p.speed.toFixed(1)} tok/s</title></circle><text x="${labelX}" y="${labelY}" fill="#e7eef6" font-size="12" font-family="IBM Plex Sans, sans-serif">${p.short}</text></a>`;
+              })
+              .join("");
+          })()}
+        </svg>`;
+    }
+
+    wrap.querySelectorAll("[data-streams]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        streams = (btn as HTMLElement).dataset.streams as "1" | "4";
+        wrap.querySelectorAll("[data-streams]").forEach((b) =>
+          b.setAttribute("aria-pressed", String(b === btn))
+        );
+        render();
+      });
+    });
+    wrap.querySelectorAll("[data-metric]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        metric = (btn as HTMLElement).dataset.metric as "prose" | "code";
+        wrap.querySelectorAll("[data-metric]").forEach((b) =>
+          b.setAttribute("aria-pressed", String(b === btn))
+        );
+        render();
+      });
+    });
+    render();
+  }
+</script>

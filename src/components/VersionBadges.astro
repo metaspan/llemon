@@ -1,0 +1,30 @@
+---
+import { formatEngineVersion } from "../lib/data";
+
+interface Props {
+  recipeVersion: string;
+  engineId: string;
+  engineVersion: string;
+  modelVersion: string;
+  compact?: boolean;
+}
+
+const { recipeVersion, engineId, engineVersion, modelVersion, compact = false } = Astro.props;
+const eng = formatEngineVersion(engineId, engineVersion);
+---
+
+<div class="stack-inline" role="list">
+  <span class="badge" role="listitem" title="Upstream recipe / config version">
+    recipe {recipeVersion}
+  </span>
+  <span class="badge" role="listitem" title="Upstream engine tag + commit">
+    engine {eng}
+  </span>
+  {
+    !compact && (
+      <span class="badge" role="listitem" title="Upstream model checkpoint / quant">
+        model {modelVersion}
+      </span>
+    )
+  }
+</div>
