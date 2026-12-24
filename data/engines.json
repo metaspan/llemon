@@ -52,8 +52,8 @@
   {
     "id": "tensorfold",
     "name": "TensorFold",
-    "repo_url": null,
-    "license": "Unknown",
+    "repo_url": "https://github.com/ashhart/TensorFold",
+    "license": "Apache-2.0",
     "sm121_support": "patched",
     "versions": [
       {
@@ -63,6 +63,155 @@
         "release_url": null,
         "released_at": null,
         "notes": "v1.6.0 (3d0b1b5 + 23 GB10 patches, sha256:a32c6313) — MTP x4 + optional n-gram suffix"
+      },
+      {
+        "version": "1.3.2",
+        "tag": "1.3.2",
+        "commit_sha": null,
+        "release_url": null,
+        "released_at": null,
+        "notes": "Native CUDA engine; ALREADY IN LLEMON as engine tensorfold (LLemon lists v1.6.0) - add 1.3.2 version"
+      }
+    ]
+  },
+  {
+    "id": "ds4-on-spark",
+    "name": "ds4 (Entrpi/ds4-on-spark, Spark fork of antirez/ds4)",
+    "repo_url": "https://github.com/entrpi/ds4-on-spark",
+    "license": "MIT",
+    "sm121_support": "unknown",
+    "versions": [
+      {
+        "version": "unpinned (installer from main)",
+        "tag": "main",
+        "commit_sha": null,
+        "release_url": null,
+        "released_at": null,
+        "notes": "Native C/CUDA ds4-server; recipe clones --depth 1 from main, no commit recorded"
+      }
+    ]
+  },
+  {
+    "id": "llama-cpp",
+    "name": "llama.cpp",
+    "repo_url": "https://github.com/ggml-org/llama.cpp",
+    "license": "MIT",
+    "sm121_support": "unknown",
+    "versions": [
+      {
+        "version": "ghcr.io/ggml-org/llama.cpp:server-cuda13",
+        "tag": "server-cuda13",
+        "commit_sha": null,
+        "release_url": null,
+        "released_at": null,
+        "notes": "No build number/commit recorded; local build alternative with CMAKE_CUDA_ARCHITECTURES=121a-real"
+      }
+    ]
+  },
+  {
+    "id": "sglang",
+    "name": "SGLang",
+    "repo_url": "https://github.com/sgl-project/sglang",
+    "license": "Apache-2.0",
+    "sm121_support": "unknown",
+    "versions": [
+      {
+        "version": "lmsysorg/sglang:dev-cu13-Ling-3.0-flash",
+        "tag": "dev-cu13-Ling-3.0-flash",
+        "commit_sha": null,
+        "release_url": null,
+        "released_at": null,
+        "notes": "Official Ling-3.0 runtime image (CUDA 13)"
+      },
+      {
+        "version": "lmsysorg/sglang:dev-qwen38-27b-dflash2",
+        "tag": "dev-qwen38-27b-dflash2",
+        "commit_sha": null,
+        "release_url": null,
+        "released_at": null,
+        "notes": "SGLang cookbook Qwen3.8 image"
+      },
+      {
+        "version": "0.5.24.dev1 (image lmsysorg/sglang:qwen4)",
+        "tag": "qwen4",
+        "commit_sha": null,
+        "release_url": null,
+        "released_at": null,
+        "notes": "Reported as SGLang 0.5.24 in the comparison report"
+      }
+    ]
+  },
+  {
+    "id": "vllm",
+    "name": "vLLM",
+    "repo_url": "https://github.com/vllm-project/vllm",
+    "license": "Apache-2.0",
+    "sm121_support": "unknown",
+    "versions": [
+      {
+        "version": "0.27.1",
+        "tag": "v0.27.1",
+        "commit_sha": null,
+        "release_url": null,
+        "released_at": null,
+        "notes": "vllm/vllm-openai:v0.27.1"
+      },
+      {
+        "version": "0.23.0",
+        "tag": "0.23.0",
+        "commit_sha": null,
+        "release_url": null,
+        "released_at": null,
+        "notes": "Stock host venv"
+      },
+      {
+        "version": "0.27.2rc0-sm121",
+        "tag": "v0.27.2rc0-sm121",
+        "commit_sha": null,
+        "release_url": null,
+        "released_at": null,
+        "notes": "ghcr.io/r0b0tlab/qwen38-27b-nvfp4-sm121:v0.27.2rc0-sm121 (r0b0tlab SM121 image)"
+      },
+      {
+        "version": "sha256:9fc353626ac2558f638c06f23e7e42f65f3b92bc949cbc04a1d38de9a7784b16",
+        "tag": "sha256:9fc353626ac2558f638c06f23e7e42f65f3b92bc949cbc04a1d38de9a7784b16",
+        "commit_sha": null,
+        "release_url": null,
+        "released_at": null,
+        "notes": "vllm/vllm-openai pinned by digest (Nemotron Puzzle); version tag not recorded"
+      },
+      {
+        "version": "Muse support branch (vLLM PR #51655)",
+        "tag": "tiezhen/new-model-support",
+        "commit_sha": "3a79957b62ade336010cc052e322d0005eb091a2",
+        "release_url": null,
+        "released_at": null,
+        "notes": "Branch xianbaoqian/vllm tiezhen/new-model-support; precompiled wheel commit pinned"
+      },
+      {
+        "version": "unpinned-remote",
+        "tag": "unpinned",
+        "commit_sha": null,
+        "release_url": null,
+        "released_at": null,
+        "notes": "Remote vLLM endpoint; version not recorded in llm-benchmark"
+      }
+    ]
+  },
+  {
+    "id": "vllm-ling-v3",
+    "name": "vLLM Ling fork (inclusionAI/vllm-ling-v3, branch ling_3_0)",
+    "repo_url": "https://github.com/inclusionAI/vllm-ling-v3",
+    "license": "Unknown",
+    "sm121_support": "unknown",
+    "versions": [
+      {
+        "version": "ling_3_0 branch",
+        "tag": "ling_3_0",
+        "commit_sha": null,
+        "release_url": null,
+        "released_at": null,
+        "notes": "Repo link; GitHub API returned Not Found on 2026-12-24 (may be private/removed)"
       }
     ]
   }

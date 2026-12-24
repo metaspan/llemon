@@ -25,10 +25,10 @@ export type BaseModel = {
   name: string;
   family: string;
   architecture: string;
-  params_total_b: number;
-  params_active_b: number;
-  hf_url: string;
-  license: string;
+  params_total_b: number | null;
+  params_active_b: number | null;
+  hf_url: string | null;
+  license: string | null;
   versions: ModelVersion[];
 };
 

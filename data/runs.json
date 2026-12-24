@@ -164,7 +164,7 @@
         "provenance": "claimed",
         "source_url": "https://x.com/RobertJALA/status/2133376538015912030",
         "subset": "precision-code",
-        "notes": "V8.0 precision code tok/s · author-attributed"
+        "notes": "V8.0 precision code tok/s \u00b7 author-attributed"
       },
       {
         "benchmark_id": "sparkmodelbench",
@@ -207,7 +207,7 @@
       "code_10": 10,
       "cot_10": 10,
       "gsm8k_pct": null,
-      "notes": "FAIL/DROP — loses 1 reasoning item vs L8"
+      "notes": "FAIL/DROP \u2014 loses 1 reasoning item vs L8"
     },
     "throughput": {
       "prose_1_tps": 99,
@@ -280,7 +280,7 @@
       "code_10": 10,
       "cot_10": 10,
       "gsm8k_pct": null,
-      "notes": "7/10/10 — below L8 quality bar"
+      "notes": "7/10/10 \u2014 below L8 quality bar"
     },
     "throughput": {
       "prose_1_tps": 94.1,
@@ -426,7 +426,7 @@
       "code_10": 10,
       "cot_10": 10,
       "gsm8k_pct": null,
-      "notes": "FAIL — 5/10 reasoning drop on ~3-bit QTIP"
+      "notes": "FAIL \u2014 5/10 reasoning drop on ~3-bit QTIP"
     },
     "throughput": {
       "prose_1_tps": 113.2,
@@ -485,7 +485,7 @@
         "provenance": "claimed",
         "source_url": "https://x.com/RobertJALA/status/2133376538015912030",
         "subset": "code",
-        "notes": "V8.2 default QTIP code tok/s · author-attributed"
+        "notes": "V8.2 default QTIP code tok/s \u00b7 author-attributed"
       },
       {
         "benchmark_id": "tps-1-stream",
@@ -494,7 +494,7 @@
         "provenance": "claimed",
         "source_url": "https://x.com/RobertJALA/status/2133376538015912030",
         "subset": "prose",
-        "notes": "V8.2 default QTIP prose tok/s · author-attributed"
+        "notes": "V8.2 default QTIP prose tok/s \u00b7 author-attributed"
       }
     ]
   },
@@ -615,7 +615,7 @@
         "unit": "tok/s",
         "provenance": "claimed",
         "source_url": "https://x.com/Haki0x/status/2133202461221351774",
-        "notes": "4-client aggregate · includes prompt time"
+        "notes": "4-client aggregate \u00b7 includes prompt time"
       }
     ]
   },
@@ -879,5 +879,910 @@
         "notes": "code 4-stream decode-only"
       }
     ]
+  },
+  {
+    "id": "deepseek-v4-flash-0731-ds4-mmlu-2026-08-12",
+    "recipe_id": "deepseek-v4-flash-0731-ds4",
+    "recipe_version": "1.0.0",
+    "base_model_id": "deepseek-v4-flash-0731",
+    "model_version": "antirez IQ2XXS/Q2K hybrid GGUF (0731)",
+    "engine_id": "ds4-on-spark",
+    "engine_version": "unpinned (installer from main)",
+    "config_label": "ds4-server ctx 8192 for eval, DSpark, concurrency 4",
+    "date": "2026-08-12",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": true,
+    "quality": {
+      "pass": true,
+      "reasoning_10": null,
+      "code_10": null,
+      "cot_10": null,
+      "gsm8k_pct": null,
+      "notes": "MMLU 5-shot validated 82.55% (full suite); no 10-item gate."
+    },
+    "measurements": [
+      {
+        "benchmark_id": "mmlu-5shot",
+        "score": 82.55,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated",
+        "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/deepseek-v4-flash-0731/MMLU_LLAMA_REPORT.md",
+        "subset": null,
+        "harness_version": null,
+        "notes": "stderr \u00b10.3; n=14042; max_tokens=512, temperature=0, reasoning_effort=low; harness mmlu_llama_ds4"
+      }
+    ],
+    "throughput": {
+      "prose_1_tps": null,
+      "code_1_tps": null,
+      "prose_4_tps": null,
+      "code_4_tps": null,
+      "conc8_agg_tps": null,
+      "max_slots": null
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": null,
+      "headroom_128g_gib": null
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "unsloth-qwen3-8-27b-gguf-ud-q8-k-xl-mmlu-2026-08-17",
+    "recipe_id": "unsloth-qwen3-8-27b-gguf",
+    "recipe_version": "1.0.0",
+    "base_model_id": "qwen3-8-27b",
+    "model_version": "unsloth/Qwen3.8-27B-GGUF UD-Q8_K_XL",
+    "engine_id": "llama-cpp",
+    "engine_version": "ghcr.io/ggml-org/llama.cpp:server-cuda13",
+    "config_label": "UD-Q8_K_XL, MTP (draft-mtp), q8_0 KV",
+    "date": "2026-08-17",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": true,
+    "quality": {
+      "pass": true,
+      "reasoning_10": null,
+      "code_10": null,
+      "cot_10": null,
+      "gsm8k_pct": null,
+      "notes": "MMLU 5-shot validated 83.50% (full suite); no 10-item gate. \u00b7 Throughput not published for this recipe."
+    },
+    "measurements": [
+      {
+        "benchmark_id": "mmlu-5shot",
+        "score": 83.5,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated",
+        "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/QWEN3.8_27B_QUANT_REPORT.md",
+        "subset": null,
+        "harness_version": null,
+        "notes": "stderr \u00b10.3; n=14042; valid 14,033/14,042; wall 3.9 h; harness mmlu_llama_ds4"
+      }
+    ],
+    "throughput": {
+      "prose_1_tps": null,
+      "code_1_tps": null,
+      "prose_4_tps": null,
+      "code_4_tps": null,
+      "conc8_agg_tps": null,
+      "max_slots": null
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": null,
+      "headroom_128g_gib": null
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "ling-3-0-flash-int4-sglang-mmlu-2026-08-07",
+    "recipe_id": "ling-3-0-flash-int4-sglang",
+    "recipe_version": "1.0.0",
+    "base_model_id": "ling-3-0-flash",
+    "model_version": "inclusionAI/Ling-3.0-flash-int4",
+    "engine_id": "sglang",
+    "engine_version": "lmsysorg/sglang:dev-cu13-Ling-3.0-flash",
+    "config_label": "thinking off, no NEXTN, mem-fraction 0.70, ctx 8192, max-running-requests 1",
+    "date": "2026-08-07",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": true,
+    "quality": {
+      "pass": true,
+      "reasoning_10": null,
+      "code_10": null,
+      "cot_10": null,
+      "gsm8k_pct": null,
+      "notes": "MMLU 5-shot validated 83.61% (full suite); no 10-item gate. \u00b7 Smoke (--limit 5, 285 requests) 87.72% +/- 1.87% recorded but not comparable."
+    },
+    "measurements": [
+      {
+        "benchmark_id": "mmlu-5shot",
+        "score": 83.61,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated",
+        "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/ling-3.0-flash-int4/MMLU_LLAMA_REPORT.md",
+        "subset": null,
+        "harness_version": null,
+        "notes": "stderr \u00b10.3; n=14042; harness mmlu_llama"
+      }
+    ],
+    "throughput": {
+      "prose_1_tps": null,
+      "code_1_tps": null,
+      "prose_4_tps": null,
+      "code_4_tps": null,
+      "conc8_agg_tps": null,
+      "max_slots": 1
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": 70,
+      "headroom_128g_gib": 58
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "radixark-qwen4-35b-a3b-nvfp4-sglang-dflash2-2026-12-04",
+    "recipe_id": "radixark-qwen4-35b-a3b-nvfp4-sglang",
+    "recipe_version": "1.0.0",
+    "base_model_id": "qwen4-35b-a3b",
+    "model_version": "RadixArk Qwen4-35B-A3B-NVFP4",
+    "engine_id": "sglang",
+    "engine_version": "0.5.24.dev1 (image lmsysorg/sglang:qwen4)",
+    "config_label": "DFlash2 block-8 drafter, ctx 262144, mem-fraction 0.65",
+    "date": "2026-12-04",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": true,
+    "quality": {
+      "pass": true,
+      "reasoning_10": null,
+      "code_10": null,
+      "cot_10": null,
+      "gsm8k_pct": null,
+      "notes": "MMLU 5-shot validated 82.10% (full) + Spark throughput; no 10-item gate."
+    },
+    "measurements": [
+      {
+        "benchmark_id": "mmlu-5shot",
+        "score": 82.1,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated",
+        "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/QWEN4_INKLING_VS_QWEN38_27B_REPORT.md",
+        "subset": null,
+        "harness_version": null,
+        "notes": "stderr \u00b10.32; n=14042; valid 13,882/14,042; wall 25 min; harness mmlu_llama_ds4"
+      },
+      {
+        "benchmark_id": "mmlu-5shot",
+        "score": 82.28,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated",
+        "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/qwen4-35b-a3b-nvfp4-sglang/scores_summary.json",
+        "subset": "50-per-subject",
+        "harness_version": null,
+        "notes": "stderr \u00b10.72; n=2850; harness mmlu_llama_ds4"
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 65.9,
+        "max_score": null,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "source_url": null,
+        "subset": null,
+        "harness_version": null,
+        "notes": "decode 1-stream (median)"
+      },
+      {
+        "benchmark_id": "tps-4-stream",
+        "score": 160.7,
+        "max_score": null,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "source_url": null,
+        "subset": null,
+        "harness_version": null,
+        "notes": "decode 4-stream aggregate"
+      }
+    ],
+    "throughput": {
+      "prose_1_tps": 65.9,
+      "code_1_tps": 65.9,
+      "prose_4_tps": 160.7,
+      "code_4_tps": 160.7,
+      "conc8_agg_tps": 254,
+      "max_slots": 8
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": null,
+      "headroom_128g_gib": null
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "radixark-qwen4-35b-a3b-nvfp4-sglang-mtp-2026-12-04",
+    "recipe_id": "radixark-qwen4-35b-a3b-nvfp4-sglang",
+    "recipe_version": "1.0.0",
+    "base_model_id": "qwen4-35b-a3b",
+    "model_version": "RadixArk Qwen4-35B-A3B-NVFP4",
+    "engine_id": "sglang",
+    "engine_version": "0.5.24.dev1 (image lmsysorg/sglang:qwen4)",
+    "config_label": "MTP (NEXTN 3/1/4), ctx 262144, mem-fraction 0.65",
+    "date": "2026-12-04",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": false,
+    "quality": {
+      "pass": true,
+      "reasoning_10": null,
+      "code_10": null,
+      "cot_10": null,
+      "gsm8k_pct": null,
+      "notes": "MMLU 5-shot validated 82.10% (full) + Spark throughput; no 10-item gate. \u00b7 Throughput only; MMLU was run on the DFlash2 config."
+    },
+    "measurements": [
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 46.9,
+        "max_score": null,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "source_url": null,
+        "subset": null,
+        "harness_version": null,
+        "notes": "decode 1-stream (median)"
+      },
+      {
+        "benchmark_id": "tps-4-stream",
+        "score": 150.3,
+        "max_score": null,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "source_url": null,
+        "subset": null,
+        "harness_version": null,
+        "notes": "decode 4-stream aggregate"
+      }
+    ],
+    "throughput": {
+      "prose_1_tps": 46.9,
+      "code_1_tps": 46.9,
+      "prose_4_tps": 150.3,
+      "code_4_tps": 150.3,
+      "conc8_agg_tps": 231.4,
+      "max_slots": 8
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": null,
+      "headroom_128g_gib": null
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": 2.4,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "inkling-2-mini-tensorfold-2026-12-04",
+    "recipe_id": "inkling-2-mini-tensorfold",
+    "recipe_version": "1.0.0",
+    "base_model_id": "inkling-2-mini",
+    "model_version": "Inkling 2 Mini (as served by TensorFold)",
+    "engine_id": "tensorfold",
+    "engine_version": "1.3.2",
+    "config_label": "endpoint as running; reasoning_effort=none, max_tokens=1024, concurrency 8, limit 50/subject",
+    "date": "2026-12-04",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": true,
+    "quality": {
+      "pass": true,
+      "reasoning_10": null,
+      "code_10": null,
+      "cot_10": null,
+      "gsm8k_pct": null,
+      "notes": "MMLU 5-shot subset 86.84% \u00b10.63 (n=2,850) + Spark throughput; not full suite; no 10-item gate. \u00b7 Subset score not directly comparable with full-suite numbers."
+    },
+    "measurements": [
+      {
+        "benchmark_id": "mmlu-5shot",
+        "score": 86.84,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated",
+        "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/QWEN4_INKLING_VS_QWEN38_27B_REPORT.md",
+        "subset": "50-per-subject",
+        "harness_version": null,
+        "notes": "stderr \u00b10.63; n=2850; max_tokens=1024, reasoning_effort=none; includes short reasoning preamble; harness mmlu_llama_ds4"
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 57.4,
+        "max_score": null,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "source_url": null,
+        "subset": null,
+        "harness_version": null,
+        "notes": "decode 1-stream (median)"
+      },
+      {
+        "benchmark_id": "tps-4-stream",
+        "score": 125.1,
+        "max_score": null,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "source_url": null,
+        "subset": null,
+        "harness_version": null,
+        "notes": "decode 4-stream aggregate"
+      }
+    ],
+    "throughput": {
+      "prose_1_tps": 57.4,
+      "code_1_tps": 57.4,
+      "prose_4_tps": 125.1,
+      "code_4_tps": 125.1,
+      "conc8_agg_tps": 215.8,
+      "max_slots": 8
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": 87,
+      "headroom_128g_gib": 41
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "nemotron-puzzle-vllm-mmlu-2026-08-06",
+    "recipe_id": "nemotron-puzzle-vllm",
+    "recipe_version": "1.0.0",
+    "base_model_id": "nemotron-labs-3-puzzle-75b-a9b",
+    "model_version": "nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-NVFP4",
+    "engine_id": "vllm",
+    "engine_version": "sha256:9fc353626ac2558f638c06f23e7e42f65f3b92bc949cbc04a1d38de9a7784b16",
+    "config_label": "thinking off, MTP 3, FP8 KV",
+    "date": "2026-08-06",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": true,
+    "quality": {
+      "pass": true,
+      "reasoning_10": null,
+      "code_10": null,
+      "cot_10": null,
+      "gsm8k_pct": null,
+      "notes": "MMLU 5-shot validated 82.42% (full suite); no 10-item gate. \u00b7 Report describes serving as 'DGX Spark-class local serving'."
+    },
+    "measurements": [
+      {
+        "benchmark_id": "mmlu-5shot",
+        "score": 82.42,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated",
+        "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/nemotron-puzzle/MMLU_LLAMA_COMPARISON.md",
+        "subset": null,
+        "harness_version": null,
+        "notes": "stderr \u00b10.31; n=14042; harness mmlu_llama"
+      }
+    ],
+    "throughput": {
+      "prose_1_tps": null,
+      "code_1_tps": null,
+      "prose_4_tps": null,
+      "code_4_tps": null,
+      "conc8_agg_tps": null,
+      "max_slots": 8
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": null,
+      "headroom_128g_gib": null
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "ornith-1-5-35b-a3b-nvfp4-vllm-mmlu-2026-08-21",
+    "recipe_id": "ornith-1-5-35b-a3b-nvfp4-vllm",
+    "recipe_version": "1.0.0",
+    "base_model_id": "ornith-1-5-35b-a3b",
+    "model_version": "ornith-ai/Ornith-1.5-35B-A3B-NVFP4",
+    "engine_id": "vllm",
+    "engine_version": "0.27.1",
+    "config_label": "NVFP4, FP8 KV, eager, no prefix cache, thinking off",
+    "date": "2026-08-21",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": true,
+    "quality": {
+      "pass": true,
+      "reasoning_10": null,
+      "code_10": null,
+      "cot_10": null,
+      "gsm8k_pct": null,
+      "notes": "MMLU 5-shot validated 82.12% (full suite); no 10-item gate."
+    },
+    "measurements": [
+      {
+        "benchmark_id": "mmlu-5shot",
+        "score": 82.12,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated",
+        "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/ornith-1.5-35b-a3b-nvfp4/MMLU_LLAMA_REPORT.md",
+        "subset": null,
+        "harness_version": null,
+        "notes": "stderr \u00b10.31; n=14042; harness mmlu_llama"
+      }
+    ],
+    "throughput": {
+      "prose_1_tps": null,
+      "code_1_tps": null,
+      "prose_4_tps": null,
+      "code_4_tps": null,
+      "conc8_agg_tps": null,
+      "max_slots": 2
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": null,
+      "headroom_128g_gib": null
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "qwen-qwen3-8-27b-fp8-vllm-mmlu-2026-08-16",
+    "recipe_id": "qwen-qwen3-8-27b-fp8-vllm",
+    "recipe_version": "1.0.0",
+    "base_model_id": "qwen3-8-27b",
+    "model_version": "Qwen/Qwen3.8-27B-FP8",
+    "engine_id": "vllm",
+    "engine_version": "0.27.1",
+    "config_label": "FP8 weights + FP8 KV, MTP-3, concurrency 8",
+    "date": "2026-08-16",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": true,
+    "quality": {
+      "pass": true,
+      "reasoning_10": null,
+      "code_10": null,
+      "cot_10": null,
+      "gsm8k_pct": null,
+      "notes": "MMLU 5-shot validated 84.48% (full suite); no 10-item gate. \u00b7 Throughput not published."
+    },
+    "measurements": [
+      {
+        "benchmark_id": "mmlu-5shot",
+        "score": 84.48,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated",
+        "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/QWEN3.8_27B_QUANT_REPORT.md",
+        "subset": null,
+        "harness_version": null,
+        "notes": "stderr \u00b10.29; n=14042; valid 14,031/14,042; wall 7.2 h; harness mmlu_llama_ds4"
+      }
+    ],
+    "throughput": {
+      "prose_1_tps": null,
+      "code_1_tps": null,
+      "prose_4_tps": null,
+      "code_4_tps": null,
+      "conc8_agg_tps": null,
+      "max_slots": 8
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": null,
+      "headroom_128g_gib": null
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "r0b0tlab-qwen3-8-27b-nvfp4-mtp-sm121-mmlu-2026-08-17",
+    "recipe_id": "r0b0tlab-qwen3-8-27b-nvfp4-mtp-sm121",
+    "recipe_version": "1.0.0",
+    "base_model_id": "qwen3-8-27b",
+    "model_version": "r0b0tlab/Qwen3.8-27B-NVFP4-MTP-sm121",
+    "engine_id": "vllm",
+    "engine_version": "0.27.2rc0-sm121",
+    "config_label": "NVFP4 + FP8 KV, MTP K=3, ctx 32K, eager, no prefix cache",
+    "date": "2026-08-17",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": true,
+    "quality": {
+      "pass": true,
+      "reasoning_10": null,
+      "code_10": null,
+      "cot_10": null,
+      "gsm8k_pct": null,
+      "notes": "MMLU 5-shot validated 84.11% (full suite); no 10-item gate."
+    },
+    "measurements": [
+      {
+        "benchmark_id": "mmlu-5shot",
+        "score": 84.11,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated",
+        "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/QWEN3.8_27B_QUANT_REPORT.md",
+        "subset": null,
+        "harness_version": null,
+        "notes": "stderr \u00b10.3; n=14042; valid 42,121/42,126; harness mmlu_llama_ds4"
+      }
+    ],
+    "throughput": {
+      "prose_1_tps": null,
+      "code_1_tps": null,
+      "prose_4_tps": null,
+      "code_4_tps": null,
+      "conc8_agg_tps": null,
+      "max_slots": 8
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": null,
+      "headroom_128g_gib": null
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "r0b0tlab-qwen3-8-27b-nvfp4-mtp-sm121-author-card",
+    "recipe_id": "r0b0tlab-qwen3-8-27b-nvfp4-mtp-sm121",
+    "recipe_version": "1.0.0",
+    "base_model_id": "qwen3-8-27b",
+    "model_version": "r0b0tlab/Qwen3.8-27B-NVFP4-MTP-sm121",
+    "engine_id": "vllm",
+    "engine_version": "0.27.2rc0-sm121",
+    "config_label": "author card measured reference (single Spark)",
+    "date": "2026-08-17",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "r0b0tlab",
+    "is_primary": false,
+    "quality": {
+      "pass": false,
+      "reasoning_10": null,
+      "code_10": null,
+      "cot_10": null,
+      "gsm8k_pct": null,
+      "notes": "MMLU 5-shot validated 84.11% (full suite); no 10-item gate. \u00b7 Author card also: DSpark wins c1-c4 (~28-44 tok/s); MTP wins >=c8 and short decodes."
+    },
+    "measurements": [
+      {
+        "benchmark_id": "gsm8k",
+        "score": 81.25,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "claimed",
+        "source_url": "https://huggingface.co/r0b0tlab/Qwen3.8-27B-NVFP4-MTP-sm121",
+        "subset": null,
+        "harness_version": null,
+        "notes": "GSM8K flex, FP8 KV"
+      },
+      {
+        "benchmark_id": "niah-262k",
+        "score": 8,
+        "max_score": 8,
+        "unit": "score",
+        "provenance": "claimed",
+        "source_url": "https://huggingface.co/r0b0tlab/Qwen3.8-27B-NVFP4-MTP-sm121",
+        "subset": null,
+        "harness_version": null,
+        "notes": null
+      }
+    ],
+    "throughput": {
+      "prose_1_tps": null,
+      "code_1_tps": null,
+      "prose_4_tps": null,
+      "code_4_tps": null,
+      "conc8_agg_tps": null,
+      "max_slots": null
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": null,
+      "headroom_128g_gib": null
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "fuse-1-lite-remote-mmlu-2026-08-07",
+    "recipe_id": "fuse-1-lite-remote",
+    "recipe_version": "1.0.0",
+    "base_model_id": "fuse-1-lite",
+    "model_version": "Akahsizrr/fuse-1-Lite",
+    "engine_id": "vllm",
+    "engine_version": "unpinned-remote",
+    "config_label": "remote vLLM endpoint, max_model_len 4096",
+    "date": "2026-08-07",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": true,
+    "quality": {
+      "pass": false,
+      "reasoning_10": null,
+      "code_10": null,
+      "cot_10": null,
+      "gsm8k_pct": null,
+      "notes": "Remote endpoint MMLU 60.84%; hardware not stated as DGX Spark. \u00b7 No recipe folder; served on a remote vLLM endpoint (private LAN address removed). Hardware not stated in repo. \u00b7 Hardware not stated in source; remote endpoint"
+    },
+    "measurements": [
+      {
+        "benchmark_id": "mmlu-5shot",
+        "score": 60.84,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated",
+        "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/fuse-1-lite/MMLU_LLAMA_REPORT.md",
+        "subset": null,
+        "harness_version": null,
+        "notes": "stderr \u00b10.4; n=14042; harness mmlu_llama"
+      }
+    ],
+    "throughput": {
+      "prose_1_tps": null,
+      "code_1_tps": null,
+      "prose_4_tps": null,
+      "code_4_tps": null,
+      "conc8_agg_tps": null,
+      "max_slots": null
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": null,
+      "headroom_128g_gib": null
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "nemotron-3-5-lightning-30b-nvfp4-vllm-claimed-card",
+    "recipe_id": "nemotron-3-5-lightning-30b-nvfp4-vllm",
+    "recipe_version": "1.0.0",
+    "base_model_id": "nemotron-3-5-lightning-30b-a3b",
+    "model_version": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+    "engine_id": "vllm",
+    "engine_version": "0.27.1",
+    "config_label": "author / card claims",
+    "date": "2026-12-24",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "nvidia",
+    "is_primary": false,
+    "quality": {
+      "pass": false,
+      "reasoning_10": null,
+      "code_10": null,
+      "cot_10": null,
+      "gsm8k_pct": null,
+      "notes": "Official NVIDIA benchmarks (NVFP4) quoted in recipe README; hardware not stated."
+    },
+    "measurements": [
+      {
+        "benchmark_id": "mmlu-pro",
+        "score": 81.62,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "claimed",
+        "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4#benchmarks",
+        "subset": null,
+        "harness_version": null,
+        "notes": null
+      },
+      {
+        "benchmark_id": "gpqa-diamond",
+        "score": 75.57,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "claimed",
+        "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4#benchmarks",
+        "subset": null,
+        "harness_version": null,
+        "notes": null
+      },
+      {
+        "benchmark_id": "swe-bench-verified",
+        "score": 52.8,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "claimed",
+        "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4#benchmarks",
+        "subset": null,
+        "harness_version": null,
+        "notes": null
+      },
+      {
+        "benchmark_id": "ifbench",
+        "score": 72.88,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "claimed",
+        "source_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4#benchmarks",
+        "subset": null,
+        "harness_version": null,
+        "notes": "loose"
+      }
+    ],
+    "throughput": {
+      "prose_1_tps": null,
+      "code_1_tps": null,
+      "prose_4_tps": null,
+      "code_4_tps": null,
+      "conc8_agg_tps": null,
+      "max_slots": null
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": null,
+      "headroom_128g_gib": null
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "radixark-qwen3-8-27b-nvfp4-bf16-lmhead-sglang-claimed-card",
+    "recipe_id": "radixark-qwen3-8-27b-nvfp4-bf16-lmhead-sglang",
+    "recipe_version": "1.0.0",
+    "base_model_id": "qwen3-8-27b",
+    "model_version": "RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead",
+    "engine_id": "sglang",
+    "engine_version": "lmsysorg/sglang:dev-qwen38-27b-dflash2",
+    "config_label": "author / card claims",
+    "date": "2026-12-24",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "radixark",
+    "is_primary": false,
+    "quality": {
+      "pass": false,
+      "reasoning_10": null,
+      "code_10": null,
+      "cot_10": null,
+      "gsm8k_pct": null,
+      "notes": "Card eval on GB300 TP4, different stack; not a Spark number."
+    },
+    "measurements": [
+      {
+        "benchmark_id": "gsm8k",
+        "score": 96.13,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "claimed",
+        "source_url": "https://huggingface.co/RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead",
+        "subset": null,
+        "harness_version": null,
+        "notes": null
+      },
+      {
+        "benchmark_id": "terminal-bench-2-1",
+        "score": 69.4,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "claimed",
+        "source_url": "https://huggingface.co/RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead",
+        "subset": null,
+        "harness_version": null,
+        "notes": null
+      }
+    ],
+    "throughput": {
+      "prose_1_tps": null,
+      "code_1_tps": null,
+      "prose_4_tps": null,
+      "code_4_tps": null,
+      "conc8_agg_tps": null,
+      "max_slots": null
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": null,
+      "headroom_128g_gib": null
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
   }
 ]

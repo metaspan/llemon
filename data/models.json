@@ -3,10 +3,10 @@
     "id": "qwen4-35b-a3b",
     "name": "Qwen/Qwen4-35B-A3B",
     "family": "Qwen4",
-    "architecture": "MoE",
+    "architecture": "Native multimodal MoE, 256 experts (8 routed + 1 shared), hybrid Gated DeltaNet + sparse attention (QSA), 20B n-gram (PLE) table, MTP head",
     "params_total_b": 35,
     "params_active_b": 3,
-    "hf_url": "https://huggingface.co/Qwen",
+    "hf_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
     "license": "Apache-2.0",
     "versions": [
       {
@@ -17,9 +17,9 @@
       },
       {
         "version": "RadixArk Qwen4-35B-A3B-NVFP4",
-        "checkpoint": "RadixArk Qwen4-35B-A3B-NVFP4",
-        "precision_note": "NVFP4 experts; QTIP sidecars removed in V8.2 L8 path",
-        "hf_url": "https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121"
+        "checkpoint": "RadixArk/Qwen4-35B-A3B-NVFP4",
+        "precision_note": "NVIDIA ModelOpt NVFP4, ~47 GB on disk (~44 GiB incl. ~19 GiB PLE table); report says NVFP4 with FP8 n-gram table",
+        "hf_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4"
       },
       {
         "version": "Qwen4-35B-A3B-FP8",
@@ -32,6 +32,228 @@
         "checkpoint": "Qwen4-35B-A3B",
         "precision_note": "Base upstream checkpoint reference (ALDRISE V8.3 watchlist)",
         "hf_url": null
+      }
+    ]
+  },
+  {
+    "id": "deepseek-v4-flash-0731",
+    "name": "deepseek-ai/DeepSeek-V4-Flash-0731",
+    "family": "DeepSeek-V4",
+    "architecture": "MoE (MXFP4 experts + DSpark head in official checkpoint)",
+    "params_total_b": null,
+    "params_active_b": null,
+    "hf_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731",
+    "license": "MIT",
+    "versions": [
+      {
+        "version": "antirez IQ2XXS/Q2K hybrid GGUF (0731)",
+        "checkpoint": "antirez/deepseek-v4-gguf",
+        "precision_note": "~81 GiB IQ2XXS/Q2K hybrid GGUF; official HF checkpoint ~155-167 GB does not fit one Spark",
+        "hf_url": "https://huggingface.co/antirez/deepseek-v4-gguf"
+      }
+    ]
+  },
+  {
+    "id": "qwen3-8-27b",
+    "name": "Qwen/Qwen3.8-27B",
+    "family": "Qwen3.8",
+    "architecture": "Dense 27B hybrid GDN + attention VLM (text/image/video)",
+    "params_total_b": 27,
+    "params_active_b": null,
+    "hf_url": "https://huggingface.co/Qwen/Qwen3.8-27B-FP8",
+    "license": "Apache-2.0",
+    "versions": [
+      {
+        "version": "Qwen/Qwen3.8-27B-FP8",
+        "checkpoint": "Qwen/Qwen3.8-27B-FP8",
+        "precision_note": "Fine-grained block FP8 (block size 128), ~31 GB on disk",
+        "hf_url": "https://huggingface.co/Qwen/Qwen3.8-27B-FP8"
+      },
+      {
+        "version": "r0b0tlab/Qwen3.8-27B-NVFP4-MTP-sm121",
+        "checkpoint": "r0b0tlab/Qwen3.8-27B-NVFP4-MTP-sm121",
+        "precision_note": "NVFP4 W4A16 (193x W4A16_NVFP4 + 208x FP8 attention + BF16 remainder + 15x BF16 MTP)",
+        "hf_url": "https://huggingface.co/r0b0tlab/Qwen3.8-27B-NVFP4-MTP-sm121"
+      },
+      {
+        "version": "unsloth/Qwen3.8-27B-GGUF UD-Q8_K_XL",
+        "checkpoint": "unsloth/Qwen3.8-27B-GGUF:UD-Q8_K_XL",
+        "precision_note": "Unsloth Dynamic V3 GGUF UD-Q8_K_XL (~31.5 GB)",
+        "hf_url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF"
+      },
+      {
+        "version": "RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead",
+        "checkpoint": "RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead",
+        "precision_note": "NVFP4 W4A4 MLP, FP8 attention, BF16 lm_head/MTP/vision; ~16-18 GB",
+        "hf_url": "https://huggingface.co/RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead"
+      }
+    ]
+  },
+  {
+    "id": "ling-3-0-flash",
+    "name": "inclusionAI/Ling-3.0-flash",
+    "family": "Ling-3.0",
+    "architecture": "Hybrid MoE (BailingMoeV3), Mamba state",
+    "params_total_b": null,
+    "params_active_b": null,
+    "hf_url": "https://huggingface.co/inclusionAI/Ling-3.0-flash-int4",
+    "license": "MIT",
+    "versions": [
+      {
+        "version": "inclusionAI/Ling-3.0-flash-int4",
+        "checkpoint": "inclusionAI/Ling-3.0-flash-int4",
+        "precision_note": "INT4, ~72 GB",
+        "hf_url": "https://huggingface.co/inclusionAI/Ling-3.0-flash-int4"
+      },
+      {
+        "version": "inclusionAI/Ling-3.0-flash-fp4",
+        "checkpoint": "inclusionAI/Ling-3.0-flash-fp4",
+        "precision_note": "FP4, ~70 GB",
+        "hf_url": "https://huggingface.co/inclusionAI/Ling-3.0-flash-fp4"
+      }
+    ]
+  },
+  {
+    "id": "inkling-2-mini",
+    "name": "Inkling 2 Mini",
+    "family": "Inkling",
+    "architecture": "Not recorded in repo",
+    "params_total_b": null,
+    "params_active_b": null,
+    "hf_url": null,
+    "license": null,
+    "versions": [
+      {
+        "version": "Inkling 2 Mini (as served by TensorFold)",
+        "checkpoint": "Inkling 2 Mini (as served by TensorFold)",
+        "precision_note": "Quantisation not recorded in repo",
+        "hf_url": null
+      }
+    ]
+  },
+  {
+    "id": "muse-glimmer-30b",
+    "name": "meta-models/Muse-Glimmer-30B",
+    "family": "Muse Glimmer",
+    "architecture": "Multimodal (ViT-G/14 perception encoder in-checkpoint), mostly sliding-window 2048 layers",
+    "params_total_b": 30,
+    "params_active_b": null,
+    "hf_url": "https://huggingface.co/meta-models/Muse-Glimmer-30B",
+    "license": "Apache-2.0",
+    "versions": [
+      {
+        "version": "meta-models/Muse-Glimmer-30B BF16",
+        "checkpoint": "meta-models/Muse-Glimmer-30B",
+        "precision_note": "BF16, ~59.5 GB shards",
+        "hf_url": "https://huggingface.co/meta-models/Muse-Glimmer-30B"
+      }
+    ]
+  },
+  {
+    "id": "nemotron-3-5-lightning-30b-a3b",
+    "name": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B",
+    "family": "Nemotron 3.5",
+    "architecture": "MoE (Mamba-2 + MoE + selective attention)",
+    "params_total_b": 30,
+    "params_active_b": 3,
+    "hf_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+    "license": "OpenMDW-1.1",
+    "versions": [
+      {
+        "version": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+        "checkpoint": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+        "precision_note": "NVFP4",
+        "hf_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4"
+      }
+    ]
+  },
+  {
+    "id": "nemotron-labs-3-puzzle-75b-a9b",
+    "name": "nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B",
+    "family": "Nemotron Labs 3",
+    "architecture": "MoE",
+    "params_total_b": 75,
+    "params_active_b": 9,
+    "hf_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-NVFP4",
+    "license": null,
+    "versions": [
+      {
+        "version": "nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-NVFP4",
+        "checkpoint": "nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-NVFP4",
+        "precision_note": "NVFP4",
+        "hf_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-NVFP4"
+      }
+    ]
+  },
+  {
+    "id": "ornith-1-5-35b-a3b",
+    "name": "ornith-ai/Ornith-1.5-35B-A3B",
+    "family": "Ornith-1.5",
+    "architecture": "MoE (hybrid Mamba per recipe notes)",
+    "params_total_b": 35,
+    "params_active_b": 3,
+    "hf_url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B",
+    "license": "MIT",
+    "versions": [
+      {
+        "version": "ornith-ai/Ornith-1.5-35B-A3B-NVFP4",
+        "checkpoint": "ornith-ai/Ornith-1.5-35B-A3B-NVFP4",
+        "precision_note": "NVFP4",
+        "hf_url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-NVFP4"
+      }
+    ]
+  },
+  {
+    "id": "qwen-agentworld-35b-a3b",
+    "name": "Qwen/Qwen-AgentWorld-35B-A3B",
+    "family": "Qwen-AgentWorld",
+    "architecture": "MoE, language-model-only (no vision weights)",
+    "params_total_b": 35,
+    "params_active_b": 3,
+    "hf_url": "https://huggingface.co/Qwen/Qwen-AgentWorld-35B-A3B",
+    "license": "Apache-2.0",
+    "versions": [
+      {
+        "version": "Qwen/Qwen-AgentWorld-35B-A3B",
+        "checkpoint": "Qwen/Qwen-AgentWorld-35B-A3B",
+        "precision_note": "HF checkpoint precision not stated; recipe includes a GGUF Q8_0 conversion script",
+        "hf_url": "https://huggingface.co/Qwen/Qwen-AgentWorld-35B-A3B"
+      }
+    ]
+  },
+  {
+    "id": "qwen3-6-27b",
+    "name": "nvidia/Qwen3.6-27B-NVFP4",
+    "family": "Qwen3.6",
+    "architecture": "Not stated in repo",
+    "params_total_b": 27,
+    "params_active_b": null,
+    "hf_url": "https://huggingface.co/nvidia/Qwen3.6-27B-NVFP4",
+    "license": "Apache-2.0",
+    "versions": [
+      {
+        "version": "nvidia/Qwen3.6-27B-NVFP4",
+        "checkpoint": "nvidia/Qwen3.6-27B-NVFP4",
+        "precision_note": "NVFP4 (ModelOpt)",
+        "hf_url": "https://huggingface.co/nvidia/Qwen3.6-27B-NVFP4"
+      }
+    ]
+  },
+  {
+    "id": "fuse-1-lite",
+    "name": "Akahsizrr/fuse-1-Lite",
+    "family": "Fuse",
+    "architecture": "Not stated in repo",
+    "params_total_b": null,
+    "params_active_b": null,
+    "hf_url": "https://huggingface.co/Akahsizrr/fuse-1-Lite",
+    "license": "Apache-2.0",
+    "versions": [
+      {
+        "version": "Akahsizrr/fuse-1-Lite",
+        "checkpoint": "Akahsizrr/fuse-1-Lite",
+        "precision_note": "Not stated in repo",
+        "hf_url": "https://huggingface.co/Akahsizrr/fuse-1-Lite"
       }
     ]
   }

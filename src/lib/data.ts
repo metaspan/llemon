@@ -128,6 +128,7 @@ export function formatMeasurementScore(
 export function suiteAxisLabel(suite: BenchmarkSuite): string {
   if (suite.id === "tps-1-stream") return "1-Stream Throughput (tok/s)";
   if (suite.id === "tps-4-stream") return "4-Stream Throughput (tok/s)";
+  if (suite.id === "mmlu-5shot") return "MMLU (5-shot)";
   if (suite.unit === "%") return `${shortSuiteName(suite)} %`;
   if (suite.unit === "/10") return `${shortSuiteName(suite)} /10`;
   if (suite.unit === "/12") return `${shortSuiteName(suite)} /12`;
@@ -139,6 +140,7 @@ function shortSuiteName(suite: BenchmarkSuite): string {
   if (suite.id === "reasoning-10") return "Reasoning";
   if (suite.id === "code-10") return "Code";
   if (suite.id === "cot-10") return "CoT";
+  if (suite.id === "mmlu-5shot") return "MMLU (5-shot)";
   return suite.name;
 }
 
