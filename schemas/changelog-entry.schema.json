@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://metaspan.github.io/sparkladder/schemas/changelog-entry.schema.json",
+  "$id": "https://metaspan.github.io/llemon/schemas/changelog-entry.schema.json",
   "title": "ChangelogEntry",
   "type": "object",
   "additionalProperties": false,

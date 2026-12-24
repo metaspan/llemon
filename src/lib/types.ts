@@ -88,6 +88,8 @@ export type Recipe = {
     commentary: string;
     quality_risks: string[];
     x_draft: string;
+    /** 0–5 in 0.5 steps; null = unrated (watchlist / unmeasured) */
+    rating_lemons: number | null;
   };
   claimed_metrics: Array<{
     by: "author";

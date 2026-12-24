@@ -1,21 +1,21 @@
 :root {
-  --bg-0: #070b10;
-  --bg-1: #0c1219;
-  --bg-2: #121a24;
-  --bg-3: #182331;
-  --line: #243142;
-  --line-soft: #1a2532;
-  --text: #e7eef6;
-  --text-dim: #9aabbc;
-  --text-mute: #6d7f91;
-  --accent: #3ddc97;
-  --accent-2: #2bb8a8;
-  --accent-dim: rgba(61, 220, 151, 0.14);
-  --warn: #e6b35a;
-  --danger: #e07070;
-  --info: #6eb6ff;
-  --verified: #3ddc97;
-  --claim: #e6b35a;
+  --bg-0: #061a14;
+  --bg-1: #0b261d;
+  --bg-2: #0f3025;
+  --bg-3: #14382c;
+  --line: #194536;
+  --line-soft: #14382c;
+  --text: #f3f7f4;
+  --text-dim: #9cb7aa;
+  --text-mute: #6f8f80;
+  --accent: #facc15;
+  --accent-2: #fde047;
+  --accent-dim: rgba(250, 204, 21, 0.14);
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --info: #7dd3c0;
+  --verified: #facc15;
+  --claim: #fbbf24;
   --font-display: "IBM Plex Sans", "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
   --radius: 6px;
@@ -38,9 +38,9 @@ body {
   min-height: 100vh;
   font-family: var(--font-display);
   background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(43, 184, 168, 0.12), transparent 55%),
-    radial-gradient(900px 500px at 90% 0%, rgba(61, 220, 151, 0.08), transparent 50%),
-    linear-gradient(180deg, var(--bg-0), var(--bg-1) 40%, #080d13);
+    radial-gradient(1100px 560px at 8% -8%, rgba(250, 204, 21, 0.1), transparent 55%),
+    radial-gradient(900px 500px at 92% 0%, rgba(25, 69, 54, 0.55), transparent 50%),
+    linear-gradient(180deg, var(--bg-0), var(--bg-1) 42%, #04140f);
   color: var(--text);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -76,7 +76,7 @@ code,
   top: 0;
   z-index: 40;
   backdrop-filter: blur(12px);
-  background: rgba(7, 11, 16, 0.82);
+  background: rgba(6, 26, 20, 0.88);
   border-bottom: 1px solid var(--line-soft);
 }
 
@@ -106,10 +106,12 @@ code,
 }
 
 .brand-mark {
-  width: 0.7rem;
-  height: 0.7rem;
-  background: var(--accent);
+  width: 0.78rem;
+  height: 0.95rem;
+  border-radius: 48% 52% 45% 55% / 42% 42% 58% 58%;
+  background: linear-gradient(160deg, var(--accent-2), var(--accent));
   box-shadow: 0 0 0 3px var(--accent-dim);
+  transform: rotate(-12deg);
 }
 
 .nav {
@@ -158,10 +160,11 @@ code,
 
 .hero h1 {
   margin: 0 0 0.75rem;
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
-  line-height: 1.15;
+  font-size: clamp(1.9rem, 4.2vw, 2.75rem);
+  line-height: 1.12;
   letter-spacing: -0.02em;
-  max-width: 18ch;
+  max-width: 14ch;
+  color: var(--accent);
 }
 
 .hero-lead {
@@ -209,11 +212,11 @@ code,
 }
 
 .tier-banner[data-tier="2"] {
-  background: linear-gradient(90deg, rgba(230, 179, 90, 0.12), transparent 60%);
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.12), transparent 60%);
 }
 
 .tier-banner[data-tier="3"] {
-  background: linear-gradient(90deg, rgba(110, 182, 255, 0.1), transparent 60%);
+  background: linear-gradient(90deg, rgba(125, 211, 192, 0.1), transparent 60%);
 }
 
 .badge {
@@ -232,43 +235,43 @@ code,
 
 .badge-verified {
   color: var(--verified);
-  border-color: rgba(61, 220, 151, 0.35);
-  background: rgba(61, 220, 151, 0.08);
+  border-color: rgba(250, 204, 21, 0.4);
+  background: rgba(250, 204, 21, 0.1);
 }
 
 .badge-claim {
   color: var(--claim);
-  border-color: rgba(230, 179, 90, 0.4);
-  background: rgba(230, 179, 90, 0.08);
+  border-color: rgba(251, 191, 36, 0.4);
+  background: rgba(251, 191, 36, 0.08);
 }
 
 .badge-fail {
   color: var(--danger);
-  border-color: rgba(224, 112, 112, 0.4);
-  background: rgba(224, 112, 112, 0.08);
+  border-color: rgba(248, 113, 113, 0.4);
+  background: rgba(248, 113, 113, 0.08);
 }
 
 .badge-resident {
   color: var(--accent);
-  border-color: rgba(61, 220, 151, 0.5);
+  border-color: rgba(250, 204, 21, 0.55);
 }
 
 .badge-watch {
   color: var(--info);
-  border-color: rgba(110, 182, 255, 0.4);
+  border-color: rgba(125, 211, 192, 0.4);
 }
 
 .table-wrap {
   overflow-x: auto;
   border: 1px solid var(--line);
-  background: rgba(12, 18, 25, 0.72);
+  background: rgba(11, 38, 29, 0.78);
 }
 
 table.data {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.9rem;
-  min-width: 860px;
+  min-width: 920px;
 }
 
 table.data th,
@@ -295,7 +298,7 @@ table.data tr:last-child td {
 }
 
 table.data tbody tr:hover td {
-  background: rgba(61, 220, 151, 0.03);
+  background: rgba(250, 204, 21, 0.04);
 }
 
 .recipe-link {
@@ -335,7 +338,7 @@ table.data tbody tr:hover td {
   display: block;
   height: 100%;
   width: var(--pct);
-  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  background: linear-gradient(90deg, #c9a406, var(--accent));
 }
 
 .memory-meta {
@@ -350,7 +353,7 @@ table.data tbody tr:hover td {
 
 .whats-new {
   border: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(24, 35, 49, 0.7), rgba(12, 18, 25, 0.5));
+  background: linear-gradient(180deg, rgba(15, 48, 37, 0.85), rgba(11, 38, 29, 0.55));
   padding: 1rem 1.15rem;
 }
 
@@ -383,7 +386,7 @@ table.data tbody tr:hover td {
 
 .panel {
   border: 1px solid var(--line);
-  background: rgba(12, 18, 25, 0.7);
+  background: rgba(11, 38, 29, 0.75);
   padding: 1.15rem 1.25rem;
 }
 
@@ -402,7 +405,8 @@ table.data tbody tr:hover td {
   color: var(--text-dim);
 }
 
-.prose ul {
+.prose ul,
+.prose ol {
   color: var(--text-dim);
 }
 
@@ -427,15 +431,20 @@ table.data tbody tr:hover td {
 
 .controls button[aria-pressed="true"],
 .btn-primary {
-  border-color: rgba(61, 220, 151, 0.45);
-  color: var(--accent);
-  background: var(--accent-dim);
+  border-color: rgba(250, 204, 21, 0.55);
+  color: #061a14;
+  background: var(--accent);
+  font-weight: 600;
 }
 
 .btn:hover,
 .controls button:hover {
   border-color: var(--accent);
   color: var(--text);
+}
+
+.controls button[aria-pressed="true"]:hover {
+  color: #061a14;
 }
 
 .btn-row {
@@ -463,7 +472,7 @@ table.data tbody tr:hover td {
 
 .changelog-item {
   border: 1px solid var(--line);
-  background: rgba(12, 18, 25, 0.65);
+  background: rgba(11, 38, 29, 0.7);
   padding: 1.1rem 1.2rem;
 }
 
@@ -477,7 +486,7 @@ table.data tbody tr:hover td {
 
 .pareto-wrap {
   border: 1px solid var(--line);
-  background: rgba(12, 18, 25, 0.72);
+  background: rgba(11, 38, 29, 0.78);
   padding: 1rem;
 }
 

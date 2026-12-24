@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Build-time validation: JSON Schema + referential integrity for SparkLadder data.
+ * Build-time validation: JSON Schema + referential integrity for LLemon data.
  * Versions must resolve to upstream engine/model version entries — never invented.
  */
 import { readFileSync, readdirSync } from "node:fs";
@@ -22,7 +22,7 @@ function loadJson(path) {
 }
 
 function fail(messages) {
-  console.error("✗ SparkLadder data validation failed:\n");
+  console.error("✗ LLemon data validation failed:\n");
   for (const m of messages) console.error(`  • ${m}`);
   process.exit(1);
 }
@@ -112,6 +112,16 @@ for (const engine of engines) {
 }
 
 for (const recipe of recipes) {
+  const rating = recipe.editorial?.rating_lemons;
+  if (rating != null) {
+    const scaled = Math.round(rating * 2);
+    if (Math.abs(rating * 2 - scaled) > 1e-9 || rating < 0 || rating > 5) {
+      errors.push(
+        `Recipe ${recipe.id}: rating_lemons must be 0–5 in 0.5 steps (got ${rating})`
+      );
+    }
+  }
+
   if (!authorById.has(recipe.author_id)) {
     errors.push(`Recipe ${recipe.id}: unknown author_id "${recipe.author_id}"`);
   }
@@ -205,6 +215,6 @@ for (const { re, label } of privacyPatterns) {
 
 if (errors.length) fail(errors);
 
-console.log("✓ SparkLadder data validation passed");
+console.log("✓ LLemon data validation passed");
 console.log(`  authors=${authors.length} models=${models.length} engines=${engines.length}`);
 console.log(`  recipes=${recipes.length} runs=${runs.length} changelog=${changelog.length}`);

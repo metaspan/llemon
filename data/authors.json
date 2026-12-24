@@ -39,12 +39,12 @@
     "id": "metaspan",
     "name": "Metaspan",
     "handle": "@metaspan",
-    "bio": "SparkLadder editorial — quality-gated DGX Spark measurements.",
+    "bio": "LLemon editorial — quality-gated DGX Spark measurements.",
     "links": {
       "x": null,
       "github": "https://github.com/metaspan",
       "huggingface": null,
-      "web": "https://metaspan.github.io/sparkladder/"
+      "web": "https://metaspan.github.io/llemon/"
     }
   }
 ]

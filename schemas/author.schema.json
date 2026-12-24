@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://metaspan.github.io/sparkladder/schemas/author.schema.json",
+  "$id": "https://metaspan.github.io/llemon/schemas/author.schema.json",
   "title": "Author",
   "type": "object",
   "additionalProperties": false,

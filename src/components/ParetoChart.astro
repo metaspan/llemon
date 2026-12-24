@@ -99,21 +99,21 @@ const points = rows
 
       root.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Quality versus speed scatter plot">
-          <rect x="0" y="0" width="${W}" height="${H}" fill="#0c1219"/>
+          <rect x="0" y="0" width="${W}" height="${H}" fill="#0b261d"/>
           ${gridYs
             .map(
               (y) =>
-                `<line x1="${pad.l}" y1="${yScale(y)}" x2="${W - pad.r}" y2="${yScale(y)}" stroke="#1a2532"/><text x="${pad.l - 8}" y="${yScale(y) + 4}" text-anchor="end" fill="#6d7f91" font-size="11" font-family="IBM Plex Mono, monospace">${y}</text>`
+                `<line x1="${pad.l}" y1="${yScale(y)}" x2="${W - pad.r}" y2="${yScale(y)}" stroke="#14382c"/><text x="${pad.l - 8}" y="${yScale(y) + 4}" text-anchor="end" fill="#6f8f80" font-size="11" font-family="IBM Plex Mono, monospace">${y}</text>`
             )
             .join("")}
           ${gridXs
             .map(
               (x) =>
-                `<line x1="${xScale(x)}" y1="${pad.t}" x2="${xScale(x)}" y2="${H - pad.b}" stroke="#1a2532"/><text x="${xScale(x)}" y="${H - 14}" text-anchor="middle" fill="#6d7f91" font-size="11" font-family="IBM Plex Mono, monospace">${x.toFixed(0)}</text>`
+                `<line x1="${xScale(x)}" y1="${pad.t}" x2="${xScale(x)}" y2="${H - pad.b}" stroke="#14382c"/><text x="${xScale(x)}" y="${H - 14}" text-anchor="middle" fill="#6f8f80" font-size="11" font-family="IBM Plex Mono, monospace">${x.toFixed(0)}</text>`
             )
             .join("")}
-          <text x="${W / 2}" y="${H - 2}" text-anchor="middle" fill="#9aabbc" font-size="12">tok/s (${streams}-stream ${metric})</text>
-          <text x="14" y="${H / 2}" fill="#9aabbc" font-size="12" transform="rotate(-90 14 ${H / 2})">reasoning /10</text>
+          <text x="${W / 2}" y="${H - 2}" text-anchor="middle" fill="#9cb7aa" font-size="12">tok/s (${streams}-stream ${metric})</text>
+          <text x="14" y="${H / 2}" fill="#9cb7aa" font-size="12" transform="rotate(-90 14 ${H / 2})">reasoning /10</text>
           ${(() => {
             type Box = { left: number; right: number; top: number; bottom: number };
             const placed: Box[] = [];
@@ -189,7 +189,7 @@ const points = rows
                   if (!chosen) chosen = { x: cx + gap, y: cy + 4, anchor: "start" };
                 }
 
-                return `<a href="${href}"><circle cx="${cx}" cy="${cy}" r="7" fill="#3ddc97" stroke="#0b1219" stroke-width="2"><title>${p.title} — ${p.reasoning}/10 @ ${p.speed.toFixed(1)} tok/s</title></circle><text x="${chosen.x}" y="${chosen.y}" text-anchor="${chosen.anchor}" fill="#e7eef6" font-size="12" font-family="IBM Plex Sans, sans-serif">${p.short}</text></a>`;
+                return `<a href="${href}"><circle cx="${cx}" cy="${cy}" r="7" fill="#facc15" stroke="#061a14" stroke-width="2"><title>${p.title} — ${p.reasoning}/10 @ ${p.speed.toFixed(1)} tok/s</title></circle><text x="${chosen.x}" y="${chosen.y}" text-anchor="${chosen.anchor}" fill="#f3f7f4" font-size="12" font-family="IBM Plex Sans, sans-serif">${p.short}</text></a>`;
               })
               .join("");
           })()}

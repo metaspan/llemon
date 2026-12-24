@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://metaspan.github.io/sparkladder/schemas/engine.schema.json",
+  "$id": "https://metaspan.github.io/llemon/schemas/engine.schema.json",
   "title": "Engine",
   "type": "object",
   "additionalProperties": false,

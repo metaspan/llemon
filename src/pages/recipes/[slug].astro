@@ -4,6 +4,7 @@ import AuthorLink from "../../components/AuthorLink.astro";
 import VersionBadges from "../../components/VersionBadges.astro";
 import MemoryBar from "../../components/MemoryBar.astro";
 import CopyButton from "../../components/CopyButton.astro";
+import LemonRating from "../../components/LemonRating.astro";
 import {
   authorById,
   engineById,
@@ -78,6 +79,9 @@ const statusBadge =
         engineVersion={recipe.engine_version}
         modelVersion={recipe.model_version}
       />
+      <div style="margin-top:0.85rem">
+        <LemonRating rating={recipe.editorial.rating_lemons} size="md" />
+      </div>
       <div class="btn-row">
         <CopyButton text={xText} />
         {
@@ -319,7 +323,7 @@ const statusBadge =
           src={`${SITE_BASE}cards/${recipe.id}.png`}
           width="1200"
           height="675"
-          alt={`SparkLadder verdict card for ${recipe.title}`}
+          alt={`LLemon verdict card for ${recipe.title}`}
           style="width:100%;border:1px solid var(--line)"
         />
         <div class="btn-row">

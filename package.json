@@ -1,9 +1,9 @@
 {
-  "name": "sparkladder",
+  "name": "llemon",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Quality-gated daily leaderboard for NVIDIA DGX Spark LLM serving recipes",
+  "description": "LLemon — quality-gated daily DGX Spark LLM recipe leaderboard",
   "scripts": {
     "dev": "astro dev",
     "build": "node scripts/validate-data.mjs && node scripts/generate-cards.mjs && astro build",

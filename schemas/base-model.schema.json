@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://metaspan.github.io/sparkladder/schemas/base-model.schema.json",
+  "$id": "https://metaspan.github.io/llemon/schemas/base-model.schema.json",
   "title": "BaseModel",
   "type": "object",
   "additionalProperties": false,

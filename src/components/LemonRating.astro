@@ -1,0 +1,120 @@
+---
+interface Props {
+  rating: number | null | undefined;
+  size?: "sm" | "md";
+  showLabel?: boolean;
+  unratedLabel?: string;
+}
+
+const {
+  rating,
+  size = "sm",
+  showLabel = true,
+  unratedLabel = "Unrated · Watchlist",
+} = Astro.props;
+
+const px = size === "md" ? 22 : 16;
+const hasRating = rating != null && !Number.isNaN(rating);
+const clamped = hasRating ? Math.max(0, Math.min(5, rating!)) : 0;
+const halves = hasRating ? Math.round(clamped * 2) : 0;
+const uid = `lm${Math.floor(Math.random() * 1e9).toString(36)}`;
+
+/** Lemon body silhouette — elongated citrus with slight tip taper (not a circle). */
+const lemonBody =
+  "M12 3.2C9.6 3.2 7.5 4.6 6.2 6.8 4.6 9.5 4.2 12.8 5.6 15.6c1.1 2.2 3.1 3.7 5.4 4.1.3.1.7.1 1 .1s.7 0 1-.1c2.3-.4 4.3-1.9 5.4-4.1 1.4-2.8 1-6.1-.6-8.8C16.5 4.6 14.4 3.2 12 3.2Z";
+const lemonLeaf = "M12 2.2C12 2.2 10.4 4.2 12 5.8C13.6 4.2 12 2.2 12 2.2Z";
+const lemonShine =
+  "M9.2 8.2C10.1 7.1 11.2 6.5 12.4 6.3C11.2 7.6 10.2 9.2 9.8 11.1C9.2 10.1 9 9.1 9.2 8.2Z";
+
+type Slice = "full" | "half" | "empty";
+const slices: Slice[] = Array.from({ length: 5 }, (_, i) => {
+  const filled = halves - i * 2;
+  if (filled >= 2) return "full";
+  if (filled === 1) return "half";
+  return "empty";
+});
+---
+
+{
+  !hasRating ? (
+    <span class="lemon-rating lemon-unrated" title={unratedLabel}>
+      <span class="lemon-icons" aria-hidden="true">
+        {Array.from({ length: 5 }).map(() => (
+          <svg class="lemon-icon" width={px} height={px} viewBox="0 0 24 24" aria-hidden="true">
+            <path d={lemonBody} fill="none" stroke="#194536" stroke-width="1.5" />
+            <path d={lemonLeaf} fill="none" stroke="#194536" stroke-width="1.2" />
+          </svg>
+        ))}
+      </span>
+      {showLabel && <span class="lemon-label muted">{unratedLabel}</span>}
+    </span>
+  ) : (
+    <span
+      class="lemon-rating"
+      title={`${clamped.toFixed(1)} lemons`}
+      aria-label={`${clamped.toFixed(1)} lemons`}
+    >
+      <span class="lemon-icons" aria-hidden="true">
+        {slices.map((kind, i) => (
+          <svg class="lemon-icon" width={px} height={px} viewBox="0 0 24 24" aria-hidden="true">
+            {kind === "full" && (
+              <>
+                <path d={lemonBody} fill="#facc15" />
+                <path d={lemonShine} fill="#fde047" opacity="0.55" />
+                <path d={lemonLeaf} fill="#194536" />
+              </>
+            )}
+            {kind === "half" && (
+              <>
+                <defs>
+                  <clipPath id={`${uid}-h${i}`}>
+                    <rect x="0" y="0" width="12" height="24" />
+                  </clipPath>
+                </defs>
+                <path d={lemonBody} fill="none" stroke="#194536" stroke-width="1.4" />
+                <path d={lemonLeaf} fill="none" stroke="#194536" stroke-width="1.1" />
+                <g clip-path={`url(#${uid}-h${i})`}>
+                  <path d={lemonBody} fill="#facc15" />
+                  <path d={lemonShine} fill="#fde047" opacity="0.45" />
+                  <path d={lemonLeaf} fill="#194536" />
+                </g>
+              </>
+            )}
+            {kind === "empty" && (
+              <>
+                <path d={lemonBody} fill="none" stroke="#194536" stroke-width="1.5" />
+                <path d={lemonLeaf} fill="none" stroke="#194536" stroke-width="1.2" />
+              </>
+            )}
+          </svg>
+        ))}
+      </span>
+      {showLabel && <span class="lemon-label mono">{clamped.toFixed(1)} lemons</span>}
+    </span>
+  )
+}
+
+<style>
+  .lemon-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .lemon-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.12rem;
+  }
+  .lemon-icon {
+    display: block;
+    flex-shrink: 0;
+  }
+  .lemon-label {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+  .lemon-unrated .lemon-label {
+    color: var(--text-mute);
+  }
+</style>

@@ -1,6 +1,6 @@
-/** Site constants for GitHub Pages base path `/sparkladder/`. */
+/** Site constants for GitHub Pages base path `/llemon/`. */
 export const SITE_ORIGIN = "https://metaspan.github.io";
-export const SITE_BASE = "/sparkladder/";
+export const SITE_BASE = "/llemon/";
 export const SITE_URL = `${SITE_ORIGIN}${SITE_BASE}`;
 
 export function absUrl(path = ""): string {

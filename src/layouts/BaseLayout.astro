@@ -11,12 +11,12 @@ interface Props {
 
 const {
   title,
-  description = "Quality-gated daily leaderboard for NVIDIA DGX Spark (GB10, 128 GB) LLM serving recipes. Verified measured runs, version-pinned engines and models, author claims kept separate.",
+  description = "LLemon — quality-gated daily DGX Spark LLM recipe leaderboard. Verified measured runs, version-pinned engines and models, author claims kept separate.",
   ogImage = cardUrl("site"),
   canonicalPath = "",
 } = Astro.props;
 
-const pageTitle = title.includes("SparkLadder") ? title : `${title} · SparkLadder`;
+const pageTitle = title.includes("LLemon") ? title : `${title} · LLemon`;
 const canonical = absUrl(canonicalPath);
 const path = Astro.url.pathname;
 ---
@@ -30,7 +30,7 @@ const path = Astro.url.pathname;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="SparkLadder" />
+    <meta property="og:site_name" content="LLemon" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -54,7 +54,7 @@ const path = Astro.url.pathname;
       <div class="site-shell site-header-inner">
         <a class="brand" href={SITE_BASE}>
           <span class="brand-mark" aria-hidden="true"></span>
-          SparkLadder
+          LLemon
         </a>
         <nav class="nav" aria-label="Primary">
           <a href={SITE_BASE} aria-current={path === SITE_BASE || path === `${SITE_BASE}` ? "page" : undefined}
@@ -77,13 +77,13 @@ const path = Astro.url.pathname;
     <footer class="site-footer">
       <div class="site-shell">
         <p>
-          SparkLadder measures LLM serving recipes on <strong>NVIDIA DGX Spark GB10 · 128 GB</strong> unified
+          LLemon measures LLM serving recipes on <strong>NVIDIA DGX Spark GB10 · 128 GB</strong> unified
           memory. Engine, model, and recipe versions are pinned to upstream tags — never invented.
         </p>
         <p>
           <a href={SITE_URL}>{SITE_URL.replace(/\/$/, "")}</a>
           ·
-          <a href="https://github.com/metaspan/sparkladder">Source</a>
+          <a href="https://github.com/metaspan/llemon">Source</a>
           ·
           <a href={`${SITE_BASE}methodology/`}>Methodology</a>
         </p>

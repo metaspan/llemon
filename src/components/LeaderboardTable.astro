@@ -3,6 +3,7 @@ import type { LeaderboardRow } from "../lib/types";
 import AuthorLink from "./AuthorLink.astro";
 import VersionBadges from "./VersionBadges.astro";
 import MemoryBar from "./MemoryBar.astro";
+import LemonRating from "./LemonRating.astro";
 import { qualityScoreLabel } from "../lib/data";
 import { SITE_BASE } from "../lib/urls";
 
@@ -26,6 +27,7 @@ const { rows, ranked = true, emptyMessage = "No entries in this tier." } = Astro
             {ranked && <th scope="col">#</th>}
             <th scope="col">Recipe</th>
             <th scope="col">Author</th>
+            <th scope="col">Lemons</th>
             <th scope="col">Versions</th>
             <th scope="col">Gate</th>
             <th scope="col">Quality</th>
@@ -57,6 +59,9 @@ const { rows, ranked = true, emptyMessage = "No entries in this tier." } = Astro
                 </td>
                 <td>
                   <AuthorLink author={row.author} />
+                </td>
+                <td>
+                  <LemonRating rating={row.recipe.editorial.rating_lemons} />
                 </td>
                 <td>
                   <VersionBadges

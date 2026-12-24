@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://metaspan.github.io/sparkladder/schemas/recipe.schema.json",
+  "$id": "https://metaspan.github.io/llemon/schemas/recipe.schema.json",
   "title": "Recipe",
   "type": "object",
   "additionalProperties": false,
@@ -74,7 +74,7 @@
     "editorial": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["tier", "status", "verdict_summary", "commentary", "quality_risks", "x_draft"],
+      "required": ["tier", "status", "verdict_summary", "commentary", "quality_risks", "x_draft", "rating_lemons"],
       "properties": {
         "tier": { "type": "integer", "enum": [1, 2, 3] },
         "status": {
@@ -87,7 +87,14 @@
           "type": "array",
           "items": { "type": "string" }
         },
-        "x_draft": { "type": "string", "minLength": 1 }
+        "x_draft": { "type": "string", "minLength": 1 },
+        "rating_lemons": {
+          "description": "Editorial 0–5 lemon score in 0.5 steps; null for unmeasured / watchlist",
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 5,
+          "multipleOf": 0.5
+        }
       }
     },
     "claimed_metrics": {
