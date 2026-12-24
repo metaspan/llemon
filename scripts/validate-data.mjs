@@ -286,7 +286,8 @@ const privacyPatterns = [
   { re: /\b10\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/, label: "private 10.x IP" },
   { re: /\b192\.168\.\d{1,3}\.\d{1,3}\b/, label: "private 192.168.x IP" },
   { re: /\/home\/[a-zA-Z0-9._-]+/, label: "local home path" },
-  { re: /\b(spark1|spark2|OOMA)\b/, label: "internal hostname" },
+  { re: /\b(spark[1-9]|OOMA)\b/, label: "internal hostname" },
+  { re: /\b172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}\b/, label: "private 172.16-31.x IP" },
 ];
 const dump = JSON.stringify({ authors, models, engines, recipes, runs, benchmarks, changelog });
 for (const { re, label } of privacyPatterns) {
