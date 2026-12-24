@@ -115,25 +115,81 @@ const points = rows
           <text x="${W / 2}" y="${H - 2}" text-anchor="middle" fill="#9aabbc" font-size="12">tok/s (${streams}-stream ${metric})</text>
           <text x="14" y="${H / 2}" fill="#9aabbc" font-size="12" transform="rotate(-90 14 ${H / 2})">reasoning /10</text>
           ${(() => {
-            const placed: Array<{ x: number; y: number }> = [];
-            return usable
-              .map((p) => {
+            type Box = { left: number; right: number; top: number; bottom: number };
+            const placed: Box[] = [];
+            const charW = 7.2;
+            const labelH = 14;
+            const gap = 10;
+            const overlaps = (a: Box, b: Box) =>
+              a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+            const inBounds = (b: Box) =>
+              b.left >= pad.l && b.right <= W - pad.r && b.top >= pad.t && b.bottom <= H - pad.b;
+
+            // Place left-to-right so nearby same-y points (e.g. ALDRISE @67.9 / REXL3 @74.2) get opposite sides
+            const ordered = [...usable].sort((a, b) => a.speed - b.speed || a.reasoning - b.reasoning);
+
+            return ordered
+              .map((p, idx) => {
                 const cx = xScale(p.speed);
                 const cy = yScale(p.reasoning);
                 const href = `${base}${p.href}`;
-                let labelX = cx + 10;
-                let labelY = cy + 4;
-                // Nudge away from previously placed labels
-                for (let attempt = 0; attempt < 6; attempt++) {
-                  const clash = placed.some(
-                    (q) => Math.abs(q.x - labelX) < 70 && Math.abs(q.y - labelY) < 14
-                  );
-                  if (!clash) break;
-                  labelY += attempt % 2 === 0 ? -16 : 16;
+                const tw = Math.max(28, p.short.length * charW);
+                // Prefer outward labels when a same-band neighbor sits close on x
+                const neighbor = ordered.find(
+                  (o, j) =>
+                    j !== idx &&
+                    Math.abs(o.reasoning - p.reasoning) < 0.6 &&
+                    Math.abs(o.speed - p.speed) < maxX * 0.2
+                );
+                const preferLeft = neighbor != null && neighbor.speed > p.speed;
+                const right = { x: cx + gap, y: cy + 4, anchor: "start" };
+                const left = { x: cx - gap, y: cy + 4, anchor: "end" };
+                const above = { x: cx, y: cy - 14, anchor: "middle" };
+                const below = { x: cx, y: cy + 22, anchor: "middle" };
+                const candidates: Array<{ x: number; y: number; anchor: string }> = preferLeft
+                  ? [left, above, below, right, { ...left, y: cy - 14 }, { ...right, y: cy - 14 }, { ...left, y: cy + 22 }, { ...right, y: cy + 22 }]
+                  : [right, left, above, below, { ...right, y: cy - 14 }, { ...left, y: cy - 14 }, { ...right, y: cy + 22 }, { ...left, y: cy + 22 }];
+
+                let chosen: { x: number; y: number; anchor: string } | null = null;
+                for (const c of candidates) {
+                  const left =
+                    c.anchor === "end" ? c.x - tw : c.anchor === "middle" ? c.x - tw / 2 : c.x;
+                  const box: Box = {
+                    left,
+                    right: left + tw,
+                    top: c.y - labelH + 2,
+                    bottom: c.y + 2,
+                  };
+                  const marker: Box = { left: cx - 9, right: cx + 9, top: cy - 9, bottom: cy + 9 };
+                  if (!inBounds(box)) continue;
+                  if (overlaps(box, marker)) continue;
+                  if (placed.some((q) => overlaps(box, q))) continue;
+                  chosen = c;
+                  placed.push(box);
+                  break;
                 }
-                if (labelX + p.short.length * 7 > W - pad.r) labelX = cx - 10 - p.short.length * 7;
-                placed.push({ x: labelX, y: labelY });
-                return `<a href="${href}"><circle cx="${cx}" cy="${cy}" r="7" fill="#3ddc97" stroke="#0b1219" stroke-width="2"><title>${p.title} — ${p.reasoning}/10 @ ${p.speed.toFixed(1)} tok/s</title></circle><text x="${labelX}" y="${labelY}" fill="#e7eef6" font-size="12" font-family="IBM Plex Sans, sans-serif">${p.short}</text></a>`;
+                if (!chosen) {
+                  // Fallback: stack above the point, clear of prior labels
+                  let y = cy - 16;
+                  for (let n = 0; n < 8; n++) {
+                    const left = Math.min(Math.max(cx - tw / 2, pad.l), W - pad.r - tw);
+                    const box: Box = {
+                      left,
+                      right: left + tw,
+                      top: y - labelH + 2,
+                      bottom: y + 2,
+                    };
+                    if (inBounds(box) && !placed.some((q) => overlaps(box, q))) {
+                      placed.push(box);
+                      chosen = { x: left + tw / 2, y, anchor: "middle" };
+                      break;
+                    }
+                    y -= 16;
+                  }
+                  if (!chosen) chosen = { x: cx + gap, y: cy + 4, anchor: "start" };
+                }
+
+                return `<a href="${href}"><circle cx="${cx}" cy="${cy}" r="7" fill="#3ddc97" stroke="#0b1219" stroke-width="2"><title>${p.title} — ${p.reasoning}/10 @ ${p.speed.toFixed(1)} tok/s</title></circle><text x="${chosen.x}" y="${chosen.y}" text-anchor="${chosen.anchor}" fill="#e7eef6" font-size="12" font-family="IBM Plex Sans, sans-serif">${p.short}</text></a>`;
               })
               .join("");
           })()}

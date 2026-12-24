@@ -76,6 +76,21 @@ function engineVersionDisplay(engineId, version) {
   return version;
 }
 
+/** Author · Engine subtitle; collapse when name/handle matches engine (case-insensitive). */
+function authorEngineSubtitle(author, engineName) {
+  const enginePart = (engineName || "").trim();
+  const authorPart = (author?.handle || author?.name || "").trim();
+  const norm = (s) => String(s).replace(/^@/, "").trim().toLowerCase();
+  const authorTokens = [author?.handle, author?.name].filter(Boolean);
+  const engineMatchesAuthor =
+    Boolean(enginePart) && authorTokens.some((t) => norm(t) === norm(enginePart));
+  if (engineMatchesAuthor) {
+    return authorPart || enginePart;
+  }
+  if (authorPart && enginePart) return `${authorPart} · ${enginePart}`;
+  return authorPart || enginePart;
+}
+
 function renderSvg({
   kicker,
   title,
@@ -202,12 +217,13 @@ for (const recipe of recipes) {
     },
   ];
 
+  const engine = engines.get(recipe.engine_id);
   writeCard(
     recipe.id,
     renderSvg({
       kicker: "VERDICT CARD",
       title: recipe.title,
-      author: author ? `${author.name} · ${author.handle}` : recipe.author_id,
+      author: authorEngineSubtitle(author, engine?.name ?? recipe.engine_id),
       versions: `recipe ${recipe.version} · engine ${engVer} · model ${recipe.model_version}`,
       badge: tierLabel(recipe.editorial.tier, recipe.editorial.status),
       stats,
