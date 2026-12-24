@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metaspan.github.io/llemon/schemas/engine.schema.json",
+  "title": "Engine",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "repo_url", "license", "sm121_support", "versions"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "repo_url": { "type": ["string", "null"], "format": "uri" },
+    "license": { "type": "string", "minLength": 1 },
+    "sm121_support": { "type": "string", "enum": ["native", "patched", "unknown", "partial"] },
+    "versions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["version", "tag"],
+        "properties": {
+          "version": { "type": "string", "minLength": 1 },
+          "tag": { "type": "string", "minLength": 1 },
+          "commit_sha": { "type": ["string", "null"], "minLength": 7 },
+          "release_url": { "type": ["string", "null"], "format": "uri" },
+          "released_at": {
+            "type": ["string", "null"],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "notes": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

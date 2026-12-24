@@ -1,0 +1,35 @@
+---
+import type { ChangelogEntry } from "../lib/types";
+import { SITE_BASE } from "../lib/urls";
+
+interface Props {
+  entries: ChangelogEntry[];
+}
+
+const { entries } = Astro.props;
+
+const verdictClass: Record<string, string> = {
+  adopted: "badge-verified",
+  watchlist: "badge-watch",
+  skipped: "badge-fail",
+  no_change: "",
+};
+---
+
+<aside class="whats-new" aria-labelledby="whats-new-heading">
+  <h2 id="whats-new-heading">What's new</h2>
+  <ul>
+    {
+      entries.map((e) => (
+        <li>
+          <time datetime={e.date}>{e.date}</time>
+          <div>
+            <span class={`badge ${verdictClass[e.verdict] ?? ""}`}>{e.verdict.replace("_", " ")}</span>
+            {" "}
+            <a href={`${SITE_BASE}changelog/`}>{e.headline}</a>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</aside>

@@ -1,0 +1,89 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { changelog, recipeById } from "../../lib/data";
+import { cardUrl, SITE_BASE } from "../../lib/urls";
+
+const entries = [...changelog].sort((a, b) => b.date.localeCompare(a.date));
+
+const verdictClass: Record<string, string> = {
+  adopted: "badge-verified",
+  watchlist: "badge-watch",
+  skipped: "badge-fail",
+  no_change: "",
+};
+
+const verdictLabel: Record<string, string> = {
+  adopted: "Adopted",
+  watchlist: "Watchlist",
+  skipped: "Skipped",
+  no_change: "No change",
+};
+---
+
+<BaseLayout
+  title="Daily Changelog"
+  description="LLemon daily watch log — adopted, watchlist, skipped, and no-change verdicts for DGX Spark recipes."
+  ogImage={cardUrl("site")}
+  canonicalPath="changelog/"
+>
+  <div class="site-shell">
+    <section class="hero">
+      <div class="hero-kicker">Watch log</div>
+      <h1>Daily Changelog</h1>
+      <p class="hero-lead">
+        Reverse-chronological editorial decisions. Each entry links the recipes touched and keeps verdict tags
+        explicit.
+      </p>
+    </section>
+
+    <div class="changelog-list section">
+      {
+        entries.map((entry) => (
+          <article class="changelog-item">
+            <header>
+              <time class="mono" datetime={entry.date}>
+                {entry.date}
+              </time>
+              <span class={`badge ${verdictClass[entry.verdict] ?? ""}`}>
+                {verdictLabel[entry.verdict] ?? entry.verdict}
+              </span>
+            </header>
+            <h2 style="margin:0 0 0.5rem;font-size:1.15rem">{entry.headline}</h2>
+            <p class="dim" style="margin-top:0">{entry.summary}</p>
+            {entry.recipe_ids.length > 0 && (
+              <p class="stack-inline" style="margin:0.75rem 0">
+                {entry.recipe_ids.map((id) => {
+                  const r = recipeById.get(id);
+                  return (
+                    <a class="badge" href={`${SITE_BASE}recipes/${id}/`}>
+                      {r?.title ?? id}
+                    </a>
+                  );
+                })}
+              </p>
+            )}
+            {entry.source_links.length > 0 && (
+              <p style="margin:0" class="stack-inline">
+                {entry.source_links.map((href) => {
+                  let label = href;
+                  try {
+                    const u = new URL(href);
+                    label = u.hostname.replace(/^www\./, "") + u.pathname.replace(/\/$/, "");
+                    if (label.length > 42) label = label.slice(0, 39) + "…";
+                  } catch {
+                    /* keep raw */
+                  }
+                  return (
+                    <a class="badge" href={href} target="_blank" rel="noopener noreferrer">
+                      {label}
+                    </a>
+                  );
+                })}
+              </p>
+            )}
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

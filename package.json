@@ -1,0 +1,29 @@
+{
+  "name": "llemon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "LLemon — quality-gated daily DGX Spark LLM recipe leaderboard",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/validate-data.mjs && node scripts/generate-cards.mjs && astro build",
+    "preview": "astro preview",
+    "validate": "node scripts/validate-data.mjs",
+    "cards": "node scripts/generate-cards.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "astro": "^5.7.10"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2"
+  },
+  "packageManager": "yarn@1.22.22",
+  "engines": {
+    "node": ">=20"
+  }
+}

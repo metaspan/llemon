@@ -1,0 +1,143 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import LeaderboardTable from "../components/LeaderboardTable.astro";
+import ParetoChart from "../components/ParetoChart.astro";
+import WhatsNew from "../components/WhatsNew.astro";
+import { buildLeaderboard, latestChangelog, tierBuckets } from "../lib/data";
+import { cardUrl, SITE_BASE } from "../lib/urls";
+
+const rows = buildLeaderboard();
+const { tier1, tier2, tier3 } = tierBuckets(rows);
+const news = latestChangelog(3);
+---
+
+<BaseLayout
+  title="LLemon — DGX Spark LLM Recipe Leaderboard"
+  description="LLemon — quality-gated daily DGX Spark LLM recipe leaderboard. Tier 1 measured quality-pass rankings with version-pinned engines, models, and recipes."
+  ogImage={cardUrl("site")}
+  canonicalPath=""
+>
+  <div class="site-shell">
+    <section class="hero">
+      <div class="hero-kicker"><span aria-hidden="true">▸</span> NVIDIA DGX Spark · GB10 · 128 GB</div>
+      <h1>LLemon</h1>
+      <p class="hero-lead">
+        Quality-gated daily DGX Spark LLM recipe leaderboard. Verified measurements only rank Tier 1.
+        Author claims stay in their own lane. Every row pins upstream model, engine, and recipe versions —
+        and earns a 0–5 lemon rating.
+      </p>
+    </section>
+
+    <WhatsNew entries={news} />
+
+    <ParetoChart rows={tier1} />
+
+    <section class="section" aria-labelledby="board-heading">
+      <div class="section-head">
+        <h2 id="board-heading">Leaderboard</h2>
+        <p>
+          Filter · sort ·
+          <a href={`${SITE_BASE}methodology/`}>how ranking works</a>
+        </p>
+      </div>
+
+      <div class="filter-bar" id="board-filters">
+        <label class="sr-only" for="filter-q">Filter recipes</label>
+        <input id="filter-q" type="search" placeholder="Filter by recipe, author, engine…" />
+        <label class="sr-only" for="sort-by">Sort</label>
+        <select id="sort-by">
+          <option value="default">Sort: default rank</option>
+          <option value="speed">Sort: 1-stream code tok/s</option>
+          <option value="quality">Sort: reasoning score</option>
+          <option value="memory">Sort: peak memory (low→high)</option>
+        </select>
+      </div>
+
+      <div class="tier-banner" data-tier="1">
+        <span class="badge badge-verified">Tier 1</span>
+        <strong>Measured + Quality Pass</strong>
+        <span class="muted">Ranked · primary verified run only</span>
+      </div>
+      <div data-tier-table="1">
+        <LeaderboardTable rows={tier1} ranked={true} emptyMessage="No Tier 1 recipes yet." />
+      </div>
+
+      <div class="tier-banner" data-tier="2" style="margin-top:1.5rem">
+        <span class="badge badge-fail">Tier 2</span>
+        <strong>Measured Fail / Untested</strong>
+        <span class="muted">Not ranked into production picks</span>
+      </div>
+      <div data-tier-table="2">
+        <LeaderboardTable rows={tier2} ranked={false} emptyMessage="No Tier 2 entries." />
+      </div>
+
+      <div class="tier-banner" data-tier="3" style="margin-top:1.5rem">
+        <span class="badge badge-watch">Tier 3</span>
+        <strong>Author Claims & Watchlist</strong>
+        <span class="muted">Unranked · never mixed into Tier 1</span>
+      </div>
+      <div data-tier-table="3">
+        <LeaderboardTable rows={tier3} ranked={false} emptyMessage="No watchlist / claim entries." />
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const q = document.getElementById("filter-q") as HTMLInputElement | null;
+  const sort = document.getElementById("sort-by") as HTMLSelectElement | null;
+
+  function applyFilter() {
+    const term = (q?.value ?? "").trim().toLowerCase();
+    document.querySelectorAll<HTMLTableRowElement>(".leaderboard-table tbody tr").forEach((tr) => {
+      const hay = `${tr.dataset.title} ${tr.dataset.author} ${tr.dataset.engine}`;
+      tr.style.display = !term || hay.includes(term) ? "" : "none";
+    });
+  }
+
+  function applySort() {
+    const mode = sort?.value ?? "default";
+    if (mode === "default") {
+      location.reload();
+      return;
+    }
+    document.querySelectorAll("[data-tier-table]").forEach((wrap) => {
+      const tbody = wrap.querySelector("tbody");
+      if (!tbody) return;
+      const rows = Array.from(tbody.querySelectorAll("tr"));
+      rows.sort((a, b) => {
+        const av = metric(a, mode);
+        const bv = metric(b, mode);
+        if (mode === "memory") return av - bv;
+        return bv - av;
+      });
+      rows.forEach((r) => tbody.appendChild(r));
+    });
+  }
+
+  function metric(tr: HTMLTableRowElement, mode: string): number {
+    const cells = tr.querySelectorAll("td");
+    // columns vary with/without rank; find mono cells heuristically
+    if (mode === "quality") {
+      const text = tr.textContent ?? "";
+      const m = text.match(/(\d+)\/(\d+)\/(\d+)/);
+      return m ? Number(m[1]) : -1;
+    }
+    if (mode === "speed") {
+      const monos = Array.from(tr.querySelectorAll("td.mono")).map((el) => el.textContent ?? "");
+      for (const t of monos) {
+        const m = t.match(/([\d.]+)\s*\/\s*([\d.]+)/);
+        if (m) return Number(m[2]);
+      }
+      return -1;
+    }
+    if (mode === "memory") {
+      const m = (tr.textContent ?? "").match(/([\d.]+)\s*GiB peak/);
+      return m ? Number(m[1]) : 9999;
+    }
+    return 0;
+  }
+
+  q?.addEventListener("input", applyFilter);
+  sort?.addEventListener("change", applySort);
+</script>

@@ -1,0 +1,432 @@
+[
+  {
+    "id": "rexl3-014-primary-2026-12-18",
+    "recipe_id": "rexl3-qwen4-35b-dflash2",
+    "recipe_version": "0.1.4",
+    "base_model_id": "qwen4-35b-a3b",
+    "model_version": "Qwen4-35B-A3B-EXL3-5.89bpw-SAGE-REXL3",
+    "engine_id": "rexl3",
+    "engine_version": "0.1.4",
+    "config_label": "EXL3 5.89bpw + DFlash2 4.00bpw (default)",
+    "date": "2026-12-18",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": true,
+    "quality": {
+      "pass": true,
+      "reasoning_10": 8,
+      "code_10": 10,
+      "cot_10": 10,
+      "gsm8k_pct": 97,
+      "notes": null
+    },
+    "throughput": {
+      "prose_1_tps": 74.2,
+      "code_1_tps": 117.8,
+      "prose_4_tps": 123.1,
+      "code_4_tps": 167.0,
+      "conc8_agg_tps": null,
+      "max_slots": 16
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": 59.4,
+      "headroom_128g_gib": 68.6
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "aldrise-v82-l8-2026-12-17",
+    "recipe_id": "aldrise-v8-2-nvfp4",
+    "recipe_version": "v8.2.0",
+    "base_model_id": "qwen4-35b-a3b",
+    "model_version": "RadixArk Qwen4-35B-A3B-NVFP4",
+    "engine_id": "aldrise",
+    "engine_version": "v8.2.0",
+    "config_label": "L8: LOSSLESS BF16 dense, batch 8",
+    "date": "2026-12-17",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": true,
+    "quality": {
+      "pass": true,
+      "reasoning_10": 8,
+      "code_10": 10,
+      "cot_10": 10,
+      "gsm8k_pct": null,
+      "notes": "PASS on L8 BF16 dense path"
+    },
+    "throughput": {
+      "prose_1_tps": 67.9,
+      "code_1_tps": 127.8,
+      "prose_4_tps": null,
+      "code_4_tps": null,
+      "conc8_agg_tps": 208.8,
+      "max_slots": 8
+    },
+    "latency": {
+      "ttft_8k_s": 2.18,
+      "ttft_32k_s": 7.9
+    },
+    "memory": {
+      "peak_gib": 71.02,
+      "headroom_128g_gib": 56.98
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "aldrise-v82-f8-2026-12-17",
+    "recipe_id": "aldrise-v8-2-nvfp4",
+    "recipe_version": "v8.2.0",
+    "base_model_id": "qwen4-35b-a3b",
+    "model_version": "RadixArk Qwen4-35B-A3B-NVFP4",
+    "engine_id": "aldrise",
+    "engine_version": "v8.2.0",
+    "config_label": "F8: FP8 dense + FINAL_HC=0, batch 8",
+    "date": "2026-12-17",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": false,
+    "quality": {
+      "pass": false,
+      "reasoning_10": 7,
+      "code_10": 10,
+      "cot_10": 10,
+      "gsm8k_pct": null,
+      "notes": "FAIL/DROP — loses 1 reasoning item vs L8"
+    },
+    "throughput": {
+      "prose_1_tps": 99.0,
+      "code_1_tps": 175.6,
+      "prose_4_tps": null,
+      "code_4_tps": null,
+      "conc8_agg_tps": 244.4,
+      "max_slots": 8
+    },
+    "latency": {
+      "ttft_8k_s": 1.05,
+      "ttft_32k_s": 2.73
+    },
+    "memory": {
+      "peak_gib": 72.43,
+      "headroom_128g_gib": 55.57
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "aldrise-v82-amid2-2026-12-17",
+    "recipe_id": "aldrise-v8-2-nvfp4",
+    "recipe_version": "v8.2.0",
+    "base_model_id": "qwen4-35b-a3b",
+    "model_version": "RadixArk Qwen4-35B-A3B-NVFP4",
+    "engine_id": "aldrise",
+    "engine_version": "v8.2.0",
+    "config_label": "Amid2: FP8 dense, spec on, batch 1",
+    "date": "2026-12-17",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": false,
+    "quality": {
+      "pass": false,
+      "reasoning_10": 7,
+      "code_10": 10,
+      "cot_10": 10,
+      "gsm8k_pct": null,
+      "notes": "7/10/10 — below L8 quality bar"
+    },
+    "throughput": {
+      "prose_1_tps": 94.1,
+      "code_1_tps": 198.0,
+      "prose_4_tps": null,
+      "code_4_tps": null,
+      "conc8_agg_tps": 110.0,
+      "max_slots": null
+    },
+    "latency": {
+      "ttft_8k_s": 1.05,
+      "ttft_32k_s": 2.71
+    },
+    "memory": {
+      "peak_gib": 66.6,
+      "headroom_128g_gib": 61.4
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "aldrise-v82-abf16-2026-12-17",
+    "recipe_id": "aldrise-v8-2-nvfp4",
+    "recipe_version": "v8.2.0",
+    "base_model_id": "qwen4-35b-a3b",
+    "model_version": "RadixArk Qwen4-35B-A3B-NVFP4",
+    "engine_id": "aldrise",
+    "engine_version": "v8.2.0",
+    "config_label": "Abf16: BF16 dense, spec on, batch 1",
+    "date": "2026-12-17",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": false,
+    "quality": {
+      "pass": true,
+      "reasoning_10": 8,
+      "code_10": 10,
+      "cot_10": 10,
+      "gsm8k_pct": null,
+      "notes": "8/10/10 quality; lower aggregate than L8"
+    },
+    "throughput": {
+      "prose_1_tps": 65.4,
+      "code_1_tps": 133.0,
+      "prose_4_tps": null,
+      "code_4_tps": null,
+      "conc8_agg_tps": 80.3,
+      "max_slots": null
+    },
+    "latency": {
+      "ttft_8k_s": 2.26,
+      "ttft_32k_s": 7.88
+    },
+    "memory": {
+      "peak_gib": null,
+      "headroom_128g_gib": null
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "aldrise-v82-b-qtip-2026-12-17",
+    "recipe_id": "aldrise-v8-2-nvfp4",
+    "recipe_version": "v8.2.0",
+    "base_model_id": "qwen4-35b-a3b",
+    "model_version": "RadixArk Qwen4-35B-A3B-NVFP4",
+    "engine_id": "aldrise",
+    "engine_version": "v8.2.0",
+    "config_label": "B: official osaq10 QTIP, batch 8",
+    "date": "2026-12-17",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": false,
+    "quality": {
+      "pass": false,
+      "reasoning_10": 5,
+      "code_10": 10,
+      "cot_10": 10,
+      "gsm8k_pct": null,
+      "notes": "FAIL — 5/10 reasoning drop on ~3-bit QTIP"
+    },
+    "throughput": {
+      "prose_1_tps": 113.2,
+      "code_1_tps": 230.3,
+      "prose_4_tps": null,
+      "code_4_tps": null,
+      "conc8_agg_tps": 267.6,
+      "max_slots": 8
+    },
+    "latency": {
+      "ttft_8k_s": 0.89,
+      "ttft_32k_s": 2.68
+    },
+    "memory": {
+      "peak_gib": 93.0,
+      "headroom_128g_gib": 35.0
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  },
+  {
+    "id": "haki-v16-mtp-suffix-2026-12-17",
+    "recipe_id": "haki-tensorfold-v1-6",
+    "recipe_version": "v1.6.0",
+    "base_model_id": "qwen4-35b-a3b",
+    "model_version": "Qwen4-35B-A3B-FP8",
+    "engine_id": "tensorfold",
+    "engine_version": "v1.6.0",
+    "config_label": "MTP x4 + n-gram suffix (SUFFIX_SPEC=1)",
+    "date": "2026-12-17",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": true,
+    "quality": {
+      "pass": true,
+      "reasoning_10": 9,
+      "code_10": 10,
+      "cot_10": 10,
+      "gsm8k_pct": 96,
+      "notes": null
+    },
+    "throughput": {
+      "prose_1_tps": 53.8,
+      "code_1_tps": 85.2,
+      "prose_4_tps": 115.6,
+      "code_4_tps": 156.8,
+      "conc8_agg_tps": null,
+      "max_slots": 4
+    },
+    "latency": {
+      "ttft_8k_s": 0.45,
+      "ttft_32k_s": 0.63
+    },
+    "memory": {
+      "peak_gib": 57.5,
+      "headroom_128g_gib": 70.5
+    },
+    "speculation": {
+      "accept_rate": 0.655,
+      "mean_accepted_len": null,
+      "tok_per_step": 3.37
+    }
+  },
+  {
+    "id": "haki-v16-mtp-default-2026-12-17",
+    "recipe_id": "haki-tensorfold-v1-6",
+    "recipe_version": "v1.6.0",
+    "base_model_id": "qwen4-35b-a3b",
+    "model_version": "Qwen4-35B-A3B-FP8",
+    "engine_id": "tensorfold",
+    "engine_version": "v1.6.0",
+    "config_label": "MTP x4 (default)",
+    "date": "2026-12-17",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": false,
+    "quality": {
+      "pass": true,
+      "reasoning_10": 9,
+      "code_10": 10,
+      "cot_10": 10,
+      "gsm8k_pct": 96,
+      "notes": null
+    },
+    "throughput": {
+      "prose_1_tps": 52.0,
+      "code_1_tps": 83.6,
+      "prose_4_tps": 113.3,
+      "code_4_tps": 155.4,
+      "conc8_agg_tps": null,
+      "max_slots": 4
+    },
+    "latency": {
+      "ttft_8k_s": 0.41,
+      "ttft_32k_s": 0.64
+    },
+    "memory": {
+      "peak_gib": 57.5,
+      "headroom_128g_gib": 70.5
+    },
+    "speculation": {
+      "accept_rate": 0.703,
+      "mean_accepted_len": null,
+      "tok_per_step": 3.53
+    }
+  },
+  {
+    "id": "haki-v16-dflash2-2026-12-17",
+    "recipe_id": "haki-tensorfold-v1-6",
+    "recipe_version": "v1.6.0",
+    "base_model_id": "qwen4-35b-a3b",
+    "model_version": "Qwen4-35B-A3B-FP8",
+    "engine_id": "tensorfold",
+    "engine_version": "v1.6.0",
+    "config_label": "DFlash2 (RadixArk @cb9d9b2)",
+    "date": "2026-12-17",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": false,
+    "quality": {
+      "pass": true,
+      "reasoning_10": 9,
+      "code_10": 10,
+      "cot_10": 10,
+      "gsm8k_pct": 96,
+      "notes": "Drafter: RadixArk DFlash2 @ cb9d9b2"
+    },
+    "throughput": {
+      "prose_1_tps": 44.4,
+      "code_1_tps": 65.1,
+      "prose_4_tps": 102.4,
+      "code_4_tps": 120.0,
+      "conc8_agg_tps": null,
+      "max_slots": 4
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": 56.8,
+      "headroom_128g_gib": 71.2
+    },
+    "speculation": {
+      "accept_rate": 0.682,
+      "mean_accepted_len": null,
+      "tok_per_step": 2.38
+    }
+  },
+  {
+    "id": "haki-v16-no-drafter-2026-12-17",
+    "recipe_id": "haki-tensorfold-v1-6",
+    "recipe_version": "v1.6.0",
+    "base_model_id": "qwen4-35b-a3b",
+    "model_version": "Qwen4-35B-A3B-FP8",
+    "engine_id": "tensorfold",
+    "engine_version": "v1.6.0",
+    "config_label": "No drafter (DRAFTS=0)",
+    "date": "2026-12-17",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": false,
+    "quality": {
+      "pass": true,
+      "reasoning_10": 9,
+      "code_10": 10,
+      "cot_10": 10,
+      "gsm8k_pct": 96,
+      "notes": null
+    },
+    "throughput": {
+      "prose_1_tps": 31.9,
+      "code_1_tps": 31.8,
+      "prose_4_tps": 87.0,
+      "code_4_tps": 85.4,
+      "conc8_agg_tps": null,
+      "max_slots": 4
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": 53.4,
+      "headroom_128g_gib": 74.6
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    }
+  }
+]

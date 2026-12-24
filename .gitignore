@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# build
+dist/
+.astro/
+
+# generated cards (rebuilt at build time; keep public/cards/.gitkeep)
+public/cards/*.png
+
+# env / local
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+.yarn-integrity
+.vscode/
+.idea/

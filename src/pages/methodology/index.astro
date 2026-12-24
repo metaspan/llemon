@@ -1,0 +1,106 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import LemonRating from "../../components/LemonRating.astro";
+import { cardUrl, SITE_BASE } from "../../lib/urls";
+---
+
+<BaseLayout
+  title="Methodology"
+  description="How LLemon quality-gates DGX Spark recipes: 3-tier ranking, lemon ratings, verified vs claims, and upstream version pinning."
+  ogImage={cardUrl("site")}
+  canonicalPath="methodology/"
+>
+  <div class="site-shell">
+    <section class="hero">
+      <div class="hero-kicker">How we rank</div>
+      <h1>Methodology</h1>
+      <p class="hero-lead">
+        LLemon is a quality gate first, speed board second. Author marketing numbers never enter Tier 1
+        ranking. Every measured run pins exact upstream versions — and earns a lemon rating.
+      </p>
+    </section>
+
+    <div class="prose section panel">
+      <h2>Hardware profile</h2>
+      <p>
+        All verified runs use <strong>NVIDIA DGX Spark GB10 with 128 GB unified memory</strong>. Memory charts
+        show peak GiB and remaining headroom against that 128 GB envelope so co-resident services remain
+        visible as a first-class constraint.
+      </p>
+    </div>
+
+    <div class="prose section panel">
+      <h2>Three-tier quality gate</h2>
+      <ol>
+        <li>
+          <strong>Tier 1 — Measured + Quality Pass.</strong> Primary verified run must pass the quality bar
+          (reasoning / code / CoT). Ranked; resident daily driver called out when designated.
+        </li>
+        <li>
+          <strong>Tier 2 — Measured Fail / Untested.</strong> We measured it and it failed the gate, or it
+          lacks a primary pass run. Not a production pick.
+        </li>
+        <li>
+          <strong>Tier 3 — Author Claims & Watchlist.</strong> Unranked. Includes watchlist reviews and
+          author-attributed claims that are never mixed into Tier 1.
+        </li>
+      </ol>
+    </div>
+
+    <div class="prose section panel">
+      <h2>Lemon ratings (0.0–5.0)</h2>
+      <p>
+        Editorial scores use crisp SVG lemons in <strong>0.5</strong> increments. Example:
+        <span style="display:inline-block;margin-left:0.35rem;vertical-align:middle">
+          <LemonRating rating={4.5} size="md" />
+        </span>
+      </p>
+      <p>A recipe must clear the quality gate before throughput can push the score up. Sub-4-bit quality drops never score high.</p>
+      <ul>
+        <li><strong>Quality Gate (heaviest).</strong> Reasoning / code / CoT pass is required for 4.0+.</li>
+        <li><strong>Throughput.</strong> 1-stream and multi-stream decode speed on DGX Spark GB10.</li>
+        <li><strong>Concurrency.</strong> Max slots and aggregate C=4 / C=8 behavior.</li>
+        <li><strong>128 GB headroom.</strong> Peak memory vs the unified envelope — room for co-resident services matters.</li>
+      </ul>
+      <p>
+        Watchlist / unmeasured entries show <em>Unrated · Watchlist</em> until we have a primary verified run.
+        Author claims never feed the lemon score.
+      </p>
+    </div>
+
+    <div class="prose section panel">
+      <h2>Verified measured vs author claims</h2>
+      <p>
+        <span class="badge badge-verified">Verified</span> rows come from our own DGX Spark measurements in
+        <code class="mono">data/runs.json</code>.
+        <span class="badge badge-claim">Claim</span> metrics live only under
+        <code class="mono">claimed_metrics</code> on a recipe and are labeled <em>by: author</em>. Throughput
+        claims that include prompt time are annotated as not directly comparable to decode-only numbers.
+      </p>
+    </div>
+
+    <div class="prose section panel">
+      <h2>Version-pinned ontology</h2>
+      <p>We never invent version numbers. Every version string is taken from upstream tags, releases, commits, or checkpoints:</p>
+      <ul>
+        <li><strong>Authors</strong> — verified public profile links only (X preferred, then GitHub).</li>
+        <li><strong>Models</strong> — <code class="mono">versions[]</code> of upstream checkpoints / quants.</li>
+        <li><strong>Engines</strong> — <code class="mono">versions[]</code> with tag + commit SHA when known.</li>
+        <li><strong>Recipes</strong> — own <code class="mono">version</code> plus pinned <code class="mono">model_version</code> / <code class="mono">engine_version</code> and <code class="mono">rating_lemons</code>.</li>
+        <li>
+          <strong>Runs</strong> — each measurement tags <code class="mono">recipe_version</code>,
+          <code class="mono">model_version</code>, and <code class="mono">engine_version</code> explicitly.
+        </li>
+        <li><strong>Changelog</strong> — daily watch decisions with verdict tags.</li>
+      </ul>
+      <p>
+        Build-time validation (<code class="mono">yarn validate</code>) enforces JSON Schema and referential
+        integrity across those links.
+      </p>
+    </div>
+
+    <p class="section">
+      <a href={SITE_BASE}>← Back to leaderboard</a>
+    </p>
+  </div>
+</BaseLayout>

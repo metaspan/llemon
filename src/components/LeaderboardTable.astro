@@ -1,0 +1,122 @@
+---
+import type { LeaderboardRow } from "../lib/types";
+import AuthorLink from "./AuthorLink.astro";
+import VersionBadges from "./VersionBadges.astro";
+import MemoryBar from "./MemoryBar.astro";
+import LemonRating from "./LemonRating.astro";
+import { qualityScoreLabel } from "../lib/data";
+import { SITE_BASE } from "../lib/urls";
+
+interface Props {
+  rows: LeaderboardRow[];
+  ranked?: boolean;
+  emptyMessage?: string;
+}
+
+const { rows, ranked = true, emptyMessage = "No entries in this tier." } = Astro.props;
+---
+
+{
+  rows.length === 0 ? (
+    <p class="muted">{emptyMessage}</p>
+  ) : (
+    <div class="table-wrap">
+      <table class="data leaderboard-table">
+        <thead>
+          <tr>
+            {ranked && <th scope="col">#</th>}
+            <th scope="col">Recipe</th>
+            <th scope="col">Author</th>
+            <th scope="col">Lemons</th>
+            <th scope="col">Versions</th>
+            <th scope="col">Gate</th>
+            <th scope="col">Quality</th>
+            <th scope="col">1-stream</th>
+            <th scope="col">Memory</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => {
+            const run = row.primaryRun;
+            const status = row.recipe.editorial.status;
+            return (
+              <tr data-title={row.recipe.title.toLowerCase()} data-author={row.author.handle.toLowerCase()} data-engine={row.engine.name.toLowerCase()}>
+                {ranked && <td class="mono muted">{i + 1}</td>}
+                <td>
+                  <a class="recipe-link" href={`${SITE_BASE}recipes/${row.recipe.id}/`}>
+                    {row.recipe.title}
+                  </a>
+                  {status === "resident" && (
+                    <div style="margin-top:0.35rem">
+                      <span class="badge badge-resident">resident daily driver</span>
+                    </div>
+                  )}
+                  {status === "watchlist" && (
+                    <div style="margin-top:0.35rem">
+                      <span class="badge badge-watch">watchlist</span>
+                    </div>
+                  )}
+                </td>
+                <td>
+                  <AuthorLink author={row.author} />
+                </td>
+                <td>
+                  <LemonRating rating={row.recipe.editorial.rating_lemons} />
+                </td>
+                <td>
+                  <VersionBadges
+                    recipeVersion={row.recipe.version}
+                    engineId={row.recipe.engine_id}
+                    engineVersion={row.recipe.engine_version}
+                    modelVersion={row.recipe.model_version}
+                    compact
+                  />
+                </td>
+                <td>
+                  <div class="stack-inline">
+                    {row.verified ? (
+                      <span class={`badge ${row.qualityPass ? "badge-verified" : "badge-fail"}`}>
+                        {row.qualityPass ? "Verified" : "Fail"}
+                      </span>
+                    ) : (
+                      <span class="badge badge-claim">Claim / Watch</span>
+                    )}
+                  </div>
+                </td>
+                <td class="mono">
+                  {run ? (
+                    <>
+                      <span class={run.quality.pass ? "" : "badge-fail"}>{qualityScoreLabel(run)}</span>
+                      {run.quality.gsm8k_pct != null && (
+                        <div class="muted" style="font-size:0.75rem;margin-top:0.2rem">
+                          GSM8K {run.quality.gsm8k_pct}%
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <span class="muted">—</span>
+                  )}
+                </td>
+                <td class="mono">
+                  {run?.throughput.prose_1_tps != null ? (
+                    <>
+                      {run.throughput.prose_1_tps.toFixed(1)}
+                      <span class="muted"> / </span>
+                      {run.throughput.code_1_tps?.toFixed(1) ?? "—"}
+                      <div class="muted" style="font-size:0.72rem">prose / code</div>
+                    </>
+                  ) : (
+                    <span class="muted">—</span>
+                  )}
+                </td>
+                <td style="min-width:9rem">
+                  <MemoryBar peakGib={run?.memory.peak_gib} headroomGib={run?.memory.headroom_128g_gib} />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}

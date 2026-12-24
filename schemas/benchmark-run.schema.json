@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metaspan.github.io/llemon/schemas/benchmark-run.schema.json",
+  "title": "BenchmarkRun",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "recipe_id",
+    "recipe_version",
+    "base_model_id",
+    "model_version",
+    "engine_id",
+    "engine_version",
+    "config_label",
+    "date",
+    "hardware_profile",
+    "tested_by",
+    "is_primary",
+    "quality",
+    "throughput",
+    "latency",
+    "memory",
+    "speculation"
+  ],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+    "recipe_id": { "type": "string", "minLength": 1 },
+    "recipe_version": { "type": "string", "minLength": 1 },
+    "base_model_id": { "type": "string", "minLength": 1 },
+    "model_version": { "type": "string", "minLength": 1 },
+    "engine_id": { "type": "string", "minLength": 1 },
+    "engine_version": { "type": "string", "minLength": 1 },
+    "config_label": { "type": "string", "minLength": 1 },
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "hardware_profile": { "type": "string", "const": "dgx-spark-gb10-128gb" },
+    "tested_by": { "type": "string", "minLength": 1 },
+    "is_primary": { "type": "boolean" },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pass", "reasoning_10", "code_10", "cot_10"],
+      "properties": {
+        "pass": { "type": "boolean" },
+        "reasoning_10": { "type": ["integer", "null"], "minimum": 0, "maximum": 10 },
+        "code_10": { "type": ["integer", "null"], "minimum": 0, "maximum": 10 },
+        "cot_10": { "type": ["integer", "null"], "minimum": 0, "maximum": 10 },
+        "gsm8k_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "notes": { "type": ["string", "null"] }
+      }
+    },
+    "throughput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "prose_1_tps": { "type": ["number", "null"] },
+        "code_1_tps": { "type": ["number", "null"] },
+        "prose_4_tps": { "type": ["number", "null"] },
+        "code_4_tps": { "type": ["number", "null"] },
+        "conc8_agg_tps": { "type": ["number", "null"] },
+        "max_slots": { "type": ["integer", "null"], "minimum": 1 }
+      }
+    },
+    "latency": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ttft_8k_s": { "type": ["number", "null"] },
+        "ttft_32k_s": { "type": ["number", "null"] }
+      }
+    },
+    "memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["peak_gib", "headroom_128g_gib"],
+      "properties": {
+        "peak_gib": { "type": ["number", "null"] },
+        "headroom_128g_gib": { "type": ["number", "null"] }
+      }
+    },
+    "speculation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "accept_rate": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "mean_accepted_len": { "type": ["number", "null"] },
+        "tok_per_step": { "type": ["number", "null"] }
+      }
+    }
+  }
+}

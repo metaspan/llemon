@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metaspan.github.io/llemon/schemas/author.schema.json",
+  "title": "Author",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "handle", "links"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "handle": { "type": "string", "minLength": 1 },
+    "bio": { "type": ["string", "null"] },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": ["string", "null"], "format": "uri" },
+        "github": { "type": ["string", "null"], "format": "uri" },
+        "huggingface": { "type": ["string", "null"], "format": "uri" },
+        "web": { "type": ["string", "null"], "format": "uri" }
+      }
+    }
+  }
+}

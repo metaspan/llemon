@@ -1,0 +1,50 @@
+[
+  {
+    "id": "robertjala",
+    "name": "RobertJALA (ALDRISE)",
+    "handle": "@RobertJALA",
+    "bio": "ALDRISE engine and Qwen4 Spark recipes for DGX Spark.",
+    "links": {
+      "x": "https://x.com/RobertJALA",
+      "github": "https://github.com/Aldrise",
+      "huggingface": "https://huggingface.co/ALDRISE",
+      "web": null
+    }
+  },
+  {
+    "id": "haki0x",
+    "name": "Haki0x",
+    "handle": "@Haki0x",
+    "bio": "TensorFold serving stack for NVIDIA DGX Spark.",
+    "links": {
+      "x": "https://x.com/Haki0x",
+      "github": null,
+      "huggingface": null,
+      "web": null
+    }
+  },
+  {
+    "id": "rexl3",
+    "name": "REXL3",
+    "handle": "REXL3",
+    "bio": "EXL3 + DFlash2 speculative serving recipes.",
+    "links": {
+      "x": null,
+      "github": null,
+      "huggingface": null,
+      "web": null
+    }
+  },
+  {
+    "id": "metaspan",
+    "name": "Metaspan",
+    "handle": "@metaspan",
+    "bio": "LLemon editorial — quality-gated DGX Spark measurements.",
+    "links": {
+      "x": null,
+      "github": "https://github.com/metaspan",
+      "huggingface": null,
+      "web": "https://metaspan.github.io/llemon/"
+    }
+  }
+]
