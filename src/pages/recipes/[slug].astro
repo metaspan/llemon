@@ -14,6 +14,7 @@ import {
   engineById,
   enrichedMeasurements,
   formatEngineVersion,
+  hardwareProfileLabel,
   modelById,
   qualityScoreLabel,
   recipeHasClaimedAndValidated,
@@ -181,7 +182,7 @@ const statusBadge =
     <section class="section">
       <div class="section-head">
         <h2>Measured runs</h2>
-        <p>Every row tags recipe / model / engine versions · NVIDIA DGX Spark GB10 128 GB</p>
+        <p>Every row tags recipe / model / engine / hardware versions</p>
       </div>
       {
         recipeRuns.length === 0 ? (
@@ -218,6 +219,7 @@ const statusBadge =
                         <span class="badge">recipe {run.recipe_version}</span>
                         <span class="badge">engine {formatEngineVersion(run.engine_id, run.engine_version)}</span>
                         <span class="badge">model {run.model_version}</span>
+                        <span class="badge">hw {hardwareProfileLabel(run.hardware_profile)}</span>
                       </div>
                     </td>
                     <td class="mono">

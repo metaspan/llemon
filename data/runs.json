@@ -1583,7 +1583,7 @@
     "engine_version": "unpinned-remote",
     "config_label": "remote vLLM endpoint, max_model_len 4096",
     "date": "2026-08-07",
-    "hardware_profile": "dgx-spark-gb10-128gb",
+    "hardware_profile": "remote",
     "tested_by": "metaspan",
     "is_primary": true,
     "quality": {
@@ -1639,7 +1639,7 @@
     "engine_version": "0.27.1",
     "config_label": "author / card claims",
     "date": "2026-12-24",
-    "hardware_profile": "dgx-spark-gb10-128gb",
+    "hardware_profile": "unknown",
     "tested_by": "nvidia",
     "is_primary": false,
     "quality": {
@@ -1728,7 +1728,7 @@
     "engine_version": "lmsysorg/sglang:dev-qwen38-27b-dflash2",
     "config_label": "author / card claims",
     "date": "2026-12-24",
-    "hardware_profile": "dgx-spark-gb10-128gb",
+    "hardware_profile": "gb300-tp4",
     "tested_by": "radixark",
     "is_primary": false,
     "quality": {

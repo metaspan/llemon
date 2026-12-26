@@ -161,11 +161,19 @@ for (const run of runs) {
   } else {
     const recipe = recipeById.get(run.recipe_id);
     if (run.recipe_version !== recipe.version) {
-      if (run.is_primary && run.recipe_version !== recipe.version) {
-        errors.push(
-          `Run ${run.id}: primary run recipe_version "${run.recipe_version}" != recipe.version "${recipe.version}"`
-        );
-      }
+      errors.push(
+        `Run ${run.id}: recipe_version "${run.recipe_version}" != recipe.version "${recipe.version}"`
+      );
+    }
+    if (run.base_model_id !== recipe.base_model_id) {
+      errors.push(
+        `Run ${run.id}: base_model_id "${run.base_model_id}" != recipe ${run.recipe_id} base_model_id "${recipe.base_model_id}"`
+      );
+    }
+    if (run.engine_id !== recipe.engine_id) {
+      errors.push(
+        `Run ${run.id}: engine_id "${run.engine_id}" != recipe ${run.recipe_id} engine_id "${recipe.engine_id}"`
+      );
     }
   }
 
@@ -207,7 +215,11 @@ for (const run of runs) {
           `Run ${run.id}: measurements[${mi}].provenance must be "validated" or "claimed"`
         );
       }
-      // source_url is optional but preferred for claimed entries (links back to upstream post/repo)
+      if (m.provenance === "claimed" && (typeof m.source_url !== "string" || m.source_url.trim() === "")) {
+        errors.push(
+          `Run ${run.id}: measurements[${mi}] has provenance "claimed" but no non-empty source_url (claimed numbers must link to their upstream post/card)`
+        );
+      }
       const key = `${m.benchmark_id}::${m.provenance}::${m.subset ?? ""}`;
       if (seenKey.has(key)) {
         errors.push(
@@ -240,6 +252,27 @@ for (const run of runs) {
   }
 }
 
+// Tier discipline: Tier 1 requires a quality-gate-passing primary run, and lemon
+// ratings are only meaningful on passing Tier 1 recipes (claimed/watchlist entries stay unrated).
+for (const recipe of recipes) {
+  const primaryRunId = primaryByRecipe.get(recipe.id);
+  const primaryRun = primaryRunId ? runs.find((r) => r.id === primaryRunId) : undefined;
+  if (recipe.editorial?.tier === 1) {
+    if (!primaryRun) {
+      errors.push(`Recipe ${recipe.id}: Tier 1 recipe has no primary run`);
+    } else if (!primaryRun.quality?.pass) {
+      errors.push(
+        `Recipe ${recipe.id}: Tier 1 recipe primary run ${primaryRun.id} fails the quality gate`
+      );
+    }
+  }
+  if (recipe.editorial?.rating_lemons != null && (recipe.editorial.tier !== 1 || !primaryRun?.quality?.pass)) {
+    errors.push(
+      `Recipe ${recipe.id}: rating_lemons requires a Tier 1 recipe with a passing primary run (tier ${recipe.editorial.tier}, primary ${primaryRun ? (primaryRun.quality?.pass ? "passing" : "failing") : "missing"})`
+    );
+  }
+}
+
 for (const entry of changelog) {
   for (const rid of entry.recipe_ids) {
     if (!recipeById.has(rid)) {
@@ -253,7 +286,8 @@ const privacyPatterns = [
   { re: /\b10\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/, label: "private 10.x IP" },
   { re: /\b192\.168\.\d{1,3}\.\d{1,3}\b/, label: "private 192.168.x IP" },
   { re: /\/home\/[a-zA-Z0-9._-]+/, label: "local home path" },
-  { re: /\b(spark1|spark2|OOMA)\b/, label: "internal hostname" },
+  { re: /\b(spark[1-9]|OOMA)\b/, label: "internal hostname" },
+  { re: /\b172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}\b/, label: "private 172.16-31.x IP" },
 ];
 const dump = JSON.stringify({ authors, models, engines, recipes, runs, benchmarks, changelog });
 for (const { re, label } of privacyPatterns) {
