@@ -99,12 +99,12 @@
     "sm121_support": "unknown",
     "versions": [
       {
-        "version": "ghcr.io/ggml-org/llama.cpp:server-cuda13",
+        "version": "ghcr.io/ggml-org/llama.cpp:server-cuda13@sha256:b3bb63b57e7f4b8087380c688aff8c6445df8c3df1cdaf5d35d07d5ea245a575",
         "tag": "server-cuda13",
         "commit_sha": null,
         "release_url": null,
         "released_at": null,
-        "notes": "No build number/commit recorded; local build alternative with CMAKE_CUDA_ARCHITECTURES=121a-real"
+        "notes": "Image pinned by digest (resolved 2026-12-26); commit not recorded; local build alternative with CMAKE_CUDA_ARCHITECTURES=121a-real"
       }
     ]
   },
@@ -116,7 +116,7 @@
     "sm121_support": "unknown",
     "versions": [
       {
-        "version": "lmsysorg/sglang:dev-cu13-Ling-3.0-flash",
+        "version": "lmsysorg/sglang:dev-cu13-Ling-3.0-flash@sha256:880d81d428e73aaad8eb944e33556951d17f9deaeba661803da5d391052840b6",
         "tag": "dev-cu13-Ling-3.0-flash",
         "commit_sha": null,
         "release_url": null,
@@ -124,7 +124,7 @@
         "notes": "Official Ling-3.0 runtime image (CUDA 13)"
       },
       {
-        "version": "lmsysorg/sglang:dev-qwen38-27b-dflash2",
+        "version": "lmsysorg/sglang:dev-qwen38-27b-dflash2@sha256:616a3e97f45191af975896cfa644279096cb31bd408a071c2e99ca7209c3cafe",
         "tag": "dev-qwen38-27b-dflash2",
         "commit_sha": null,
         "release_url": null,
@@ -189,7 +189,7 @@
         "notes": "Branch xianbaoqian/vllm tiezhen/new-model-support; precompiled wheel commit pinned"
       },
       {
-        "version": "unpinned-remote",
+        "version": "unpinned (remote vLLM endpoint; version unrecorded)",
         "tag": "unpinned",
         "commit_sha": null,
         "release_url": null,
