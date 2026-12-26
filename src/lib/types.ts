@@ -65,6 +65,7 @@ export type Recipe = {
     post_url?: string | null;
     repo_url?: string | null;
     hf_checkpoint_url?: string | null;
+    audit_source_url?: string | null;
     published_at: string;
   };
   stack: {
