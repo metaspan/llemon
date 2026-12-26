@@ -255,8 +255,20 @@ function writeCard(name, svg) {
 }
 
 const primaryRuns = new Map();
+const profilesByRecipe = new Map();
 for (const run of runs) {
   if (run.is_primary) primaryRuns.set(run.recipe_id, run);
+  if (!profilesByRecipe.has(run.recipe_id)) profilesByRecipe.set(run.recipe_id, new Set());
+  profilesByRecipe.get(run.recipe_id).add(run.hardware_profile);
+}
+
+// Hardware for a card: the primary run's profile, or — for recipes without a
+// primary run — the single profile shared by its runs. Spark remains the
+// default only for recipes with no runs (or mixed profiles).
+function cardHardwareProfile(recipeId, run) {
+  if (run) return run.hardware_profile;
+  const profiles = [...(profilesByRecipe.get(recipeId) ?? [])];
+  return profiles.length === 1 ? profiles[0] : "dgx-spark-gb10-128gb";
 }
 
 writeCard(
@@ -280,6 +292,7 @@ writeCard(
 for (const recipe of recipes) {
   const author = authors.get(recipe.author_id);
   const run = primaryRuns.get(recipe.id);
+  const hardwareProfile = cardHardwareProfile(recipe.id, run);
   const engVer = engineVersionDisplay(recipe.engine_id, recipe.engine_version);
   const engine = engines.get(recipe.engine_id);
   const stats = [
@@ -314,9 +327,9 @@ for (const recipe of recipes) {
       badge: tierLabel(recipe.editorial.tier, recipe.editorial.status),
       rating: recipe.editorial.rating_lemons,
       stats,
-      ...(run && run.hardware_profile !== "dgx-spark-gb10-128gb"
-        ? { hardware: HARDWARE_PROFILE_LABELS[run.hardware_profile] }
-        : {}),
+      ...(hardwareProfile === "dgx-spark-gb10-128gb"
+        ? {}
+        : { hardware: HARDWARE_PROFILE_LABELS[hardwareProfile] }),
     })
   );
 }

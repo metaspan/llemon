@@ -151,8 +151,8 @@ const suiteRows = benchmarks.map((suite) => ({
     <div class="prose section panel">
       <h2>Verified measured vs author claims</h2>
       <p>
-        <span class="badge badge-verified">Verified</span> rows come from our own DGX Spark measurements in
-        <code class="mono">data/runs.json</code>.
+        <span class="badge badge-verified">Verified</span> rows come from our own measurements in
+        <code class="mono">data/runs.json</code>; each run states the hardware it was measured on.
         <span class="badge badge-claim">Claim</span> metrics live only under
         <code class="mono">claimed_metrics</code> on a recipe and are labeled <em>by: author</em>. Throughput
         claims that include prompt time are annotated as not directly comparable to decode-only numbers.
