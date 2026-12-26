@@ -11,9 +11,10 @@
     "quant_label": "EXL3 5.89 bpw (+ 4.00 bpw draft)",
     "source": {
       "post_url": null,
-      "repo_url": null,
+      "repo_url": "https://github.com/REXL3/REXL3",
       "hf_checkpoint_url": null,
-      "published_at": "2026-12-18"
+      "published_at": "2026-12-18",
+      "audit_source_url": null
     },
     "stack": {
       "precision": {
@@ -68,7 +69,8 @@
       "post_url": "https://x.com/RobertJALA/status/2133376538015912030",
       "repo_url": "https://github.com/Aldrise/aldrise-qwen4-spark",
       "hf_checkpoint_url": "https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121",
-      "published_at": "2026-12-17"
+      "published_at": "2026-12-17",
+      "audit_source_url": null
     },
     "stack": {
       "precision": {
@@ -167,7 +169,8 @@
       "post_url": "https://x.com/Haki0x/status/2133202461221351774",
       "repo_url": null,
       "hf_checkpoint_url": null,
-      "published_at": "2026-12-17"
+      "published_at": "2026-12-17",
+      "audit_source_url": null
     },
     "stack": {
       "precision": {
@@ -254,7 +257,8 @@
       "post_url": "https://x.com/robertjala/status/2135887890156777823",
       "repo_url": "https://github.com/Aldrise/aldrise-qwen4-spark",
       "hf_checkpoint_url": null,
-      "published_at": "2026-12-24"
+      "published_at": "2026-12-24",
+      "audit_source_url": null
     },
     "stack": {
       "precision": {
@@ -311,9 +315,10 @@
     "quant_label": "GGUF IQ2XXS/Q2K hybrid (~81 GiB) + DSpark drafter Q2K (~7 GiB)",
     "source": {
       "post_url": null,
-      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/ds4/recipes/deepseek-v4-flash-0731/",
+      "repo_url": "https://github.com/Entrpi/ds4-on-spark",
       "hf_checkpoint_url": "https://huggingface.co/antirez/deepseek-v4-gguf",
-      "published_at": "2026-08-12"
+      "published_at": "2026-08-12",
+      "audit_source_url": "https://github.com/dcolley/llm-benchmark/blob/main/ds4/recipes/deepseek-v4-flash-0731/"
     },
     "stack": {
       "precision": {
@@ -378,9 +383,10 @@
     "quant_label": "GGUF UD-Q8_K_XL (~31.5 GB)",
     "source": {
       "post_url": null,
-      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/llama.cpp/recipes/unsloth-qwen3.8-27b-gguf/",
+      "repo_url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF",
       "hf_checkpoint_url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF",
-      "published_at": "2026-08-17"
+      "published_at": "2026-08-17",
+      "audit_source_url": "https://github.com/dcolley/llm-benchmark/blob/main/llama.cpp/recipes/unsloth-qwen3.8-27b-gguf/"
     },
     "stack": {
       "precision": {
@@ -438,9 +444,10 @@
     "quant_label": "INT4 (~72 GB)",
     "source": {
       "post_url": null,
-      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/sglang/recipes/ling-3.0-flash-int4/",
+      "repo_url": "https://huggingface.co/inclusionAI/Ling-3.0-flash-int4",
       "hf_checkpoint_url": "https://huggingface.co/inclusionAI/Ling-3.0-flash-int4",
-      "published_at": "2026-08-07"
+      "published_at": "2026-08-07",
+      "audit_source_url": "https://github.com/dcolley/llm-benchmark/blob/main/sglang/recipes/ling-3.0-flash-int4/"
     },
     "stack": {
       "precision": {
@@ -497,9 +504,10 @@
     "quant_label": "NVFP4 W4A4, BF16 lm_head (~16-18 GB)",
     "source": {
       "post_url": null,
-      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/sglang/recipes/radixark-qwen3.8-27b-nvfp4-bf16-lmhead/",
+      "repo_url": "https://huggingface.co/RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead",
       "hf_checkpoint_url": "https://huggingface.co/RadixArk/Qwen3.8-27B-NVFP4-BF16-LMHead",
-      "published_at": "2026-12-24"
+      "published_at": "2026-12-24",
+      "audit_source_url": "https://github.com/dcolley/llm-benchmark/blob/main/sglang/recipes/radixark-qwen3.8-27b-nvfp4-bf16-lmhead/"
     },
     "stack": {
       "precision": {
@@ -575,9 +583,10 @@
     "quant_label": "NVFP4 (~47 GB on disk) + DFlash2 drafter BF16 (~0.8 GB)",
     "source": {
       "post_url": null,
-      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/sglang/recipes/radixark-qwen4-35b-a3b-nvfp4/",
+      "repo_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",
       "hf_checkpoint_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",
-      "published_at": "2026-12-04"
+      "published_at": "2026-12-04",
+      "audit_source_url": "https://github.com/dcolley/llm-benchmark/blob/main/sglang/recipes/radixark-qwen4-35b-a3b-nvfp4/"
     },
     "stack": {
       "precision": {
@@ -638,9 +647,10 @@
     "quant_label": "Quant not recorded",
     "source": {
       "post_url": null,
-      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/tensorfold/recipes/inkling-2-mini/",
+      "repo_url": "https://github.com/ashhart/TensorFold",
       "hf_checkpoint_url": null,
-      "published_at": "2026-12-04"
+      "published_at": "2026-12-04",
+      "audit_source_url": "https://github.com/dcolley/llm-benchmark/blob/main/tensorfold/recipes/inkling-2-mini/"
     },
     "stack": {
       "precision": {
@@ -699,9 +709,10 @@
     "quant_label": "FP4 (~70 GB)",
     "source": {
       "post_url": null,
-      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/ling-3.0-flash/",
+      "repo_url": "https://huggingface.co/inclusionAI/Ling-3.0-flash-fp4",
       "hf_checkpoint_url": "https://huggingface.co/inclusionAI/Ling-3.0-flash-fp4",
-      "published_at": "2026-12-24"
+      "published_at": "2026-12-24",
+      "audit_source_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/ling-3.0-flash/"
     },
     "stack": {
       "precision": {
@@ -759,9 +770,10 @@
     "quant_label": "BF16 (~59.5 GB)",
     "source": {
       "post_url": null,
-      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/meta-muse-glimmer-30b/",
+      "repo_url": "https://huggingface.co/meta-models/Muse-Glimmer-30B",
       "hf_checkpoint_url": "https://huggingface.co/meta-models/Muse-Glimmer-30B",
-      "published_at": "2026-12-24"
+      "published_at": "2026-12-24",
+      "audit_source_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/meta-muse-glimmer-30b/"
     },
     "stack": {
       "precision": {
@@ -820,9 +832,10 @@
     "quant_label": "NVFP4",
     "source": {
       "post_url": null,
-      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/nemotron-3.5-lightning-30b-nvfp4/",
+      "repo_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
       "hf_checkpoint_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
-      "published_at": "2026-12-24"
+      "published_at": "2026-12-24",
+      "audit_source_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/nemotron-3.5-lightning-30b-nvfp4/"
     },
     "stack": {
       "precision": {
@@ -904,9 +917,10 @@
     "quant_label": "NVFP4",
     "source": {
       "post_url": null,
-      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/nemotron-puzzle/",
+      "repo_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-NVFP4",
       "hf_checkpoint_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-NVFP4",
-      "published_at": "2026-08-06"
+      "published_at": "2026-08-06",
+      "audit_source_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/nemotron-puzzle/"
     },
     "stack": {
       "precision": {
@@ -964,9 +978,10 @@
     "quant_label": "NVFP4",
     "source": {
       "post_url": null,
-      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/ornith-1.5-35b-a3b-nvfp4/",
+      "repo_url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-NVFP4",
       "hf_checkpoint_url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-NVFP4",
-      "published_at": "2026-08-21"
+      "published_at": "2026-08-21",
+      "audit_source_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/ornith-1.5-35b-a3b-nvfp4/"
     },
     "stack": {
       "precision": {
@@ -1026,9 +1041,10 @@
     "quant_label": "HF checkpoint precision not stated; optional GGUF Q8_0 conversion",
     "source": {
       "post_url": null,
-      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/qwen-agentworld/",
+      "repo_url": "https://huggingface.co/Qwen/Qwen-AgentWorld-35B-A3B",
       "hf_checkpoint_url": "https://huggingface.co/Qwen/Qwen-AgentWorld-35B-A3B",
-      "published_at": "2026-12-24"
+      "published_at": "2026-12-24",
+      "audit_source_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/qwen-agentworld/"
     },
     "stack": {
       "precision": {
@@ -1085,9 +1101,10 @@
     "quant_label": "FP8 (fine-grained block FP8, block 128), ~31 GB",
     "source": {
       "post_url": null,
-      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/qwen-qwen3.8-27b-fp8/",
+      "repo_url": "https://huggingface.co/Qwen/Qwen3.8-27B-FP8",
       "hf_checkpoint_url": "https://huggingface.co/Qwen/Qwen3.8-27B-FP8",
-      "published_at": "2026-08-16"
+      "published_at": "2026-08-16",
+      "audit_source_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/qwen-qwen3.8-27b-fp8/"
     },
     "stack": {
       "precision": {
@@ -1146,9 +1163,10 @@
     "quant_label": "NVFP4 (ModelOpt)",
     "source": {
       "post_url": null,
-      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/qwen3.6-27b-nvfp4/",
+      "repo_url": "https://huggingface.co/nvidia/Qwen3.6-27B-NVFP4",
       "hf_checkpoint_url": "https://huggingface.co/nvidia/Qwen3.6-27B-NVFP4",
-      "published_at": "2026-12-24"
+      "published_at": "2026-12-24",
+      "audit_source_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/qwen3.6-27b-nvfp4/"
     },
     "stack": {
       "precision": {
@@ -1202,9 +1220,10 @@
     "quant_label": "NVFP4 W4A16 + FP8 attention + BF16 MTP head",
     "source": {
       "post_url": null,
-      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/r0b0tlab-qwen3.8-27b-nvfp4-mtp-sm121/",
+      "repo_url": "https://github.com/r0b0tlab/qwen38-27b-nvfp4-sm121-vllm",
       "hf_checkpoint_url": "https://huggingface.co/r0b0tlab/Qwen3.8-27B-NVFP4-MTP-sm121",
-      "published_at": "2026-08-17"
+      "published_at": "2026-08-17",
+      "audit_source_url": "https://github.com/dcolley/llm-benchmark/blob/main/vllm/recipes/r0b0tlab-qwen3.8-27b-nvfp4-mtp-sm121/"
     },
     "stack": {
       "precision": {
@@ -1276,9 +1295,10 @@
     "quant_label": "Quant not recorded",
     "source": {
       "post_url": null,
-      "repo_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/fuse-1-lite/MMLU_LLAMA_REPORT.md",
+      "repo_url": "https://huggingface.co/Akahsizrr/fuse-1-Lite",
       "hf_checkpoint_url": "https://huggingface.co/Akahsizrr/fuse-1-Lite",
-      "published_at": "2026-08-07"
+      "published_at": "2026-08-07",
+      "audit_source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/fuse-1-lite/MMLU_LLAMA_REPORT.md"
     },
     "stack": {
       "precision": {

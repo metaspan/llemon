@@ -30,7 +30,7 @@
     "bio": "EXL3 + DFlash2 speculative serving recipes.",
     "links": {
       "x": null,
-      "github": null,
+      "github": "https://github.com/REXL3/REXL3",
       "huggingface": null,
       "web": null
     }
@@ -56,42 +56,6 @@
       "x": null,
       "github": "https://github.com/antirez",
       "huggingface": "https://huggingface.co/antirez",
-      "web": null
-    }
-  },
-  {
-    "id": "entrpi",
-    "name": "Entrpi",
-    "handle": "Entrpi",
-    "bio": "Repo names Entrpi/ds4-on-spark as the Spark-tuned runtime.",
-    "links": {
-      "x": null,
-      "github": "https://github.com/Entrpi",
-      "huggingface": null,
-      "web": null
-    }
-  },
-  {
-    "id": "bleysg",
-    "name": "bleysg",
-    "handle": "bleysg",
-    "bio": "Repo names bleysg/DeepSeek-V4-Flash-DSpark-drafter-GGUF as the DSpark drafter.",
-    "links": {
-      "x": null,
-      "github": null,
-      "huggingface": "https://huggingface.co/bleysg",
-      "web": null
-    }
-  },
-  {
-    "id": "deepseek-ai",
-    "name": "DeepSeek",
-    "handle": "deepseek-ai",
-    "bio": "Base model publisher deepseek-ai/DeepSeek-V4-Flash-0731.",
-    "links": {
-      "x": null,
-      "github": "https://github.com/deepseek-ai",
-      "huggingface": "https://huggingface.co/deepseek-ai",
       "web": null
     }
   },
