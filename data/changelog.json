@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-27",
+    "headline": "Evaluated vcruz305's Muse Glimmer 1.5 30B EXL3 4.38 bpw + DFlash2 on a source-build REXL3 branch",
+    "verdict": "watchlist",
+    "recipe_ids": [
+      "vcruz305-muse-glimmer-1-5-30b-rexl3"
+    ],
+    "summary": "Adds one Tier 2 recipe by Victor Cruz (vcruz305) with a validated 2026-12-26 DGX Spark GB10 128 GB run: 26.0/71.1 tok/s 1-stream prose/code (71.2/152.7 tok/s 4-stream aggregate, 4 slots), GSM8K 97/100 with 0 errors, but the 10-item reasoning gate fails at 5/10 (code 10/10, CoT 10/10) so the recipe is unrated. Registers the RealMark RIPAL score suite (unbounded harness score, ripal-v19) and the RealMark RIPAL word-match suite; the run records RealMark RIPAL C=1 at 895.1 (grade A) with 95.6% word match under reasoning_effort \"low\", flagged with_failures_or_unverified_mix because exact task accuracy was 0.125 (2 of 16 tasks passed). C=2 and C=4 were skipped and are not recorded. Upstream model-card agreement/KLD figures and DGX Spark speeds are kept as author claims: the recipe's default pack is METAMUSIL-1.5 and the speeds' pack and prompts are unspecified, so they are not directly comparable. The original RealMark chart image is still pending from the recipe author, so no chart is published yet.",
+    "source_links": [
+      "https://github.com/vcruz305/Meta-Muse-Glimmer-1.5-SAGE-REXL3-recipe",
+      "https://huggingface.co/vcruz305/Muse-Glimmer-1.5-30B-SAGE-REXL3-4.38bpw",
+      "https://github.com/metaspan/llemon/issues/10"
+    ]
+  },
+  {
     "date": "2026-12-24",
     "headline": "Imported 15 DGX Spark recipes + MMLU/throughput runs from dcolley/llm-benchmark",
     "verdict": "adopted",
