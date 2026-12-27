@@ -13,6 +13,14 @@
         "release_url": null,
         "released_at": null,
         "notes": "Upstream tag 0.1.4 @ 5dc1d10c — EXL3 + DFlash2 path"
+      },
+      {
+        "version": "source build engine/muse-glimmer-1-5 @ fedf876e",
+        "tag": "engine/muse-glimmer-1-5",
+        "commit_sha": "fedf876e8c60907e3b8d0f1f077384d73b43bf2a",
+        "release_url": null,
+        "released_at": null,
+        "notes": "Source build of rexl3-serve from REXL3 branch engine/muse-glimmer-1-5 @ fedf876e8c60907e3b8d0f1f077384d73b43bf2a (REXL3 PR #238). The binary reports version 0.1.4 but is not the 0.1.4 release at 5dc1d10c. Built for CUDA sm_121 with nvcc 13.0.88; binary SHA-256 79ee35473e6018169fd3ca28ad15151fcb7c32e8e82d5619ac5e737a833612e2."
       }
     ]
   },

@@ -87,7 +87,7 @@ const points = rows
     axis: string;
     unit: string;
     scale_min: number;
-    scale_max: number;
+    scale_max: number | null;
     coverage: number;
   };
 
@@ -139,7 +139,9 @@ const points = rows
 
     function formatScore(score: number, suite: SuiteMeta): string {
       if (suite.unit === "%") return `${score}%`;
-      if (suite.unit === "/10" || suite.unit === "/12") return `${score}/${suite.scale_max}`;
+      if (suite.unit === "/10" || suite.unit === "/12") {
+        return `${score}/${suite.scale_max ?? (suite.unit === "/10" ? 10 : 12)}`;
+      }
       return String(score);
     }
 
@@ -179,16 +181,21 @@ const points = rows
 
       const maxX = Math.max(40, ...usable.map((p) => p.speed)) * 1.12;
       const minY = suite.scale_min;
-      const maxY = suite.scale_max;
+      // Open-ended suites (scale_max: null) fit the axis to recorded data instead of inventing a ceiling.
+      const dataMaxY = Math.max(...usable.map((p) => p.quality));
+      const maxY = suite.scale_max ?? Math.max(minY + 1, dataMaxY * 1.15);
       const xScale = (v: number) => pad.l + (v / maxX) * (W - pad.l - pad.r);
       const yScale = (v: number) => pad.t + (1 - (v - minY) / (maxY - minY || 1)) * (H - pad.t - pad.b);
 
-      const steps = suite.unit === "%" ? [0, 25, 50, 75, 100] : suite.scale_max <= 12
-        ? Array.from({ length: Math.floor(suite.scale_max) + 1 }, (_, i) => i)
-        : [0, 0.25, 0.5, 0.75, 1].map((t) => minY + t * (maxY - minY));
+      const steps = suite.unit === "%"
+        ? [0, 25, 50, 75, 100]
+        : suite.scale_max != null && suite.scale_max <= 12
+          ? Array.from({ length: Math.floor(suite.scale_max) + 1 }, (_, i) => i)
+          : [0, 0.25, 0.5, 0.75, 1].map((t) => minY + t * (maxY - minY));
       const gridYs = steps.filter((y) => y >= minY && y <= maxY);
       const gridXs = [0, 0.25, 0.5, 0.75, 1].map((t) => t * maxX);
-      const yTick = (y: number) => (suite.unit === "%" ? `${y}` : String(y));
+      const yTick = (y: number) =>
+        suite.unit === "%" ? `${y}` : Number.isInteger(y) ? String(y) : y.toFixed(1);
 
       root.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Quality versus speed scatter plot">
