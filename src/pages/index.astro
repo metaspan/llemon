@@ -110,7 +110,8 @@ const suiteClientMeta = benchmarks.map((s) => ({
   const shell = document.querySelector<HTMLElement>("[data-suite-meta]");
   const suites = JSON.parse(shell?.dataset.suiteMeta || "[]") as SuiteClient[];
   const suiteById = new Map(suites.map((s) => [s.id, s]));
-  let activeMetric = shell?.dataset.defaultMetric || "reasoning-10";
+  const defaultMetric = shell?.dataset.defaultMetric || "reasoning-10";
+  let activeMetric = defaultMetric;
 
   const selects = document.querySelectorAll<HTMLSelectElement>("[data-quality-metric-select]");
 
@@ -135,7 +136,8 @@ const suiteClientMeta = benchmarks.map((s) => ({
       if (!cell) return;
       const raw = scores[id];
       if (raw == null || Number.isNaN(Number(raw))) {
-        cell.textContent = "Not measured";
+        const fallback = id === defaultMetric ? tr.dataset.qualityFallback : undefined;
+        cell.textContent = fallback ?? "Not measured";
         cell.classList.add("muted");
       } else if (suite) {
         cell.textContent = formatScore(Number(raw), suite);

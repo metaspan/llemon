@@ -19,6 +19,7 @@ function load(name) {
 
 const authors = new Map(load("authors.json").map((a) => [a.id, a]));
 const engines = new Map(load("engines.json").map((e) => [e.id, e]));
+const benchmarks = new Map(load("benchmarks.json").map((b) => [b.id, b]));
 const recipes = load("recipes.json");
 const runs = load("runs.json");
 
@@ -52,12 +53,57 @@ function fmt(n, digits = 1) {
   return Number(n).toFixed(digits);
 }
 
+/**
+ * Recognized suites that can stand in for the 10-item reasoning/code/CoT gate
+ * when a run's gate scores were never measured (mirrors src/lib/data.ts).
+ */
+const GATE_FALLBACK_SUITES = ["mmlu-5shot"];
+
+function gateFallbackMeasurement(run) {
+  if (!run?.measurements?.length) return null;
+  const q = run.quality;
+  if (q.reasoning_10 != null || q.code_10 != null || q.cot_10 != null) return null;
+  for (const id of GATE_FALLBACK_SUITES) {
+    const list = run.measurements.filter(
+      (m) => m.benchmark_id === id && m.provenance === "validated"
+    );
+    if (!list.length) continue;
+    return list.find((m) => !m.subset || m.subset === "code" || m.subset === "standard") ?? list[0];
+  }
+  return null;
+}
+
+function fmtMeasurement(m) {
+  const suite = benchmarks.get(m.benchmark_id);
+  const unit = m.unit ?? suite?.unit ?? "";
+  if (unit === "%") return `${m.score}%`;
+  if (unit === "/10" || unit === "/12") {
+    return `${m.score}/${m.max_score ?? suite?.scale_max ?? (unit === "/10" ? 10 : 12)}`;
+  }
+  if (m.max_score != null) return `${m.score}/${m.max_score}`;
+  return String(m.score);
+}
+
+function gateShortName(m) {
+  const name = benchmarks.get(m.benchmark_id)?.name ?? m.benchmark_id;
+  return name.replace(/\s*\(.*\)$/, "");
+}
+
+function gateSubLabel(m) {
+  const name = benchmarks.get(m.benchmark_id)?.name ?? m.benchmark_id;
+  return m.subset ? `${name} · ${m.subset} subset` : `${name} · no 10-item gate`;
+}
+
 function qualityLabel(run) {
   if (!run) return "UNTESTED";
   const r = run.quality.reasoning_10;
   const c = run.quality.code_10;
   const t = run.quality.cot_10;
   const pass = run.quality.pass ? "PASS" : "FAIL";
+  if (r == null && c == null && t == null) {
+    const fb = gateFallbackMeasurement(run);
+    if (fb) return `${pass}  ${gateShortName(fb)} ${fmtMeasurement(fb)}`;
+  }
   return `${pass}  ${r ?? "—"}/${c ?? "—"}/${t ?? "—"}`;
 }
 
@@ -135,10 +181,10 @@ function lemonIcon(x, y, kind, scale = 1) {
   </g>`;
 }
 
-function lemonRowSvg(rating, x, y) {
+function lemonRowSvg(rating, x, y, unratedLabel = "Unrated") {
   if (rating == null || Number.isNaN(rating)) {
     const icons = Array.from({ length: 5 }, (_, i) => lemonIcon(x + i * 28, y, "empty")).join("");
-    return `${icons}<text x="${x + 150}" y="${y + 18}" fill="#6f8f80" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16">Unrated · Watchlist</text>`;
+    return `${icons}<text x="${x + 150}" y="${y + 18}" fill="#6f8f80" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16">${escapeXml(unratedLabel)}</text>`;
   }
   const clamped = Math.max(0, Math.min(5, rating));
   const halves = Math.round(clamped * 2);
@@ -166,6 +212,7 @@ function renderSvg({
   badge,
   stats,
   rating = null,
+  unratedLabel = "Unrated",
   footer = "metaspan.github.io/llemon",
   hardware = HARDWARE_PROFILE_LABELS["dgx-spark-gb10-128gb"],
 }) {
@@ -228,7 +275,7 @@ function renderSvg({
   <text x="1018" y="50" text-anchor="middle" fill="#f3f7f4" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="600">${escapeXml(badge)}</text>
   ${titleSvg}
   ${quantSvg}
-  ${lemonRowSvg(rating, 64, lemonY)}
+  ${lemonRowSvg(rating, 64, lemonY, unratedLabel)}
   <text x="64" y="${metaY + 18}" fill="#9cb7aa" font-family="ui-sans-serif, system-ui, sans-serif" font-size="20">${escapeXml(author)}</text>
   <text x="64" y="${versionsY + 10}" fill="#6f8f80" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16">${escapeXml(versions)}</text>
   <rect x="64" y="360" width="1072" height="1" fill="#194536"/>
@@ -295,11 +342,16 @@ for (const recipe of recipes) {
   const hardwareProfile = cardHardwareProfile(recipe.id, run);
   const engVer = engineVersionDisplay(recipe.engine_id, recipe.engine_version);
   const engine = engines.get(recipe.engine_id);
+  const gateFb = gateFallbackMeasurement(run);
   const stats = [
     {
       label: "QUALITY",
       value: qualityLabel(run),
-      sub: run?.quality.gsm8k_pct != null ? `GSM8K ${run.quality.gsm8k_pct}%` : "R / Code / CoT",
+      sub: gateFb
+        ? gateSubLabel(gateFb)
+        : run?.quality.gsm8k_pct != null
+          ? `GSM8K ${run.quality.gsm8k_pct}%`
+          : "R / Code / CoT",
     },
     {
       label: "1-STREAM",
@@ -326,6 +378,7 @@ for (const recipe of recipes) {
       quant: recipe.quant_label ?? null,
       badge: tierLabel(recipe.editorial.tier, recipe.editorial.status),
       rating: recipe.editorial.rating_lemons,
+      unratedLabel: recipe.editorial.status === "watchlist" ? "Unrated · Watchlist" : "Unrated",
       stats,
       ...(hardwareProfile === "dgx-spark-gb10-128gb"
         ? {}
