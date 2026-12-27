@@ -1890,7 +1890,14 @@
       "peak_gib": null,
       "headroom_128g_gib": null
     },
-    "media": [],
+    "media": [
+      {
+        "path": "public/realmark/muse-glimmer-c1.png",
+        "alt": "RealMark C=1 results for Muse Glimmer 1.5 30B: RIPAL score 895.1 (grade A), 60.7 decode t/s, 393.9 prefill t/s, 106K context, 16/16 tasks completed in 576.23 s, and 95.6% word match, with score, throughput, and context charts.",
+        "caption": "Original RealMark RIPAL C=1 chart for Muse Glimmer 1.5 30B on DGX Spark GB10 128GB (reasoning_effort \"low\"). The 95.6% figure is word match, not exact task accuracy: 2 of 16 tasks passed exactly. Major word corruption occurred on L1/T9 (68% expected-word overlap).",
+        "provenance": "validated"
+      }
+    ],
     "speculation": {
       "accept_rate": null,
       "mean_accepted_len": null,
