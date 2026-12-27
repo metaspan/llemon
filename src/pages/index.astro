@@ -105,7 +105,7 @@ const suiteClientMeta = benchmarks.map((s) => ({
 </BaseLayout>
 
 <script>
-  type SuiteClient = { id: string; axis: string; unit: string; scale_max: number };
+  type SuiteClient = { id: string; axis: string; unit: string; scale_max: number | null };
 
   const shell = document.querySelector<HTMLElement>("[data-suite-meta]");
   const suites = JSON.parse(shell?.dataset.suiteMeta || "[]") as SuiteClient[];
@@ -116,7 +116,9 @@ const suiteClientMeta = benchmarks.map((s) => ({
 
   function formatScore(score: number, suite: SuiteClient): string {
     if (suite.unit === "%") return `${score}%`;
-    if (suite.unit === "/10" || suite.unit === "/12") return `${score}/${suite.scale_max}`;
+    if (suite.unit === "/10" || suite.unit === "/12") {
+      return `${score}/${suite.scale_max ?? (suite.unit === "/10" ? 10 : 12)}`;
+    }
     return String(score);
   }
 

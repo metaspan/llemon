@@ -41,6 +41,14 @@ const pageUrl = recipeUrl(recipe.id);
 const xText = `${recipe.editorial.x_draft}\n\n${pageUrl}`;
 const engLabel = formatEngineVersion(recipe.engine_id, recipe.engine_version);
 const showCompare = recipeHasClaimedAndValidated(recipe.id);
+/** Original images published with runs, resolved against the `/llemon/` base path. */
+const runMedia = recipeRuns.flatMap((run) =>
+  (run.media ?? []).map((item) => ({
+    run,
+    item,
+    src: `${SITE_BASE}${item.path.replace(/^public\//, "")}`,
+  })),
+);
 
 const statusBadge =
   recipe.editorial.status === "resident"
@@ -281,6 +289,19 @@ const statusBadge =
           </div>
         )
       }
+      {
+        recipeRuns.some((run) => run.notes) && (
+          <div style="margin-top:1rem">
+            {recipeRuns.map((run) =>
+              run.notes ? (
+                <p class="muted" style="font-size:0.88rem;margin:0 0 0.6rem">
+                  <strong>{run.config_label}:</strong> {run.notes}
+                </p>
+              ) : null,
+            )}
+          </div>
+        )
+      }
     </section>
 
     {
@@ -402,6 +423,43 @@ const statusBadge =
         )
       }
     </section>
+
+    {
+      runMedia.length > 0 && (
+        <section class="section">
+          <div class="section-head">
+            <h2>Run media</h2>
+            <p>Original harness output published with the run · download for sharing</p>
+          </div>
+          {runMedia.map(({ run, item, src }) => (
+            <figure class="panel" style="margin:0 0 0.9rem;padding:0.9rem">
+              <img
+                src={src}
+                alt={item.alt}
+                loading="lazy"
+                style="width:100%;height:auto;border:1px solid var(--line)"
+              />
+              <figcaption class="muted" style="font-size:0.85rem;margin-top:0.6rem">
+                {item.caption ?? item.alt}
+                {item.provenance && (
+                  <span class="badge" style="margin-left:0.4rem">
+                    {item.provenance}
+                  </span>
+                )}
+                <span style="margin-left:0.4rem">
+                  {run.config_label} · {run.date} · tested by {run.tested_by}
+                </span>
+              </figcaption>
+              <div class="btn-row" style="margin-top:0.6rem">
+                <a class="btn" href={src} download={item.path.split("/").pop()}>
+                  Download image
+                </a>
+              </div>
+            </figure>
+          ))}
+        </section>
+      )
+    }
 
     <section class="section">
       <div class="section-head">
