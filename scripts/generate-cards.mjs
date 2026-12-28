@@ -239,9 +239,10 @@ function renderSvg({
   const metaY = lemonY + 40;
   const versionsY = metaY + 32;
 
+  const statStep = stats.length > 3 ? (1200 - 64 - 64) / stats.length : 280;
   const statBlocks = stats
     .map((s, i) => {
-      const sx = 64 + i * 280;
+      const sx = 64 + i * statStep;
       return `
       <text x="${sx}" y="430" fill="#6f8f80" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" letter-spacing="1.5">${escapeXml(s.label)}</text>
       <text x="${sx}" y="478" fill="#f3f7f4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="36" font-weight="700">${escapeXml(s.value)}</text>
@@ -336,6 +337,31 @@ writeCard(
   })
 );
 
+function realmarkStat(recipeId) {
+  const withScore = runs.filter(
+    (r) =>
+      r.recipe_id === recipeId &&
+      r.realmark &&
+      r.measurements.some((m) => m.benchmark_id === "realmark-ripal" && m.score != null),
+  );
+  const run = withScore.find((r) => r.is_primary) ?? withScore[0] ?? null;
+  if (!run) return null;
+  const m = run.measurements.find((x) => x.benchmark_id === "realmark-ripal");
+  const grade = m.notes?.match(/grade ([A-Za-z+−-]+)/)?.[1];
+  const status = run.realmark.status;
+  const sub =
+    status === "provisional_partial"
+      ? `provisional (${run.realmark.tasks_completed}/${run.realmark.tasks_total} partial)`
+      : status === "aborted"
+        ? "aborted — no score"
+        : (run.realmark.harness_version ?? "RealMark");
+  return {
+    label: "REALMARK",
+    value: `${fmt(m.score)}${grade ? ` · ${grade}` : ""}`,
+    sub,
+  };
+}
+
 for (const recipe of recipes) {
   const author = authors.get(recipe.author_id);
   const run = primaryRuns.get(recipe.id);
@@ -367,6 +393,8 @@ for (const recipe of recipes) {
           : "peak on 128 GB",
     },
   ];
+  const rmStat = realmarkStat(recipe.id);
+  if (rmStat) stats.push(rmStat);
 
   writeCard(
     recipe.id,

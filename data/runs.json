@@ -2003,13 +2003,41 @@
       "ttft_32k_s": null
     },
     "memory": {
-      "peak_gib": null,
-      "headroom_128g_gib": null
+      "peak_gib": 113.51,
+      "headroom_128g_gib": 14.49
     },
     "speculation": {
       "accept_rate": null,
       "mean_accepted_len": null,
       "tok_per_step": null
+    },
+    "realmark": {
+      "harness_version": "ripal-v19",
+      "status": "aborted",
+      "valid": false,
+      "score_status": null,
+      "warmup_valid": false,
+      "reasoning_effort": "low",
+      "tasks_total": 16,
+      "tasks_completed": 0,
+      "tasks_passed_exact": 0,
+      "tasks_failed": 0,
+      "tasks_unfinished": 16,
+      "task_accuracy": null,
+      "responses": null,
+      "api_errors": null,
+      "cancelled_requests": null,
+      "scored_duration_s": null,
+      "peak_scored_context_tokens": null,
+      "context_stop_tokens": 89480,
+      "memory_guardrail_gib": 1,
+      "mem_available_before_gib": 1.834,
+      "mem_available_at_stop_gib": 0.978,
+      "prefix_cache_hit_share_pct": 79.1,
+      "thinking_share_pct": null,
+      "corrupted_tasks": [],
+      "comparisons": [],
+      "notes": "First RealMark ripal-v19 C=1 attempt under the Vision ON primary configuration (reasoning_effort \"low\"), 2026-12-28: aborted during warmup at 89,480 context tokens when MemAvailable hit 0.978 GiB against the 1.0 GiB memory guardrail. No measured task was attempted, prefix cache hit share 79.1%, three pig_latin warmup responses hit the max_tokens limit of 2,528. No score recorded; the scored rerun used --no-vision and is recorded as a separate run."
     },
     "notes": "Serving: exact upstream dgx-spark/scripts/serve.sh settings — REXL3_DSV41_KV=q4 REXL3_DSV41_SPEC_LEARN=1 REXL3_DSV41_MOE_TOPP=1.0 REXL3_GLM_PDL=15 --slots 4 --max-model-len 262144 --prefill-chunk 4096 --kv-dtype q4 --spec auto --default-thinking template --default-reasoning-effort high --prefix-cache on --request-timeout 3600 --queue-timeout 3600 --allow-unvalidated-pack --no-video. Per-prompt 1-stream prose: 25.3, 24.7, 29.1, 25.7 tok/s (TTFT 0.23, 0.21, 0.21, 0.22 s). Per-prompt 1-stream code: 46.8, 52.3, 56.4, 47.6 tok/s (TTFT 0.26, 0.22, 0.21, 0.22 s). Telemetry (Vision ON): peak GPU compute 113.51 GiB (116,233 MiB); 15,360/15,360 experts resident, 0 streamed; idle post-load MemAvailable 1.834 GiB; peak 81 °C, peak 78.39 W. memory.peak_gib is left null because the recorded peak is GPU compute memory. A first RealMark ripal-v19 C=1 attempt under this Vision ON configuration (reasoning_effort \"low\") was aborted during warmup at 89,480 context tokens when MemAvailable hit 0.978 GiB — 0/16 measured tasks, prefix cache hit share 79.1%, three pig_latin warmup responses hit the max_tokens limit of 2,528; no score recorded. The scored RealMark rerun used --no-vision and is recorded as a separate run."
   },
@@ -2069,8 +2097,8 @@
       "ttft_32k_s": null
     },
     "memory": {
-      "peak_gib": null,
-      "headroom_128g_gib": null
+      "peak_gib": 112.6,
+      "headroom_128g_gib": 15.4
     },
     "speculation": {
       "accept_rate": null,
