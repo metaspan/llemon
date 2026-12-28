@@ -54,6 +54,8 @@ export type Recipe = {
   id: string;
   title: string;
   version: string;
+  /** Earlier recipe versions that preserved non-primary runs were tested at. */
+  historical_versions?: string[];
   author_id: string;
   base_model_id: string;
   model_version: string;
