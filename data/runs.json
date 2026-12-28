@@ -1870,6 +1870,26 @@
         "unit": "tok/s",
         "provenance": "validated",
         "notes": "code 4-stream decode-only, aggregate (54.2 tok/s per stream)"
+      },
+      {
+        "benchmark_id": "realmark-ripal",
+        "score": 1592.6,
+        "max_score": null,
+        "unit": "score",
+        "provenance": "validated",
+        "subset": "C=1",
+        "harness_version": "ripal-v19",
+        "notes": "Displayed score, grade A-: 101K context (101K), 16/16 done in 231.55 s, 0% thinking. reasoning_effort \"off\", server-default temperature, automatic tool choice. Overall RealMark status was partial; this C=1 wall time, score and accuracy are valid. The SSE stream was buffered by the tokenizer shim, so all 48 of 48 C=1 replies arrived in one burst; no C=1 prefill or decode split was reported."
+      },
+      {
+        "benchmark_id": "realmark-ripal-match",
+        "score": 90.2,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated",
+        "subset": "C=1",
+        "harness_version": "ripal-v19",
+        "notes": "Word match is not task accuracy. Mixed record L1/T12 (94K) submitted the target's ID with a distractor's text and took half credit. Major word corruption on L1/T2 (67% expected-word overlap), L1/T6 (65%), L1/T10 (63%) and L1/T14 (58%)."
       }
     ]
   },
