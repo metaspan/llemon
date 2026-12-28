@@ -30,6 +30,39 @@ export const changelog = changelogJson as ChangelogEntry[];
 export const DEFAULT_QUALITY_METRIC = "reasoning-10";
 export const DEFAULT_COMPARE_METRIC = "tps-1-stream";
 
+/**
+ * Recognized suites that can stand in for the 10-item reasoning/code/CoT gate
+ * when a run's gate scores were never measured but a validated measurement on
+ * one of these suites establishes a quality bar (e.g. MMLU 5-shot on DGX Spark).
+ */
+export const GATE_FALLBACK_SUITES = ["mmlu-5shot"];
+
+/** Validated gate-fallback measurement for a run with no 10-item scores (full suite preferred over subsets). */
+export function gateFallbackMeasurement(
+  run: BenchmarkRun | null | undefined
+): BenchmarkMeasurement | null {
+  if (!run?.measurements?.length) return null;
+  const { reasoning_10: r, code_10: c, cot_10: t } = run.quality;
+  if (r != null || c != null || t != null) return null;
+  for (const id of GATE_FALLBACK_SUITES) {
+    const list = run.measurements.filter(
+      (m) => m.benchmark_id === id && m.provenance === "validated"
+    );
+    const m = list.find((m) => m.subset == null || m.subset === "") ?? list[0];
+    if (m) return m;
+  }
+  return null;
+}
+
+/** Display label for a gate-fallback measurement, e.g. "MMLU (5-shot): 82.55%" or with a subset caveat. */
+export function gateFallbackLabel(measurement: BenchmarkMeasurement | null): string | null {
+  if (!measurement) return null;
+  const suite = benchmarkById.get(measurement.benchmark_id) ?? null;
+  const axis = suite ? suiteAxisLabel(suite) : measurement.benchmark_id;
+  const score = formatMeasurementScore(measurement, suite);
+  return measurement.subset ? `${axis}: ${score} · ${measurement.subset} subset` : `${axis}: ${score}`;
+}
+
 export const authorById = new Map(authors.map((a) => [a.id, a]));
 export const modelById = new Map(models.map((m) => [m.id, m]));
 export const engineById = new Map(engines.map((e) => [e.id, e]));
@@ -355,6 +388,10 @@ export function latestChangelog(n = 3): ChangelogEntry[] {
 export function qualityScoreLabel(run: BenchmarkRun | null): string {
   if (!run) return "—";
   const { reasoning_10: r, code_10: c, cot_10: t } = run.quality;
+  if (r == null && c == null && t == null) {
+    const fallbackLabel = gateFallbackLabel(gateFallbackMeasurement(run));
+    if (fallbackLabel) return fallbackLabel;
+  }
   return `${r ?? "—"}/${c ?? "—"}/${t ?? "—"}`;
 }
 

@@ -97,7 +97,11 @@ const statusBadge =
         modelVersion={recipe.model_version}
       />
       <div style="margin-top:0.85rem">
-        <LemonRating rating={recipe.editorial.rating_lemons} size="md" />
+        <LemonRating
+          rating={recipe.editorial.rating_lemons}
+          size="md"
+          unratedLabel={recipe.editorial.status === "watchlist" ? "Unrated · Watchlist" : "Unrated"}
+        />
       </div>
       <div class="btn-row">
         <CopyButton text={xText} />
