@@ -1359,5 +1359,115 @@
       "rating_lemons": null
     },
     "claimed_metrics": []
+  },
+  {
+    "id": "vcruz305-muse-glimmer-1-5-30b-rexl3",
+    "title": "vcruz305 — Muse Glimmer 1.5 30B EXL3 4.38 bpw + DFlash2 4.00 bpw (REXL3)",
+    "version": "source build engine/muse-glimmer-1-5 @ fedf876e",
+    "author_id": "vcruz305",
+    "base_model_id": "muse-glimmer-1-5-30b",
+    "model_version": "vcruz305/Muse-Glimmer-1.5-30B-SAGE-REXL3-4.38bpw@4f9468c171128d96fb716e49c2e228ae1d7aa559",
+    "engine_id": "rexl3",
+    "engine_version": "source build engine/muse-glimmer-1-5 @ fedf876e",
+    "quant_label": "EXL3 4.38 bpw (+ 4.00 bpw draft)",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/vcruz305/Meta-Muse-Glimmer-1.5-SAGE-REXL3-recipe",
+      "hf_checkpoint_url": "https://huggingface.co/vcruz305/Muse-Glimmer-1.5-30B-SAGE-REXL3-4.38bpw/tree/4f9468c171128d96fb716e49c2e228ae1d7aa559",
+      "audit_source_url": null,
+      "published_at": "2026-12-22"
+    },
+    "stack": {
+      "precision": {
+        "experts": null,
+        "dense": "EXL3 4.38 bpw",
+        "kv": "q4",
+        "lm_head": null,
+        "ngram": null
+      },
+      "drafter": {
+        "type": "DFlash2",
+        "checkpoint": "vcruz305/Muse-Glimmer-1.5-30B-DFlash2-SAGE-REXL3-4.00bpw@36a66fafd4b657938a041a3dc3a2460a2c3b61f5",
+        "notes": "Companion SAGE EXL3 drafter at 4.00 bpw, pinned HF revision 36a66fafd4b657938a041a3dc3a2460a2c3b61f5 (verified download: 9 files, 1,767,661,877 bytes / 1.65 GiB)."
+      },
+      "launch_flags": "--spec auto --slots 4 --max-model-len 262144 --kv-dtype q4 --default-thinking template --prefix-cache on --request-timeout 3600 --queue-timeout 1500 --no-vision --allow-unvalidated-pack",
+      "patches": [
+        "Text-only serving: the tested revision adds a separate vision shard that the pinned engine rejects even with --no-vision (first startup failed for this reason). The successful run used a separate view excluding only that vision shard and linking to the unchanged original text shards.",
+        "Requires --allow-unvalidated-pack: the engine warned that neither the target pack nor the draft pack was validated for this engine build."
+      ]
+    },
+    "editorial": {
+      "tier": 2,
+      "status": "evaluated",
+      "verdict_summary": "Lightweight comparison entry, not a production replacement for Qwen4-35B-A3B: a source-build REXL3 branch runs vcruz305's 4.38 bpw SAGE EXL3 pack at 26.0/71.1 tok/s (1-stream prose/code) on 4 slots, but the reasoning gate fails at 5/10 and the RealMark RIPAL C=1 score of 895.1 (A) hides 2 of 16 exact task passes.",
+      "commentary": "Evaluated as a comparison point against the REXL3 Qwen4-35B-A3B daily driver rather than as a resident option. It needs an unreleased source build (REXL3 branch engine/muse-glimmer-1-5 @ fedf876e, PR #238) plus --allow-unvalidated-pack, and it serves text only because the tested revision's separate vision shard is rejected by that engine even with --no-vision. Strengths: a small footprint (peak GPU compute memory 27932.0 MiB, peak host memory used 33.96 GiB, minimum 87.73 GiB available across 512 samples), strong code decode (71.1 tok/s 1-stream, 152.7 tok/s 4-stream aggregate) and GSM8K 97/100 with 0 errors. Weaknesses: 10-item reasoning gate 5/10 (fail), 1-stream prose only 26.0 tok/s, and RealMark RIPAL C=1 at 895.1 with 95.6% word match while just 2 of 16 tasks passed exactly. RealMark C=1 had to run with reasoning_effort \"low\" — with thinking disabled the model emitted no tool calls — while Qwen4-35B-A3B ran RealMark with reasoning_effort \"off\", so keep that difference in mind when comparing the two.",
+      "quality_risks": [
+        "Fails the 10-item reasoning gate at 5/10 (code 10/10, CoT 10/10); the RealMark A grade does not override this failure.",
+        "RealMark RIPAL C=1 is marked score_status \"with_failures_or_unverified_mix\" (valid: false): all 16 tasks completed but exact task accuracy was 0.125 (2 of 16 passed). The 95.6% figure is word-match accuracy, not exact task accuracy.",
+        "Major word corruption on RealMark L1/T9 (68% expected-word overlap).",
+        "Tool calling requires reasoning_effort \"low\"; the thinking-disabled attempt emitted no tool calls and was stopped, so it is not published as a score.",
+        "45 of 48 RealMark replies arrived in one burst, so the prefill/decode split rests on 3 samples.",
+        "C=1 did not stay well below 75 °C / 65 W and earlier benchmark phases exceeded those limits, so C=2 and C=4 were skipped (not recorded as zero).",
+        "Engine warned that neither the target pack nor the draft pack was validated for this build (--allow-unvalidated-pack).",
+        "Upstream notes that draft-on output is not token-identical to draft-off output."
+      ],
+      "x_draft": "LLemon Tier 2 (evaluated): vcruz305 — Muse Glimmer 1.5 30B EXL3 4.38 bpw + DFlash2 4.00 bpw on a source-build REXL3 branch — unrated. DGX Spark GB10 128 GB: 26.0/71.1 tok/s 1-stream prose/code, GSM8K 97%, but reasoning gate 5/10 and RealMark RIPAL C=1 895.1 hides 2/16 exact task passes.",
+      "rating_lemons": null,
+      "how_it_works": "A source build of REXL3 serves Meta's dense Muse Glimmer 1.5 30B using vcruz305's SAGE mixed-precision EXL3 weights at 4.38 bpw and a companion 4.00 bpw DFlash2 speculative drafter. A q4 KV cache supports the 262,144-token context window.",
+      "tricks": [
+        "SAGE assigns different EXL3 precision to different tensors; the kernels read each tensor's precision at load.",
+        "DFlash2 4.00 bpw speculative decoding with --spec auto.",
+        "q4 global KV cache; the model has 39 sliding-window (2048) layers and 13 global layers.",
+        "Prefix cache on, 4 slots, 262,144 max model length.",
+        "Built from source for CUDA sm_121."
+      ],
+      "compromises": [
+        "Text-only serving. The tested revision adds a separate vision shard, which the pinned engine rejects even with --no-vision; the first startup failed for this reason. The successful run used a separate view excluding only that vision shard and linking to the unchanged original text shards.",
+        "The older recipe revision 7b10e9f6 no longer exists; the tested revision is 4f9468c171128d96fb716e49c2e228ae1d7aa559.",
+        "Required --allow-unvalidated-pack: the engine warned that neither the target pack nor the draft pack was validated for that engine build.",
+        "Depends on an unreleased source-build branch.",
+        "Failed the 10-item reasoning gate (5/10), while code and CoT scored 10/10.",
+        "RealMark tool use required reasoning_effort: \"low\"; with thinking disabled the model emitted no tool calls.",
+        "Upstream notes that draft-on output is not token-identical to draft-off output."
+      ]
+    },
+    "claimed_metrics": [
+      {
+        "by": "author",
+        "metric": "Top-1 agreement vs official BF16 checkpoint (model card summary)",
+        "value": "95.92%",
+        "note": "Author-reported. The card's table lists held-out assistant-turn at 95.89% Top-1 and independent assistant-turn at 95.92% Top-1. Source: https://huggingface.co/vcruz305/Muse-Glimmer-1.5-30B-SAGE-REXL3-4.38bpw/blob/4f9468c171128d96fb716e49c2e228ae1d7aa559/README.md"
+      },
+      {
+        "by": "author",
+        "metric": "Mean KLD vs official BF16 checkpoint (model card summary)",
+        "value": 0.029,
+        "note": "Author-reported. The card's table lists held-out assistant-turn at 0.0290 mean KLD and independent assistant-turn at 0.0305 mean KLD. Source: https://huggingface.co/vcruz305/Muse-Glimmer-1.5-30B-SAGE-REXL3-4.38bpw/blob/4f9468c171128d96fb716e49c2e228ae1d7aa559/README.md"
+      },
+      {
+        "by": "author",
+        "metric": "Single-stream greedy Python tok/s",
+        "value": 35.57,
+        "note": "Author-reported DGX Spark figure. The upstream recipe does not identify which pack produced these speeds and its default pack is METAMUSIL-1.5, so pack and prompts differ or are unspecified — not directly comparable to our validated run. Source: https://github.com/vcruz305/Meta-Muse-Glimmer-1.5-SAGE-REXL3-recipe/blob/main/dgx-spark/README.md"
+      },
+      {
+        "by": "author",
+        "metric": "Single-stream sampled Python tok/s",
+        "value": 47.63,
+        "note": "Author-reported DGX Spark figure; pack and prompts unspecified (recipe default pack is METAMUSIL-1.5), so not directly comparable. Source: https://github.com/vcruz305/Meta-Muse-Glimmer-1.5-SAGE-REXL3-recipe/blob/main/dgx-spark/README.md"
+      },
+      {
+        "by": "author",
+        "metric": "C=4 greedy aggregate tok/s",
+        "value": 129.12,
+        "note": "Author-reported DGX Spark figure; pack and prompts unspecified (recipe default pack is METAMUSIL-1.5), so not directly comparable. Source: https://github.com/vcruz305/Meta-Muse-Glimmer-1.5-SAGE-REXL3-recipe/blob/main/dgx-spark/README.md"
+      },
+      {
+        "by": "author",
+        "metric": "C=4 sampled aggregate tok/s",
+        "value": 105.62,
+        "note": "Author-reported DGX Spark figure; pack and prompts unspecified (recipe default pack is METAMUSIL-1.5), so not directly comparable. Source: https://github.com/vcruz305/Meta-Muse-Glimmer-1.5-SAGE-REXL3-recipe/blob/main/dgx-spark/README.md"
+      }
+    ]
   }
 ]

@@ -21,6 +21,14 @@
         "release_url": "https://github.com/REXL3/REXL3/releases/tag/v0.1.5",
         "released_at": "2026-12-21",
         "notes": "Upstream tag v0.1.5 @ 5b710c61 — EXL3 + DFlash2 path. Binary rexl3-serve-0.1.5-5b710c61-linux-aarch64-sm121, SHA-256 438ecd8692cec6884531afb6dcad00d0eb8a37810b3434ee687cad945bad2b5d; runtimes rexl3-runtimes-v0.1.5.tar.gz, SHA-256 ccc9ec4903f8a605b19aaebe5c47ddcdd1d54c6069f59335a7da824f0dd35916. The 2026-12-24 test ran under an approved seven-day release-age waiver with these SHA-256-pinned binaries."
+      },
+      {
+        "version": "source build engine/muse-glimmer-1-5 @ fedf876e",
+        "tag": "engine/muse-glimmer-1-5",
+        "commit_sha": "fedf876e8c60907e3b8d0f1f077384d73b43bf2a",
+        "release_url": null,
+        "released_at": null,
+        "notes": "Source build of rexl3-serve from REXL3 branch engine/muse-glimmer-1-5 @ fedf876e8c60907e3b8d0f1f077384d73b43bf2a (REXL3 PR #238). The binary reports version 0.1.4 but is not the 0.1.4 release at 5dc1d10c. Built for CUDA sm_121 with nvcc 13.0.88; binary SHA-256 79ee35473e6018169fd3ca28ad15151fcb7c32e8e82d5619ac5e737a833612e2."
       }
     ]
   },

@@ -131,7 +131,8 @@ export type BenchmarkSuite = {
   harness: string;
   unit: BenchmarkUnit;
   scale_min: number;
-  scale_max: number;
+  /** Null when the harness reports an open-ended score with no recorded ceiling. */
+  scale_max: number | null;
   higher_is_better: boolean;
   url: string | null;
   description: string;
@@ -147,6 +148,17 @@ export type BenchmarkMeasurement = {
   subset?: string | null;
   harness_version?: string | null;
   notes?: string | null;
+};
+
+export type RunMediaProvenance = "validated" | "claimed" | "upstream";
+
+/** An original image published with a run (e.g. a harness chart). Never a regenerated substitute. */
+export type RunMedia = {
+  /** Repo-relative source path, e.g. public/realmark/muse-glimmer-c1.png */
+  path: string;
+  alt: string;
+  caption?: string | null;
+  provenance?: RunMediaProvenance | null;
 };
 
 export type BenchmarkRun = {
@@ -193,6 +205,10 @@ export type BenchmarkRun = {
     mean_accepted_len?: number | null;
     tok_per_step?: number | null;
   };
+  /** Run-level caveats and telemetry that don't fit the structured fields. */
+  notes?: string | null;
+  /** Original images published with the run (harness charts, screenshots). */
+  media?: RunMedia[] | null;
 };
 
 export type ChangelogEntry = {

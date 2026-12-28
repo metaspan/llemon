@@ -3,8 +3,8 @@
  * Build-time validation: JSON Schema + referential integrity for LLemon data.
  * Versions must resolve to upstream engine/model version entries — never invented.
  */
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { readFileSync, existsSync } from "node:fs";
+import { dirname, join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
@@ -16,6 +16,9 @@ const schemaDir = join(root, "schemas");
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
+
+/** Run media must point at a real committed image, so a placeholder can never pass validation. */
+const MEDIA_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"]);
 
 function loadJson(path) {
   return JSON.parse(readFileSync(path, "utf8"));
@@ -97,7 +100,7 @@ uniqueIds(runs, "run");
 uniqueIds(benchmarks, "benchmark");
 
 for (const suite of benchmarks) {
-  if (suite.scale_max < suite.scale_min) {
+  if (suite.scale_max != null && suite.scale_max < suite.scale_min) {
     errors.push(`Benchmark ${suite.id}: scale_max must be >= scale_min`);
   }
 }
@@ -236,15 +239,47 @@ for (const run of runs) {
       seenKey.add(key);
 
       const suite = benchmarkById.get(m.benchmark_id);
-      if (m.score < suite.scale_min || m.score > suite.scale_max) {
+      const outOfRange =
+        m.score < suite.scale_min || (suite.scale_max != null && m.score > suite.scale_max);
+      if (outOfRange) {
         errors.push(
-          `Run ${run.id}: measurement ${m.benchmark_id} score ${m.score} outside suite scale [${suite.scale_min}, ${suite.scale_max}]`
+          `Run ${run.id}: measurement ${m.benchmark_id} score ${m.score} outside suite scale [${suite.scale_min}, ${suite.scale_max ?? "∞"}]`
         );
       }
       if (m.unit != null && m.unit !== suite.unit) {
         errors.push(
           `Run ${run.id}: measurement ${m.benchmark_id} unit "${m.unit}" != suite unit "${suite.unit}"`
         );
+      }
+    }
+  }
+
+  if (run.media != null) {
+    if (!Array.isArray(run.media)) {
+      errors.push(`Run ${run.id}: media must be an array`);
+    } else {
+      const seenPath = new Set();
+      for (const [i, item] of run.media.entries()) {
+        const label = `Run ${run.id}: media[${i}]`;
+        const p = item.path;
+        if (typeof p !== "string" || !p.startsWith("public/")) {
+          errors.push(`${label} path must be repo-relative and start with "public/" (got ${JSON.stringify(p)})`);
+        } else if (!MEDIA_EXTENSIONS.has(extname(p).toLowerCase())) {
+          errors.push(`${label} path must end in a supported image extension (got ${p})`);
+        } else if (seenPath.has(p)) {
+          errors.push(`${label} duplicates media path ${p}`);
+        } else {
+          if (!existsSync(join(root, p))) {
+            errors.push(`${label} references a file that is not committed: ${p}`);
+          }
+          seenPath.add(p);
+        }
+        if (typeof item.alt !== "string" || item.alt.trim() === "") {
+          errors.push(`${label} alt must be non-empty (images need accessible text)`);
+        }
+        if (item.caption != null && (typeof item.caption !== "string" || item.caption.trim() === "")) {
+          errors.push(`${label} caption must be null or a non-empty string`);
+        }
       }
     }
   }
