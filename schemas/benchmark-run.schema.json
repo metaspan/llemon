@@ -120,6 +120,25 @@
         "mean_accepted_len": { "type": ["number", "null"] },
         "tok_per_step": { "type": ["number", "null"] }
       }
+    },
+    "notes": { "type": ["string", "null"] },
+    "media": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "alt"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "alt": { "type": "string", "minLength": 1 },
+          "caption": { "type": ["string", "null"] },
+          "provenance": {
+            "type": ["string", "null"],
+            "enum": ["validated", "claimed", "upstream", null]
+          }
+        }
+      }
     }
   }
 }

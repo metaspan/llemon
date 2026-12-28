@@ -107,7 +107,7 @@ const hasAny = Object.values(datasets).some((rows) => rows.length > 0);
     axis: string;
     unit: string;
     scale_min: number;
-    scale_max: number;
+    scale_max: number | null;
   };
 
   type CompareRow = {
@@ -138,7 +138,9 @@ const hasAny = Object.values(datasets).some((rows) => rows.length > 0);
     function formatVal(v: number, suite: SuiteMeta): string {
       if (suite.unit === "%") return `${v}%`;
       if (suite.unit === "tok/s") return `${v.toFixed(1)}`;
-      if (suite.unit === "/10" || suite.unit === "/12") return `${v}/${suite.scale_max}`;
+      if (suite.unit === "/10" || suite.unit === "/12") {
+        return `${v}/${suite.scale_max ?? (suite.unit === "/10" ? 10 : 12)}`;
+      }
       return String(v);
     }
 
@@ -174,7 +176,10 @@ const hasAny = Object.values(datasets).some((rows) => rows.length > 0);
       }
 
       const values = rows.flatMap((r) => [r.claimed, r.validated].filter((v): v is number => v != null));
-      const maxV = Math.max(suite.scale_max * 0.15, ...values) * 1.12;
+      const dataMax = values.length ? Math.max(...values) : 0;
+      // Open-ended suites (scale_max: null) use a data-driven axis rather than an invented ceiling.
+      const floor = suite.scale_max != null ? suite.scale_max * 0.15 : dataMax * 0.5;
+      const maxV = Math.max(floor, dataMax, 1) * 1.12;
       const rowH = compact ? 58 : 64;
       // Bottom pad leaves ~20px between tick numbers and the axis title
       const pad = { l: 148, r: 88, t: 16, b: 48 };

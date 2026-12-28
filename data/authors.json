@@ -178,5 +178,17 @@
       "huggingface": null,
       "web": null
     }
+  },
+  {
+    "id": "vcruz305",
+    "name": "Victor Cruz (vcruz305)",
+    "handle": "@vcruz305",
+    "bio": "SAGE mixed-precision EXL3 packs and DFlash2 drafters for REXL3 on DGX Spark.",
+    "links": {
+      "x": "https://x.com/vic305",
+      "github": "https://github.com/vcruz305",
+      "huggingface": "https://huggingface.co/vcruz305",
+      "web": null
+    }
   }
 ]

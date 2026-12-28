@@ -256,5 +256,23 @@
         "hf_url": "https://huggingface.co/Akahsizrr/fuse-1-Lite"
       }
     ]
+  },
+  {
+    "id": "muse-glimmer-1-5-30b",
+    "name": "meta-models/Muse-Glimmer-1.5-30B",
+    "family": "Muse Glimmer",
+    "architecture": "Dense multimodal 30B: 52 layers (39 SWA-2048 + 13 Global NoPE), 32 Q / 2 KV heads",
+    "params_total_b": 30,
+    "params_active_b": null,
+    "hf_url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+    "license": "Apache-2.0",
+    "versions": [
+      {
+        "version": "vcruz305/Muse-Glimmer-1.5-30B-SAGE-REXL3-4.38bpw@4f9468c171128d96fb716e49c2e228ae1d7aa559",
+        "checkpoint": "vcruz305/Muse-Glimmer-1.5-30B-SAGE-REXL3-4.38bpw",
+        "precision_note": "EXL3 4.38 bpw SAGE quant for REXL3 (trunk 4.3811 bpw per model card)",
+        "hf_url": "https://huggingface.co/vcruz305/Muse-Glimmer-1.5-30B-SAGE-REXL3-4.38bpw/tree/4f9468c171128d96fb716e49c2e228ae1d7aa559"
+      }
+    ]
   }
 ]

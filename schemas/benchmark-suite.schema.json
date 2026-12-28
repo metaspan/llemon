@@ -42,7 +42,7 @@
       "enum": ["%", "/10", "/12", "score", "tok/s"]
     },
     "scale_min": { "type": "number" },
-    "scale_max": { "type": "number" },
+    "scale_max": { "type": ["number", "null"] },
     "higher_is_better": { "type": "boolean" },
     "url": {
       "type": ["string", "null"],

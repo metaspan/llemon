@@ -60,6 +60,30 @@
     "description": "RealMark quality suite — registered for claimed or validated scores once measured on DGX Spark."
   },
   {
+    "id": "realmark-ripal",
+    "name": "RealMark RIPAL",
+    "category": "agentic",
+    "harness": "realmark",
+    "unit": "score",
+    "scale_min": 0,
+    "scale_max": null,
+    "higher_is_better": true,
+    "url": null,
+    "description": "RealMark RIPAL score for tool-using tasks over long context. RIPAL is not a 0–100 quality percentage."
+  },
+  {
+    "id": "realmark-ripal-match",
+    "name": "RealMark RIPAL word match",
+    "category": "general",
+    "harness": "realmark",
+    "unit": "%",
+    "scale_min": 0,
+    "scale_max": 100,
+    "higher_is_better": true,
+    "url": null,
+    "description": "Share of expected words recovered in RealMark RIPAL replies. Word match is not task accuracy — a run can score high here while failing most tasks."
+  },
+  {
     "id": "lm-bench",
     "name": "lm_bench",
     "category": "general",
