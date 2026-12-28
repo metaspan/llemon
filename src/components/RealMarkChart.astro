@@ -1,0 +1,294 @@
+---
+import type { BenchmarkRun } from "../lib/types";
+
+interface Props {
+  runs: BenchmarkRun[];
+  launchFlags?: string | null;
+}
+
+const { runs, launchFlags } = Astro.props;
+
+const HARDWARE_LABELS: Record<string, string> = {
+  "dgx-spark-gb10-128gb": "DGX Spark GB10 128GB",
+  remote: "remote",
+  "gb300-tp4": "GB300 TP4",
+  unknown: "unknown hardware",
+};
+
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const chartRuns = runs.filter((r) => r.realmark);
+const scored = chartRuns.find((r) => r.measurements.some((m) => m.benchmark_id === "realmark-ripal"));
+const rm = scored?.realmark;
+const ripal = scored?.measurements.find((m) => m.benchmark_id === "realmark-ripal");
+const match = scored?.measurements.find((m) => m.benchmark_id === "realmark-ripal-match");
+
+// Grade and server context setting come from the recorded data, not literals.
+const grade = ripal?.notes?.match(/grade ([A-Za-z+−-]+)/)?.[1] ?? null;
+const gradeSuffix = grade ? ` (${grade})` : "";
+const maxModelLen = Number(launchFlags?.match(/--max-model-len (\d+)/)?.[1] ?? NaN);
+const hardwareLabel = scored
+  ? (HARDWARE_LABELS[scored.hardware_profile] ?? scored.hardware_profile)
+  : "";
+const reachedCeiling = chartRuns.some(
+  (r) => Number.isFinite(maxModelLen) && (r.realmark?.context_stop_tokens ?? Infinity) < maxModelLen,
+);
+
+const labelFor = (r: BenchmarkRun) => {
+  if (r.config_label.includes("--no-vision")) return "--no-vision";
+  if (r.config_label.includes("Vision ON")) return "Vision ON";
+  return r.config_label;
+};
+
+const fmt = (v: number) => v.toLocaleString("en-US");
+
+const provisionalLabel =
+  rm && rm.status === "provisional_partial"
+    ? `provisional (${rm.tasks_completed}/${rm.tasks_total} partial)`
+    : rm?.status === "aborted"
+      ? "aborted"
+      : rm?.status === "complete"
+        ? "complete"
+        : "";
+
+const comparisons = rm?.comparisons ?? [];
+const corrupted = rm?.corrupted_tasks ?? [];
+
+const COLORS = {
+  bg: "#0b261d",
+  grid: "#14382c",
+  line: "#194536",
+  text: "#f3f7f4",
+  dim: "#9cb7aa",
+  mute: "#6f8f80",
+  accent: "#facc15",
+  warn: "#fbbf24",
+  info: "#7dd3c0",
+  danger: "#f87171",
+};
+
+const W = 920;
+const padL = 250;
+const padR = 30;
+const plotW = W - padL - padR;
+
+function bars(
+  y0: number,
+  rowH: number,
+  items: { label: string; sub?: string; value: number; max: number; color: string; valueText: string; tip: string }[],
+) {
+  let out = "";
+  items.forEach((it, i) => {
+    const cy = y0 + i * rowH;
+    const w = it.max > 0 ? Math.max(1, (it.value / it.max) * plotW) : 1;
+    out += `
+      <text x="${padL - 10}" y="${cy + 4}" text-anchor="end" fill="${COLORS.text}" font-size="12" font-family="IBM Plex Sans, sans-serif">${esc(it.label)}</text>
+      ${it.sub ? `<text x="${padL - 10}" y="${cy + 18}" text-anchor="end" fill="${COLORS.mute}" font-size="9.5" font-family="IBM Plex Mono, monospace">${esc(it.sub)}</text>` : ""}
+      <rect x="${padL}" y="${cy - 9}" width="${plotW}" height="18" fill="${COLORS.bg}" stroke="${COLORS.grid}"/>
+      <rect x="${padL}" y="${cy - 9}" width="${w}" height="18" fill="${it.color}" opacity="0.85"><title>${esc(it.tip)}</title></rect>
+      <text x="${padL + w + 8}" y="${cy + 4}" fill="${it.color}" font-size="12" font-family="IBM Plex Mono, monospace">${esc(it.valueText)}</text>`;
+  });
+  return { svg: out, bottom: y0 + items.length * rowH };
+}
+
+function panelTitle(y: number, title: string, sub: string) {
+  return `
+    <text x="24" y="${y}" fill="${COLORS.text}" font-size="13" font-weight="600" font-family="IBM Plex Sans, sans-serif">${esc(title)}</text>
+    <text x="24" y="${y + 16}" fill="${COLORS.mute}" font-size="10.5" font-family="IBM Plex Mono, monospace">${esc(sub)}</text>`;
+}
+
+const show = rm != null && scored != null && ripal?.score != null;
+let svg = "";
+if (show && rm && scored && ripal) {
+// ---- Panel 1: RIPAL C=1 score vs recorded comparisons -------------------
+const ripalMax = Math.max(ripal.score, ...comparisons.map((c) => c.score), 1);
+const ripalAxisMax = Math.ceil((ripalMax * 1.12) / 500) * 500;
+const scoreItems = [
+  {
+    label: scored ? labelFor(scored) : "This recipe",
+    sub: `${rm?.harness_version ?? "ripal"} ${ripal!.subset ?? "C=1"} · ${provisionalLabel}`,
+    value: ripal!.score,
+    max: ripalAxisMax,
+    color: COLORS.accent,
+    valueText: `${ripal!.score.toFixed(1)}${gradeSuffix} · ${provisionalLabel}`,
+    tip: `RealMark RIPAL ${ripal!.subset ?? "C=1"} ${ripal!.score}${grade ? ` grade ${grade}` : ""} (${provisionalLabel}; ${rm?.tasks_passed_exact ?? 0} of ${rm?.tasks_total ?? "—"} tasks passed exactly; edit quality ${match?.score}% is not task accuracy)`,
+  },
+  ...comparisons.map((c) => ({
+    label: c.label,
+    sub: `${rm?.harness_version ?? "RealMark"} ${ripal!.subset ?? ""} · ${c.tasks_completed ?? "—"}/${c.tasks_total ?? "—"} complete${c.source_url ? " · source noted" : ""}`,
+    value: c.score,
+    max: ripalAxisMax,
+    color: COLORS.info,
+    valueText: `${fmt(c.score)} (${c.grade ?? "—"})${c.edit_match_pct != null ? ` · ${c.edit_match_pct}% match` : ""}`,
+    tip: `${c.label} — RIPAL ${c.score} grade ${c.grade ?? "—"}, ${c.edit_match_pct ?? "—"}% match, ${c.tasks_completed ?? "—"}/${c.tasks_total ?? "—"} complete${c.notes ? ` · ${c.notes}` : ""}`,
+  })),
+];
+const p1y = 64;
+const p1 = bars(p1y, 46, scoreItems);
+const p1axis = [0, 0.25, 0.5, 0.75, 1]
+  .map((t) => {
+    const x = padL + t * plotW;
+    return `<line x1="${x}" y1="${p1y - 14}" x2="${x}" y2="${p1.bottom}" stroke="${COLORS.grid}"/><text x="${x}" y="${p1.bottom + 14}" text-anchor="middle" fill="${COLORS.mute}" font-size="10" font-family="IBM Plex Mono, monospace">${fmt(Math.round(t * ripalAxisMax))}</text>`;
+  })
+  .join("");
+
+// ---- Panel 2: completion and edit quality --------------------------------
+const p2y = p1.bottom + 56;
+const p2 = bars(p2y, 40, [
+  {
+    label: "Measured tasks completed",
+    sub: `of ${rm.tasks_total ?? 16}`,
+    value: rm.tasks_completed ?? 0,
+    max: rm.tasks_total ?? 16,
+    color: COLORS.info,
+    valueText: `${rm.tasks_completed}/${rm.tasks_total}`,
+    tip: `${rm.tasks_completed} of ${rm.tasks_total} measured tasks completed before the memory guardrail stopped the run (${rm.tasks_unfinished} unfinished)`,
+  },
+  {
+    label: "Exact task passes",
+    sub: "the accuracy number",
+    value: rm.tasks_passed_exact ?? 0,
+    max: rm.tasks_total ?? 16,
+    color: COLORS.accent,
+    valueText: `${rm.tasks_passed_exact}/${rm.tasks_total} exact`,
+    tip: `${rm.tasks_passed_exact} of ${rm.tasks_total} tasks passed exactly (task_accuracy ${rm.task_accuracy}); ${rm.tasks_failed} failed with partial credit`,
+  },
+  {
+    label: "Edit / word match",
+    sub: "quality, not accuracy",
+    value: match?.score ?? 0,
+    max: 100,
+    color: COLORS.warn,
+    valueText: `${match?.score}%`,
+    tip: `${match?.score}% edit/word quality — not exact task accuracy`,
+  },
+]);
+
+// ---- Panel 3: word-corruption flags --------------------------------------
+const p3y = p2.bottom + 56;
+const p3 = bars(
+  p3y,
+  34,
+  corrupted.map((c) => ({
+    label: c.task_id,
+    sub: "major word corruption",
+    value: c.expected_word_overlap_pct,
+    max: 100,
+    color: COLORS.danger,
+    valueText: `${c.expected_word_overlap_pct}%`,
+    tip: `${c.task_id}: major word corruption flagged — ${c.expected_word_overlap_pct}% expected-word overlap`,
+  })),
+);
+
+// ---- Panel 4: context reached vs memory ceiling ----------------------------
+const p4y = p3.bottom + 56;
+const ctxItems = chartRuns
+  .filter((r) => r.realmark?.context_stop_tokens != null)
+  .map((r) => {
+    const m = r.realmark!;
+    const aborted = m.status === "aborted";
+    return {
+      label: labelFor(r),
+      sub: `MemAvailable ${m.mem_available_before_gib} → ${m.mem_available_at_stop_gib} GiB`,
+      value: m.context_stop_tokens ?? 0,
+      max: 0,
+      color: aborted ? COLORS.danger : COLORS.accent,
+      valueText: `${fmt(m.context_stop_tokens ?? 0)} tok · ${aborted ? "aborted, no score" : `${m.tasks_completed}/${m.tasks_total} tasks`}`,
+      tip: `${labelFor(r)}: stopped at ${fmt(m.context_stop_tokens ?? 0)} context tokens when MemAvailable hit ${m.mem_available_at_stop_gib} GiB (${m.memory_guardrail_gib} GiB guardrail)${aborted ? " — no score recorded" : ""}`,
+    };
+  });
+// Axis max = configured server context (from launch flags) when known, else the furthest recorded stop.
+const MAX_CTX = Number.isFinite(maxModelLen)
+  ? maxModelLen
+  : Math.max(1, ...ctxItems.map((i) => i.value)) * 1.05;
+ctxItems.forEach((i) => (i.max = MAX_CTX));
+const p4 = bars(p4y, 46, ctxItems);
+const p4axis = [0, 0.25, 0.5, 0.75, 1]
+  .map((t) => {
+    const x = padL + t * plotW;
+    return `<line x1="${x}" y1="${p4y - 14}" x2="${x}" y2="${p4.bottom}" stroke="${COLORS.grid}"/><text x="${x}" y="${p4.bottom + 14}" text-anchor="middle" fill="${COLORS.mute}" font-size="10" font-family="IBM Plex Mono, monospace">${fmt(Math.round((t * MAX_CTX) / 1000))}K</text>`;
+  })
+  .join("");
+const track = Number.isFinite(maxModelLen)
+  ? `
+  <rect x="${padL}" y="${p4y - 14}" width="${plotW}" height="${p4.bottom - (p4y - 14)}" fill="none" stroke="${COLORS.line}" stroke-dasharray="4 3"/>
+  <text x="${W - padR}" y="${p4y - 20}" text-anchor="end" fill="${COLORS.mute}" font-size="10" font-family="IBM Plex Mono, monospace">dashed track = configured ${fmt(maxModelLen)} tok — not validated</text>`
+  : "";
+
+const H = p4.bottom + 34;
+
+const ctxDesc = chartRuns
+  .filter((r) => r.realmark?.context_stop_tokens != null)
+  .map(
+    (r) =>
+      `${labelFor(r)} run stopped at ${fmt(r.realmark!.context_stop_tokens ?? 0)} context tokens (MemAvailable ${r.realmark!.mem_available_before_gib} → ${r.realmark!.mem_available_at_stop_gib} GiB)`,
+  )
+  .join("; ");
+
+const desc = `RealMark RIPAL ${ripal.subset ?? "C=1"} ${provisionalLabel}: score ${ripal.score}${grade ? ` grade ${grade}` : ""} with ${rm.tasks_completed} of ${rm.tasks_total} measured tasks completed, ${rm.tasks_passed_exact} exact passes, ${match?.score}% edit quality; major word corruption on ${corrupted.map((c) => `${c.task_id} (${c.expected_word_overlap_pct}%)`).join(", ")}. Comparison: ${comparisons.map((c) => `${c.label} ${fmt(c.score)} (${c.grade}), ${c.tasks_completed}/${c.tasks_total} complete`).join("; ")}. ${ctxDesc}, against a ${rm.memory_guardrail_gib} GiB MemAvailable guardrail. Bars use recorded endpoints only.`;
+
+svg = `
+<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="realmark-svg-title realmark-svg-desc" style="width:100%;height:auto;display:block">
+  <title id="realmark-svg-title">RealMark RIPAL ${esc(ripal.subset ?? "C=1")} — ${esc(provisionalLabel)}</title>
+  <desc id="realmark-svg-desc">${esc(desc)}</desc>
+  <rect x="0" y="0" width="${W}" height="${H}" fill="${COLORS.bg}"/>
+  ${panelTitle(30, `RealMark RIPAL ${ripal.subset ?? "C=1"} (${rm.harness_version}) — ${provisionalLabel}`, `score · validated on ${hardwareLabel}`)}
+  ${p1axis}${p1.svg}
+  ${panelTitle(p2y - 34, "Completion and edit quality", `${rm.tasks_passed_exact} of ${rm.tasks_total} tasks passed exactly — edit quality is not accuracy`)}
+  ${p2.svg}
+  ${panelTitle(p3y - 34, "Tasks flagged with major word corruption", "expected-word overlap, lower is worse")}
+  ${p3.svg}
+  ${panelTitle(p4y - 38, "Context reached before the memory ceiling", `runs stopped at the ${rm.memory_guardrail_gib} GiB MemAvailable guardrail`)}
+  ${track}${p4axis}${p4.svg}
+</svg>`;
+}
+---
+
+{
+  show && rm && scored && ripal?.score != null && (
+    <section class="section" aria-labelledby="realmark-heading">
+      <div class="section-head">
+        <h2 id="realmark-heading">
+          RealMark chart <span class="badge badge-claim">{provisionalLabel}</span>
+        </h2>
+        <p>
+          Build-time inline SVG from recorded endpoints and discrete values only — no interpolated
+          data points. Scored on {HARDWARE_LABELS[scored!.hardware_profile] ?? scored!.hardware_profile}.
+        </p>
+      </div>
+      <figure class="panel" style="margin:0;padding:0.9rem">
+        <div set:html={svg} />
+        <figcaption class="muted" style="font-size:0.82rem;margin-top:0.7rem">
+          Score {ripal.score}{grade ? ` (grade ${grade})` : ""} is <strong>{provisionalLabel}</strong>:
+          valid: {String(rm.valid)}{rm.score_status ? `, score_status "{rm.score_status}"` : ""}
+          {" "}&mdash; {rm.tasks_completed} of {rm.tasks_total} measured tasks
+          completed, {rm.tasks_unfinished} unfinished, {rm.tasks_passed_exact} passed
+          exactly; the {match?.score}% figure is edit/word quality, not task accuracy. Comparison
+          {comparisons.length === 1 ? "" : "s"}:{" "}
+          {comparisons.map((c, i) => (
+            <>
+              {i > 0 ? "; " : ""}
+              {c.label} — RIPAL {c.score} ({c.grade}), {c.edit_match_pct}% match, {c.tasks_completed}/{c.tasks_total}
+              complete{c.source_url ? (
+                <>
+                  {" "}
+                  · <a href={c.source_url} target="_blank" rel="noopener noreferrer">source</a>
+                </>
+              ) : null}
+              {c.notes ? ` · ${c.notes}` : ""}
+            </>
+          ))}
+          {reachedCeiling && Number.isFinite(maxModelLen) ? (
+            <>
+              . No validated run completed at the configured {fmt(maxModelLen)}-token context; that setting
+              is not validated.
+            </>
+          ) : (
+            "."
+          )}
+        </figcaption>
+      </figure>
+    </section>
+  )
+}
