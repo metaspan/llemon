@@ -45,7 +45,10 @@ export function gateFallbackMeasurement(
   const { reasoning_10: r, code_10: c, cot_10: t } = run.quality;
   if (r != null || c != null || t != null) return null;
   for (const id of GATE_FALLBACK_SUITES) {
-    const m = pickMeasurement(run.measurements, id, "validated");
+    const list = run.measurements.filter(
+      (m) => m.benchmark_id === id && m.provenance === "validated"
+    );
+    const m = list.find((m) => m.subset == null || m.subset === "") ?? list[0];
     if (m) return m;
   }
   return null;

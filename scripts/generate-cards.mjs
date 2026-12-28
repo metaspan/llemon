@@ -68,7 +68,7 @@ function gateFallbackMeasurement(run) {
       (m) => m.benchmark_id === id && m.provenance === "validated"
     );
     if (!list.length) continue;
-    return list.find((m) => !m.subset || m.subset === "code" || m.subset === "standard") ?? list[0];
+    return list.find((m) => m.subset == null || m.subset === "") ?? list[0];
   }
   return null;
 }
