@@ -163,9 +163,16 @@ for (const run of runs) {
     errors.push(`Run ${run.id}: unknown recipe_id "${run.recipe_id}"`);
   } else {
     const recipe = recipeById.get(run.recipe_id);
-    if (run.recipe_version !== recipe.version) {
+    // The primary run must match the recipe's current version; preserved
+    // non-primary runs may belong to a version listed in historical_versions.
+    const allowedVersions = [recipe.version, ...(recipe.historical_versions ?? [])];
+    if (run.is_primary && run.recipe_version !== recipe.version) {
       errors.push(
-        `Run ${run.id}: recipe_version "${run.recipe_version}" != recipe.version "${recipe.version}"`
+        `Run ${run.id}: primary recipe_version "${run.recipe_version}" != recipe.version "${recipe.version}"`
+      );
+    } else if (!run.is_primary && !allowedVersions.includes(run.recipe_version)) {
+      errors.push(
+        `Run ${run.id}: recipe_version "${run.recipe_version}" not in recipe versions [${allowedVersions.join(", ")}]`
       );
     }
     if (run.base_model_id !== recipe.base_model_id) {

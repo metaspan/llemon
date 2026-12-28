@@ -2,18 +2,19 @@
   {
     "id": "rexl3-qwen4-35b-dflash2",
     "title": "REXL3 — Qwen4-35B-A3B EXL3 5.89 bpw + DFlash2 4.00 bpw",
-    "version": "0.1.4",
+    "version": "0.1.5",
+    "historical_versions": ["0.1.4"],
     "author_id": "rexl3",
     "base_model_id": "qwen4-35b-a3b",
     "model_version": "Qwen4-35B-A3B-EXL3-5.89bpw-SAGE-REXL3",
     "engine_id": "rexl3",
-    "engine_version": "0.1.4",
+    "engine_version": "0.1.5",
     "quant_label": "EXL3 5.89 bpw (+ 4.00 bpw draft)",
     "source": {
       "post_url": null,
       "repo_url": "https://github.com/REXL3/REXL3",
-      "hf_checkpoint_url": null,
-      "published_at": "2026-12-18",
+      "hf_checkpoint_url": "https://huggingface.co/r0b0tlab/Qwen4-35B-A3B-EXL3-5.89bpw-SAGE-REXL3/tree/45369ceca7638c7ebb7e40c6642cb63e6ad2ad7d",
+      "published_at": "2026-12-21",
       "audit_source_url": null
     },
     "stack": {
@@ -27,33 +28,53 @@
       "drafter": {
         "type": "DFlash2",
         "checkpoint": "Qwen4-35B-A3B-DFlash2-EXL3-4.00bpw",
-        "notes": "DFlash2 drafter at 4.00 bpw EXL3"
+        "notes": "DFlash2 drafter at 4.00 bpw EXL3. Target and drafter packs are published by r0b0tlab (https://huggingface.co/r0b0tlab); the upstream v0.1.5 pack sheet pins the target at 45369ceca7638c7ebb7e40c6642cb63e6ad2ad7d and the drafter at fad58cd4ad9a9d36df83f04cf2077ca9fad99bab"
       },
-      "launch_flags": "--spec auto --max-model-len 262144 --prefix-cache on --no-vision --default-reasoning-effort high --slots 16 --queue-timeout 1500",
+      "launch_flags": "--spec auto --max-model-len 262144 --prefix-cache on --no-vision --default-reasoning-effort high --slots 16 --queue-timeout 1500 --sampling-defaults config/sampling_defaults.json",
       "patches": []
     },
     "editorial": {
       "tier": 1,
       "status": "resident",
-      "verdict_summary": "Current Daily Driver — best all-around quality / speed / headroom balance.",
-      "commentary": "Current production daily driver. Best all-around balance of reasoning quality (8/10, GSM8K 97%), memory headroom (~59.4 GiB peak leaving room for co-resident services), 16-slot concurrency, and strong 1-stream and 4-stream speeds without sub-4-bit quality loss.",
-      "quality_risks": [],
-      "x_draft": "LLemon Tier 1 resident: REXL3 0.1.4 Qwen4-35B EXL3 5.89bpw + DFlash2. 4.5 lemons — PASS 8/10/10, GSM8K 97%, 74.2/117.8 tok/s (1-stream prose/code), 16 slots, 59.4 GiB peak on DGX Spark GB10 128 GB.",
+      "verdict_summary": "Current Daily Driver — best all-around quality / speed / headroom balance, revalidated at 0.1.5 (2026-12-24): gates 8/10/10, GSM8K 97%, 81.2/133.2 tok/s 1-stream prose/code. RealMark RIPAL C=1 scores 1,592.6 (90.2% word match) with quality caveats; C=2 aborted during warmup (host hang); C=4 was not run.",
+      "commentary": "Tier 1 daily-driver pick, revalidated on REXL3 0.1.5 (2026-12-24): gates 8/10 reasoning, 10/10 code, 10/10 CoT, GSM8K 97% with 0 errors, 81.2/133.2 tok/s 1-stream prose/code and 141.6/175.3 tok/s aggregate 4-stream on 16 slots. Host memory used during the run was 65.69 GiB with 56.08 GiB available before the RealMark C=2 hang; GPU temperature peaked at 83 °C and power at 80.11 W (host telemetry, not a labeled GPU memory peak, so the run's memory fields stay null). Target and drafter packs are published by r0b0tlab. RealMark RIPAL C=1 (reasoning off, ripal-v19) scored 1,592.6 (A-) with 90.2% (A-) word match over 16/16 tasks in 231.55 s, with caveats: one mixed record (L1/T12, half credit) and major word corruption on four tasks (L1/T2 67%, L1/T6 65%, L1/T10 63%, L1/T14 58% expected-word overlap). C=2 aborted during warmup at ~144K total context (2x72K concurrent prefill) and hard-hung the DGX Spark GB10 128GB host — power cycle required — so no C=2/C=4 scores are recorded; C=4 was not run. This run validates the 0.1.5 build; it is not a claim that production deployments have switched from 0.1.4. On 0.1.5, Qwen tool results must be sent as role: tool messages — a <tool_response>-wrapped user message is treated as plain text.",
+      "quality_risks": [
+        "RealMark C=1 recorded a mixed record (L1/T12, target ID with a distractor's text, half credit) and major word corruption on four tasks: L1/T2 67%, L1/T6 65%, L1/T10 63%, L1/T14 58% expected-word overlap",
+        "RealMark C=2 aborted during warmup at ~144K total context (72K per stream; 2x72K concurrent prefill); the DGX Spark GB10 128GB host hard-hung and required a power cycle, and RealMark reported the response missed its 116.973s deadline twice. C=2 and C=4 results are unavailable — no zero scores are recorded",
+        "The SSE stream was buffered by the tokenizer shim, so all 48 of 48 C=1 replies arrived in one burst; no C=1 prefill or decode split was reported",
+        "On v0.1.5 Qwen tool results must be sent as role: tool messages; a <tool_response>-wrapped user message is now treated as plain text"
+      ],
+      "x_draft": "LLemon Tier 1 resident: REXL3 0.1.5 Qwen4-35B EXL3 5.89bpw + DFlash2. 4.5 lemons — PASS 8/10/10, GSM8K 97%, 81.2/133.2 tok/s (1-stream prose/code), 141.6/175.3 tok/s (4-stream agg), 16 slots, RealMark RIPAL C=1 1,592.6 / 90.2% match (C=2 hang, no score) on DGX Spark GB10 128 GB.",
       "rating_lemons": 4.5,
-      "how_it_works": "Serves Qwen4-35B-A3B on DGX Spark via EXL3 mixed-precision weights at 5.89 bpw with a DFlash2 speculative drafter at 4.00 bpw, keeping quality above the gate while leaving ~68 GiB of 128 GB headroom for co-resident work.",
+      "how_it_works": "REXL3 0.1.5 serves Qwen4-35B-A3B on DGX Spark GB10 128GB using EXL3 SAGE mixed-precision weights at 5.89 bpw, with a 4.00 bpw DFlash2 speculative drafter (--spec auto). v0.1.5 keeps the draft-aware budget on GB10 with a DFlash2 draft instead of applying a second, draft-unaware trim (per the upstream release notes). Prefix caching and a 262,144-token context window are enabled across 16 slots (queue timeout 1500); the engine logged kv_dtype=bf16 and loaded DFlash2 without MTP.",
       "tricks": [
-        "EXL3 5.89 bpw SAGE mixed-precision experts",
-        "DFlash2 4.00 bpw speculative drafter",
-        "Prefix cache on with 262k max model length",
-        "16 concurrent slots with queue timeout 1500",
-        "Default reasoning effort set to high"
+        "EXL3 5.89 bpw SAGE mixed-precision weights",
+        "DFlash2 4.00 bpw speculative drafter with --spec auto",
+        "v0.1.5 keeps the draft-aware budget on GB10 with a DFlash2 draft instead of applying a second, draft-unaware trim (per the upstream release notes)",
+        "Prefix cache on, 262,144 max model length, BF16 KV cache, 16 slots, queue timeout 1500"
       ],
       "compromises": [
         "--no-vision disables image input",
-        "Reasoning gate lands at 8/10 (not 9/10) despite strong GSM8K 97%"
+        "Reasoning gate is 8/10 despite GSM8K 97%",
+        "RealMark C=1 recorded mixed records and major word corruption on four tasks",
+        "The host hard-hung during RealMark C=2 warmup with 2x72K concurrent prefill; C=2 and C=4 RealMark results are unavailable",
+        "Tool results should be sent as tool messages on v0.1.5"
       ]
     },
-    "claimed_metrics": []
+    "claimed_metrics": [
+      {
+        "by": "author",
+        "metric": "Single-stream generation, DFlash2 choice (median of 4 runs)",
+        "value": "95.4 tok/s (range 95.0–96.0)",
+        "note": "Author-reported by REXL3, measured on REXL3 0.1.4 at commit 5dc1d10c4cee — not v0.1.5 — and not directly comparable to the validated prose/code decode workloads. Source: https://github.com/REXL3/REXL3/blob/v0.1.5/docs/packs/qwen4-35b-a3b.md"
+      },
+      {
+        "by": "author",
+        "metric": "Prompt speed at 50% window fill (131,107 tokens, cold)",
+        "value": "1,874 tok/s",
+        "note": "Author-reported by REXL3, measured on REXL3 0.1.4 at commit 5dc1d10c4cee — not v0.1.5. Source: https://github.com/REXL3/REXL3/blob/v0.1.5/docs/packs/qwen4-35b-a3b.md"
+      }
+    ]
   },
   {
     "id": "aldrise-v8-2-nvfp4",
