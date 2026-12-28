@@ -13,7 +13,7 @@
         "version": "Qwen4-35B-A3B-EXL3-5.89bpw-SAGE-REXL3",
         "checkpoint": "Qwen4-35B-A3B-EXL3-5.89bpw-SAGE-REXL3",
         "precision_note": "EXL3 5.89 bpw SAGE quant for REXL3",
-        "hf_url": null
+        "hf_url": "https://huggingface.co/r0b0tlab/Qwen4-35B-A3B-EXL3-5.89bpw-SAGE-REXL3/tree/45369ceca7638c7ebb7e40c6642cb63e6ad2ad7d"
       },
       {
         "version": "RadixArk Qwen4-35B-A3B-NVFP4",
