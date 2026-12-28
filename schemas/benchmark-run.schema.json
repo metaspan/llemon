@@ -122,6 +122,67 @@
       }
     },
     "notes": { "type": ["string", "null"] },
+    "realmark": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["harness_version", "status"],
+      "properties": {
+        "harness_version": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "enum": ["complete", "provisional_partial", "aborted"] },
+        "valid": { "type": ["boolean", "null"] },
+        "score_status": { "type": ["string", "null"] },
+        "warmup_valid": { "type": ["boolean", "null"] },
+        "reasoning_effort": { "type": ["string", "null"] },
+        "tasks_total": { "type": ["integer", "null"], "minimum": 0 },
+        "tasks_completed": { "type": ["integer", "null"], "minimum": 0 },
+        "tasks_passed_exact": { "type": ["integer", "null"], "minimum": 0 },
+        "tasks_failed": { "type": ["integer", "null"], "minimum": 0 },
+        "tasks_unfinished": { "type": ["integer", "null"], "minimum": 0 },
+        "task_accuracy": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "responses": { "type": ["integer", "null"], "minimum": 0 },
+        "api_errors": { "type": ["integer", "null"], "minimum": 0 },
+        "cancelled_requests": { "type": ["integer", "null"], "minimum": 0 },
+        "scored_duration_s": { "type": ["number", "null"], "minimum": 0 },
+        "peak_scored_context_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "context_stop_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "memory_guardrail_gib": { "type": ["number", "null"], "minimum": 0 },
+        "mem_available_before_gib": { "type": ["number", "null"], "minimum": 0 },
+        "mem_available_at_stop_gib": { "type": ["number", "null"], "minimum": 0 },
+        "prefix_cache_hit_share_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "thinking_share_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "corrupted_tasks": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["task_id", "expected_word_overlap_pct"],
+            "properties": {
+              "task_id": { "type": "string", "minLength": 1 },
+              "expected_word_overlap_pct": { "type": "number", "minimum": 0, "maximum": 100 }
+            }
+          }
+        },
+        "comparisons": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "score"],
+            "properties": {
+              "label": { "type": "string", "minLength": 1 },
+              "score": { "type": "number" },
+              "grade": { "type": ["string", "null"] },
+              "edit_match_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+              "tasks_completed": { "type": ["integer", "null"], "minimum": 0 },
+              "tasks_total": { "type": ["integer", "null"], "minimum": 0 },
+              "source_url": { "type": ["string", "null"], "format": "uri" },
+              "notes": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "notes": { "type": ["string", "null"] }
+      }
+    },
     "media": {
       "type": "array",
       "minItems": 0,

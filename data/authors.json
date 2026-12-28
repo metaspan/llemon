@@ -190,5 +190,17 @@
       "huggingface": "https://huggingface.co/vcruz305",
       "web": null
     }
+  },
+  {
+    "id": "deepseek-ai",
+    "name": "DeepSeek (deepseek-ai)",
+    "handle": "@deepseek_ai",
+    "bio": "Publisher of the DeepSeek-V4 open MoE model family, including DeepSeek-V4.1-Flash-1214.",
+    "links": {
+      "x": "https://x.com/deepseek_ai",
+      "github": "https://github.com/deepseek-ai",
+      "huggingface": "https://huggingface.co/deepseek-ai",
+      "web": null
+    }
   }
 ]

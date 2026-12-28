@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-28",
+    "headline": "Evaluated vcruz305's DeepSeek-V4.1-Flash-1214 1.55 bpw SAGE-REXL3 on REXL3 v0.1.5",
+    "verdict": "watchlist",
+    "recipe_ids": [
+      "vcruz305-deepseek-v4-1-flash-1214-sage-rexl3-1-55bpw"
+    ],
+    "summary": "Adds one Tier 2 recipe by Victor Cruz (vcruz305) — the default base SAGE EXL3 1.55 bpw pack of deepseek-ai/DeepSeek-V4.1-Flash-1214 (552B MoE, 16B active decode / 8B prefill) — with two validated 2026-12-28 DGX Spark GB10 128 GB runs. The primary Vision ON core run passes the gate at 28/30 (reasoning 8/10, code 10/10, CoT 10/10) with GSM8K 100/100 and 26.2/50.8 tok/s 1-stream prose/code (42.6/73.4 tok/s 4-stream aggregate, 4 slots). The secondary --no-vision run records RealMark RIPAL C=1 at 830.8 (B+) — provisional (12/16 partial), valid: false, score_status \"interrupted_partial\", 0/16 exact task passes, 88.9% edit quality, word corruption on four tasks (L1/T2 62%, L1/T6 56%, L1/T8 59%, L1/T10 51%) — after a Vision ON attempt aborted at 89,480 context tokens against the 1.0 GiB memory guardrail; C=2 and C=4 were skipped. Registers the deepseek-ai author, the deepseek-v4-1-flash-1214 base model, and REXL3 engine version 0.1.5 (5b710c61, SHA-256-pinned prebuilt). Upstream pack-card agreement/KLD and pack-size figures are kept as author claims; upstream speed figures were measured on pre-v0.1.5 builds and are omitted. The recipe page renders a build-time inline-SVG RealMark chart and a Verdict Card; the RealMark score stays labeled provisional everywhere.",
+    "source_links": [
+      "https://github.com/vcruz305/DeepSeek-V4.1-Flash-1214-SAGE-REXL3-recipe",
+      "https://huggingface.co/vcruz305/DSV4.1-Flash-1214-SAGE-REXL3-1.55bpw",
+      "https://github.com/REXL3/REXL3/releases/tag/v0.1.5",
+      "https://github.com/metaspan/llemon/issues/14"
+    ]
+  },
+  {
     "date": "2026-12-27",
     "headline": "Evaluated vcruz305's Muse Glimmer 1.5 30B EXL3 4.38 bpw + DFlash2 on a source-build REXL3 branch",
     "verdict": "watchlist",
