@@ -6,6 +6,7 @@ import MemoryBar from "../../components/MemoryBar.astro";
 import CopyButton from "../../components/CopyButton.astro";
 import LemonRating from "../../components/LemonRating.astro";
 import ClaimedVsValidatedChart from "../../components/ClaimedVsValidatedChart.astro";
+import RealMarkChart from "../../components/RealMarkChart.astro";
 import EngineeringAnalysis from "../../components/EngineeringAnalysis.astro";
 import QuantBadge from "../../components/QuantBadge.astro";
 import {
@@ -427,6 +428,8 @@ const statusBadge =
         )
       }
     </section>
+
+    <RealMarkChart runs={recipeRuns} launchFlags={recipe.stack.launch_flags} />
 
     {
       runMedia.length > 0 && (

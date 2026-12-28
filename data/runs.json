@@ -164,7 +164,7 @@
         "provenance": "claimed",
         "source_url": "https://x.com/RobertJALA/status/2133376538015912030",
         "subset": "precision-code",
-        "notes": "V8.0 precision code tok/s \u00b7 author-attributed"
+        "notes": "V8.0 precision code tok/s · author-attributed"
       },
       {
         "benchmark_id": "sparkmodelbench",
@@ -207,7 +207,7 @@
       "code_10": 10,
       "cot_10": 10,
       "gsm8k_pct": null,
-      "notes": "FAIL/DROP \u2014 loses 1 reasoning item vs L8"
+      "notes": "FAIL/DROP — loses 1 reasoning item vs L8"
     },
     "throughput": {
       "prose_1_tps": 99,
@@ -280,7 +280,7 @@
       "code_10": 10,
       "cot_10": 10,
       "gsm8k_pct": null,
-      "notes": "7/10/10 \u2014 below L8 quality bar"
+      "notes": "7/10/10 — below L8 quality bar"
     },
     "throughput": {
       "prose_1_tps": 94.1,
@@ -426,7 +426,7 @@
       "code_10": 10,
       "cot_10": 10,
       "gsm8k_pct": null,
-      "notes": "FAIL \u2014 5/10 reasoning drop on ~3-bit QTIP"
+      "notes": "FAIL — 5/10 reasoning drop on ~3-bit QTIP"
     },
     "throughput": {
       "prose_1_tps": 113.2,
@@ -485,7 +485,7 @@
         "provenance": "claimed",
         "source_url": "https://x.com/RobertJALA/status/2133376538015912030",
         "subset": "code",
-        "notes": "V8.2 default QTIP code tok/s \u00b7 author-attributed"
+        "notes": "V8.2 default QTIP code tok/s · author-attributed"
       },
       {
         "benchmark_id": "tps-1-stream",
@@ -494,7 +494,7 @@
         "provenance": "claimed",
         "source_url": "https://x.com/RobertJALA/status/2133376538015912030",
         "subset": "prose",
-        "notes": "V8.2 default QTIP prose tok/s \u00b7 author-attributed"
+        "notes": "V8.2 default QTIP prose tok/s · author-attributed"
       }
     ]
   },
@@ -615,7 +615,7 @@
         "unit": "tok/s",
         "provenance": "claimed",
         "source_url": "https://x.com/Haki0x/status/2133202461221351774",
-        "notes": "4-client aggregate \u00b7 includes prompt time"
+        "notes": "4-client aggregate · includes prompt time"
       }
     ]
   },
@@ -911,7 +911,7 @@
         "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/deepseek-v4-flash-0731/MMLU_LLAMA_REPORT.md",
         "subset": null,
         "harness_version": null,
-        "notes": "stderr \u00b10.3; n=14042; max_tokens=512, temperature=0, reasoning_effort=low; harness mmlu_llama_ds4"
+        "notes": "stderr ±0.3; n=14042; max_tokens=512, temperature=0, reasoning_effort=low; harness mmlu_llama_ds4"
       }
     ],
     "throughput": {
@@ -955,7 +955,7 @@
       "code_10": null,
       "cot_10": null,
       "gsm8k_pct": null,
-      "notes": "MMLU 5-shot validated 83.50% (full suite); no 10-item gate. \u00b7 Throughput not published for this recipe."
+      "notes": "MMLU 5-shot validated 83.50% (full suite); no 10-item gate. · Throughput not published for this recipe."
     },
     "measurements": [
       {
@@ -967,7 +967,7 @@
         "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/QWEN3.8_27B_QUANT_REPORT.md",
         "subset": null,
         "harness_version": null,
-        "notes": "stderr \u00b10.3; n=14042; valid 14,033/14,042; wall 3.9 h; harness mmlu_llama_ds4"
+        "notes": "stderr ±0.3; n=14042; valid 14,033/14,042; wall 3.9 h; harness mmlu_llama_ds4"
       }
     ],
     "throughput": {
@@ -1011,7 +1011,7 @@
       "code_10": null,
       "cot_10": null,
       "gsm8k_pct": null,
-      "notes": "MMLU 5-shot validated 83.61% (full suite); no 10-item gate. \u00b7 Smoke (--limit 5, 285 requests) 87.72% +/- 1.87% recorded but not comparable."
+      "notes": "MMLU 5-shot validated 83.61% (full suite); no 10-item gate. · Smoke (--limit 5, 285 requests) 87.72% +/- 1.87% recorded but not comparable."
     },
     "measurements": [
       {
@@ -1023,7 +1023,7 @@
         "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/ling-3.0-flash-int4/MMLU_LLAMA_REPORT.md",
         "subset": null,
         "harness_version": null,
-        "notes": "stderr \u00b10.3; n=14042; harness mmlu_llama"
+        "notes": "stderr ±0.3; n=14042; harness mmlu_llama"
       }
     ],
     "throughput": {
@@ -1079,7 +1079,7 @@
         "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/QWEN4_INKLING_VS_QWEN38_27B_REPORT.md",
         "subset": null,
         "harness_version": null,
-        "notes": "stderr \u00b10.32; n=14042; valid 13,882/14,042; wall 25 min; harness mmlu_llama_ds4"
+        "notes": "stderr ±0.32; n=14042; valid 13,882/14,042; wall 25 min; harness mmlu_llama_ds4"
       },
       {
         "benchmark_id": "mmlu-5shot",
@@ -1090,7 +1090,7 @@
         "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/qwen4-35b-a3b-nvfp4-sglang/scores_summary.json",
         "subset": "50-per-subject",
         "harness_version": null,
-        "notes": "stderr \u00b10.72; n=2850; harness mmlu_llama_ds4"
+        "notes": "stderr ±0.72; n=2850; harness mmlu_llama_ds4"
       },
       {
         "benchmark_id": "tps-1-stream",
@@ -1156,7 +1156,7 @@
       "code_10": null,
       "cot_10": null,
       "gsm8k_pct": null,
-      "notes": "MMLU 5-shot validated 82.10% (full) + Spark throughput; no 10-item gate. \u00b7 Throughput only; MMLU was run on the DFlash2 config."
+      "notes": "MMLU 5-shot validated 82.10% (full) + Spark throughput; no 10-item gate. · Throughput only; MMLU was run on the DFlash2 config."
     },
     "measurements": [
       {
@@ -1223,7 +1223,7 @@
       "code_10": null,
       "cot_10": null,
       "gsm8k_pct": null,
-      "notes": "MMLU 5-shot subset 86.84% \u00b10.63 (n=2,850) + Spark throughput; not full suite; no 10-item gate. \u00b7 Subset score not directly comparable with full-suite numbers."
+      "notes": "MMLU 5-shot subset 86.84% ±0.63 (n=2,850) + Spark throughput; not full suite; no 10-item gate. · Subset score not directly comparable with full-suite numbers."
     },
     "measurements": [
       {
@@ -1235,7 +1235,7 @@
         "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/QWEN4_INKLING_VS_QWEN38_27B_REPORT.md",
         "subset": "50-per-subject",
         "harness_version": null,
-        "notes": "stderr \u00b10.63; n=2850; max_tokens=1024, reasoning_effort=none; includes short reasoning preamble; harness mmlu_llama_ds4"
+        "notes": "stderr ±0.63; n=2850; max_tokens=1024, reasoning_effort=none; includes short reasoning preamble; harness mmlu_llama_ds4"
       },
       {
         "benchmark_id": "tps-1-stream",
@@ -1301,7 +1301,7 @@
       "code_10": null,
       "cot_10": null,
       "gsm8k_pct": null,
-      "notes": "MMLU 5-shot validated 82.42% (full suite); no 10-item gate. \u00b7 Report describes serving as 'DGX Spark-class local serving'."
+      "notes": "MMLU 5-shot validated 82.42% (full suite); no 10-item gate. · Report describes serving as 'DGX Spark-class local serving'."
     },
     "measurements": [
       {
@@ -1313,7 +1313,7 @@
         "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/nemotron-puzzle/MMLU_LLAMA_COMPARISON.md",
         "subset": null,
         "harness_version": null,
-        "notes": "stderr \u00b10.31; n=14042; harness mmlu_llama"
+        "notes": "stderr ±0.31; n=14042; harness mmlu_llama"
       }
     ],
     "throughput": {
@@ -1369,7 +1369,7 @@
         "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/ornith-1.5-35b-a3b-nvfp4/MMLU_LLAMA_REPORT.md",
         "subset": null,
         "harness_version": null,
-        "notes": "stderr \u00b10.31; n=14042; harness mmlu_llama"
+        "notes": "stderr ±0.31; n=14042; harness mmlu_llama"
       }
     ],
     "throughput": {
@@ -1413,7 +1413,7 @@
       "code_10": null,
       "cot_10": null,
       "gsm8k_pct": null,
-      "notes": "MMLU 5-shot validated 84.48% (full suite); no 10-item gate. \u00b7 Throughput not published."
+      "notes": "MMLU 5-shot validated 84.48% (full suite); no 10-item gate. · Throughput not published."
     },
     "measurements": [
       {
@@ -1425,7 +1425,7 @@
         "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/QWEN3.8_27B_QUANT_REPORT.md",
         "subset": null,
         "harness_version": null,
-        "notes": "stderr \u00b10.29; n=14042; valid 14,031/14,042; wall 7.2 h; harness mmlu_llama_ds4"
+        "notes": "stderr ±0.29; n=14042; valid 14,031/14,042; wall 7.2 h; harness mmlu_llama_ds4"
       }
     ],
     "throughput": {
@@ -1481,7 +1481,7 @@
         "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/QWEN3.8_27B_QUANT_REPORT.md",
         "subset": null,
         "harness_version": null,
-        "notes": "stderr \u00b10.3; n=14042; valid 42,121/42,126; harness mmlu_llama_ds4"
+        "notes": "stderr ±0.3; n=14042; valid 42,121/42,126; harness mmlu_llama_ds4"
       }
     ],
     "throughput": {
@@ -1525,7 +1525,7 @@
       "code_10": null,
       "cot_10": null,
       "gsm8k_pct": null,
-      "notes": "MMLU 5-shot validated 84.11% (full suite); no 10-item gate. \u00b7 Author card also: DSpark wins c1-c4 (~28-44 tok/s); MTP wins >=c8 and short decodes."
+      "notes": "MMLU 5-shot validated 84.11% (full suite); no 10-item gate. · Author card also: DSpark wins c1-c4 (~28-44 tok/s); MTP wins >=c8 and short decodes."
     },
     "measurements": [
       {
@@ -1592,7 +1592,7 @@
       "code_10": null,
       "cot_10": null,
       "gsm8k_pct": null,
-      "notes": "Remote endpoint MMLU 60.84%; hardware not stated as DGX Spark. \u00b7 No recipe folder; served on a remote vLLM endpoint (private LAN address removed). Hardware not stated in repo. \u00b7 Hardware not stated in source; remote endpoint"
+      "notes": "Remote endpoint MMLU 60.84%; hardware not stated as DGX Spark. · No recipe folder; served on a remote vLLM endpoint (private LAN address removed). Hardware not stated in repo. · Hardware not stated in source; remote endpoint"
     },
     "measurements": [
       {
@@ -1604,7 +1604,7 @@
         "source_url": "https://github.com/dcolley/llm-benchmark/blob/main/lm-eval/results/fuse-1-lite/MMLU_LLAMA_REPORT.md",
         "subset": null,
         "harness_version": null,
-        "notes": "stderr \u00b10.4; n=14042; harness mmlu_llama"
+        "notes": "stderr ±0.4; n=14042; harness mmlu_llama"
       }
     ],
     "throughput": {
@@ -1904,5 +1904,263 @@
       "tok_per_step": null
     },
     "notes": "Decode benchmark with thinking off and temperature 0; four-stream figures are aggregate. Per-prompt 1-stream prose: 28.7, 23.6, 26.9, 24.7 tok/s (TTFT 0.09, 0.1, 0.09, 0.1 s). Per-prompt 1-stream code: 57.7, 78.8, 87.2, 60.6 tok/s (TTFT 0.1, 0.09, 0.09, 0.1 s). 4-stream prose: 4/4 ok, wall 14.4 s, TTFT 0.1, 0.47, 0.65, 0.27 s. 4-stream code: 4/4 ok, wall 6.7 s, TTFT 0.27, 0.1, 0.65, 0.46 s. 4-stream prose aggregate 71.2 tok/s is 20.5 tok/s per stream. Telemetry across all phases (512 samples): peak GPU compute memory 27932.0 MiB, peak host memory used 33.96 GiB, minimum host memory available 87.73 GiB, peak GPU temperature 81.0 °C, peak GPU power 88.57 W; during RealMark C=1 (345 samples) peak GPU temperature 80.0 °C and peak power 83.36 W. memory.peak_gib is left null because the recorded GPU peak is in MiB, and headroom is not estimated. RealMark RIPAL C=1 (ripal-v19) used reasoning_effort \"low\", server-default temperature and automatic tool choice; the earlier thinking-disabled attempt emitted no tool calls and was stopped, so it is not published as a score. 45 of 48 replies arrived in one burst, so the prefill/decode split is based on 3 samples; a separate direct-versus-shim probe showed incremental streaming both ways. C=2 and C=4 were skipped because C=1 did not stay well below 75 °C / 65 W and earlier benchmark phases also exceeded those limits. Qwen4-35B-A3B on REXL3 v0.1.5 ran RealMark with reasoning_effort \"off\"."
+  },
+  {
+    "id": "deepseek-v4-1-flash-1214-rexl3-1-55bpw-2026-12-28",
+    "recipe_id": "vcruz305-deepseek-v4-1-flash-1214-sage-rexl3-1-55bpw",
+    "recipe_version": "dgx-spark @ c03c45fb",
+    "base_model_id": "deepseek-v4-1-flash-1214",
+    "model_version": "vcruz305/DSV4.1-Flash-1214-SAGE-REXL3-1.55bpw@943a30c66b391db14b70bf01efdeffde23d45a90",
+    "engine_id": "rexl3",
+    "engine_version": "0.1.5",
+    "config_label": "SAGE EXL3 1.55 bpw, q4 split-KV, Vision ON (--no-video), 4 slots",
+    "date": "2026-12-28",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": true,
+    "quality": {
+      "pass": true,
+      "reasoning_10": 8,
+      "code_10": 10,
+      "cot_10": 10,
+      "gsm8k_pct": 100,
+      "notes": "10-item gate 28/30 — passes: reasoning 8/10 (failed items 2 and 8), code 10/10, CoT 10/10. GSM8K n=100: 100/100, 0 errors, mean wall 8.41 s, mean 141 completion tokens (reason100.py, concurrency 4, thinking off, temp 0)."
+    },
+    "measurements": [
+      {
+        "benchmark_id": "reasoning-10",
+        "score": 8,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "code-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "cot-10",
+        "score": 10,
+        "max_score": 10,
+        "unit": "/10",
+        "provenance": "validated"
+      },
+      {
+        "benchmark_id": "gsm8k",
+        "score": 100,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated",
+        "subset": "100 items, thinking disabled",
+        "notes": "First 100 GSM8K test items, concurrency 4, enable_thinking false, temp 0: 100/100, 0 errors, mean wall 8.41 s, mean 141 completion tokens."
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 26.2,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "subset": "prose",
+        "notes": "prose 1-stream decode-only (bench_d.py), thinking off, temperature 0, up to 384 tok; TTFT 0.21–0.23 s."
+      },
+      {
+        "benchmark_id": "tps-1-stream",
+        "score": 50.8,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "subset": "code",
+        "notes": "code 1-stream decode-only (bench_d.py), thinking off, temperature 0, up to 384 tok; TTFT 0.21–0.26 s."
+      },
+      {
+        "benchmark_id": "tps-4-stream",
+        "score": 42.6,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "subset": "prose",
+        "notes": "prose 4-stream aggregate (11.8 tok/s/stream), thinking off, temperature 0, 256 tok; 4/4 requests ok, wall 24.1 s. Aggregate and per-stream values use different measurement windows."
+      },
+      {
+        "benchmark_id": "tps-4-stream",
+        "score": 73.4,
+        "unit": "tok/s",
+        "provenance": "validated",
+        "subset": "code",
+        "notes": "code 4-stream aggregate (20.0 tok/s/stream), thinking off, temperature 0, 256 tok; 4/4 requests ok, wall 13.9 s. Aggregate and per-stream values use different measurement windows."
+      }
+    ],
+    "throughput": {
+      "prose_1_tps": 26.2,
+      "code_1_tps": 50.8,
+      "prose_4_tps": 42.6,
+      "code_4_tps": 73.4,
+      "conc8_agg_tps": null,
+      "max_slots": 4
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": 113.51,
+      "headroom_128g_gib": 14.49
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    },
+    "realmark": {
+      "harness_version": "ripal-v19",
+      "status": "aborted",
+      "valid": false,
+      "score_status": null,
+      "warmup_valid": false,
+      "reasoning_effort": "low",
+      "tasks_total": 16,
+      "tasks_completed": 0,
+      "tasks_passed_exact": 0,
+      "tasks_failed": 0,
+      "tasks_unfinished": 16,
+      "task_accuracy": null,
+      "responses": null,
+      "api_errors": null,
+      "cancelled_requests": null,
+      "scored_duration_s": null,
+      "peak_scored_context_tokens": null,
+      "context_stop_tokens": 89480,
+      "memory_guardrail_gib": 1,
+      "mem_available_before_gib": 1.834,
+      "mem_available_at_stop_gib": 0.978,
+      "prefix_cache_hit_share_pct": 79.1,
+      "thinking_share_pct": null,
+      "corrupted_tasks": [],
+      "comparisons": [],
+      "notes": "First RealMark ripal-v19 C=1 attempt under the Vision ON primary configuration (reasoning_effort \"low\"), 2026-12-28: aborted during warmup at 89,480 context tokens when MemAvailable hit 0.978 GiB against the 1.0 GiB memory guardrail. No measured task was attempted, prefix cache hit share 79.1%, three pig_latin warmup responses hit the max_tokens limit of 2,528. No score recorded; the scored rerun used --no-vision and is recorded as a separate run."
+    },
+    "notes": "Serving: exact upstream dgx-spark/scripts/serve.sh settings — REXL3_DSV41_KV=q4 REXL3_DSV41_SPEC_LEARN=1 REXL3_DSV41_MOE_TOPP=1.0 REXL3_GLM_PDL=15 --slots 4 --max-model-len 262144 --prefill-chunk 4096 --kv-dtype q4 --spec auto --default-thinking template --default-reasoning-effort high --prefix-cache on --request-timeout 3600 --queue-timeout 3600 --allow-unvalidated-pack --no-video. Per-prompt 1-stream prose: 25.3, 24.7, 29.1, 25.7 tok/s (TTFT 0.23, 0.21, 0.21, 0.22 s). Per-prompt 1-stream code: 46.8, 52.3, 56.4, 47.6 tok/s (TTFT 0.26, 0.22, 0.21, 0.22 s). Telemetry (Vision ON): peak GPU compute 113.51 GiB (116,233 MiB); 15,360/15,360 experts resident, 0 streamed; idle post-load MemAvailable 1.834 GiB; peak 81 °C, peak 78.39 W. memory.peak_gib is left null because the recorded peak is GPU compute memory. A first RealMark ripal-v19 C=1 attempt under this Vision ON configuration (reasoning_effort \"low\") was aborted during warmup at 89,480 context tokens when MemAvailable hit 0.978 GiB — 0/16 measured tasks, prefix cache hit share 79.1%, three pig_latin warmup responses hit the max_tokens limit of 2,528; no score recorded. The scored RealMark rerun used --no-vision and is recorded as a separate run."
+  },
+  {
+    "id": "deepseek-v4-1-flash-1214-rexl3-1-55bpw-novision-2026-12-28",
+    "recipe_id": "vcruz305-deepseek-v4-1-flash-1214-sage-rexl3-1-55bpw",
+    "recipe_version": "dgx-spark @ c03c45fb",
+    "base_model_id": "deepseek-v4-1-flash-1214",
+    "model_version": "vcruz305/DSV4.1-Flash-1214-SAGE-REXL3-1.55bpw@943a30c66b391db14b70bf01efdeffde23d45a90",
+    "engine_id": "rexl3",
+    "engine_version": "0.1.5",
+    "config_label": "SAGE EXL3 1.55 bpw, q4 split-KV, --no-vision, reasoning_effort none — RealMark ripal-v19 C=1 rerun",
+    "date": "2026-12-28",
+    "hardware_profile": "dgx-spark-gb10-128gb",
+    "tested_by": "metaspan",
+    "is_primary": false,
+    "quality": {
+      "pass": false,
+      "reasoning_10": null,
+      "code_10": null,
+      "cot_10": null,
+      "gsm8k_pct": null,
+      "notes": "Core gate not rerun under --no-vision; this run covers the RealMark ripal-v19 C=1 rerun only. RealMark is provisional (12/16 partial): 0 of 16 measured tasks passed exactly."
+    },
+    "measurements": [
+      {
+        "benchmark_id": "realmark-ripal",
+        "score": 830.8,
+        "max_score": null,
+        "unit": "score",
+        "provenance": "validated",
+        "subset": "C=1",
+        "harness_version": "ripal-v19",
+        "notes": "Provisional (12/16 partial) — displayed score, grade B+; raw 830.7909473909439; accuracy-adjusted 750.5 (raw 750.4979396795605). valid: false, score_status \"interrupted_partial\": 12 of 16 measured tasks completed (all with partial credit), 4 unfinished, 0 passed exactly. --no-vision, reasoning_effort \"none\", server-default temperature, automatic tool choice. Scored time 427.92 s; peak scored context 98,165 tokens. Not a completed RealMark run."
+      },
+      {
+        "benchmark_id": "realmark-ripal-match",
+        "score": 88.9,
+        "max_score": 100,
+        "unit": "%",
+        "provenance": "validated",
+        "subset": "C=1",
+        "harness_version": "ripal-v19",
+        "notes": "Edit/word quality (raw 0.8891958746966483), not exact task accuracy: 0 of 16 tasks passed exactly, with major word corruption on L1/T2 (62%), L1/T6 (56%), L1/T8 (59%) and L1/T10 (51%) expected-word overlap."
+      }
+    ],
+    "throughput": {
+      "prose_1_tps": null,
+      "code_1_tps": null,
+      "prose_4_tps": null,
+      "code_4_tps": null,
+      "conc8_agg_tps": null,
+      "max_slots": null
+    },
+    "latency": {
+      "ttft_8k_s": null,
+      "ttft_32k_s": null
+    },
+    "memory": {
+      "peak_gib": 112.6,
+      "headroom_128g_gib": 15.4
+    },
+    "speculation": {
+      "accept_rate": null,
+      "mean_accepted_len": null,
+      "tok_per_step": null
+    },
+    "realmark": {
+      "harness_version": "ripal-v19",
+      "status": "provisional_partial",
+      "valid": false,
+      "score_status": "interrupted_partial",
+      "warmup_valid": true,
+      "reasoning_effort": "none",
+      "tasks_total": 16,
+      "tasks_completed": 12,
+      "tasks_passed_exact": 0,
+      "tasks_failed": 12,
+      "tasks_unfinished": 4,
+      "task_accuracy": 0,
+      "responses": 44,
+      "api_errors": 0,
+      "cancelled_requests": 1,
+      "scored_duration_s": 427.92,
+      "peak_scored_context_tokens": 98165,
+      "context_stop_tokens": 171725,
+      "memory_guardrail_gib": 1,
+      "mem_available_before_gib": 2.557,
+      "mem_available_at_stop_gib": 0.992,
+      "prefix_cache_hit_share_pct": 97.3,
+      "thinking_share_pct": 0,
+      "corrupted_tasks": [
+        {
+          "task_id": "L1/T2",
+          "expected_word_overlap_pct": 62
+        },
+        {
+          "task_id": "L1/T6",
+          "expected_word_overlap_pct": 56
+        },
+        {
+          "task_id": "L1/T8",
+          "expected_word_overlap_pct": 59
+        },
+        {
+          "task_id": "L1/T10",
+          "expected_word_overlap_pct": 51
+        }
+      ],
+      "comparisons": [
+        {
+          "label": "Qwen4-35B-A3B — REXL3 v0.1.5 (issue #13)",
+          "score": 1592.6,
+          "grade": "A−",
+          "edit_match_pct": 90.2,
+          "tasks_completed": 16,
+          "tasks_total": 16,
+          "source_url": "https://github.com/metaspan/llemon/pull/13",
+          "notes": "One completed run each configuration; keep the comparison balanced. Qwen4 also flagged major word corruption on four tasks (L1/T2 67%, L1/T6 65%, L1/T10 63%, L1/T14 58%)."
+        }
+      ],
+      "notes": "Provisional (12/16 partial) everywhere it appears; do not present as a completed RealMark run. Prefix cache hit share raw 0.9730074326085114. The run stopped cleanly when MemAvailable hit 0.992 GiB (1,040,348 KiB), tripping the 1.0 GiB memory guardrail; C=2 and C=4 were skipped because of the memory ceiling."
+    },
+    "notes": "Same pack, engine and serving settings as the primary Vision ON run, with --no-vision added and request reasoning_effort \"none\"; server-default temperature, automatic tool choice. 14 of 18 load tasks completed across all phases; 44 responses, 0 API errors, 1 cancelled request. --no-vision telemetry during RealMark (286 samples): MemAvailable 2.557 → 0.992 GiB; peak GPU compute 112.60 GiB (115,302 MiB); peak 78 °C; peak 79.83 W; peak process RSS 2.164 GiB. Buffered streaming through the tokenizer shim: 38 of 39 replies arrived in one burst, so per-request prefill/decode tok/s were not reported and are left null."
   }
 ]
