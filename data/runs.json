@@ -1827,6 +1827,51 @@
       "mean_accepted_len": null,
       "tok_per_step": null
     },
+    "realmark": {
+      "harness_version": "ripal-v19",
+      "status": "complete",
+      "valid": true,
+      "score_status": null,
+      "warmup_valid": true,
+      "reasoning_effort": "off",
+      "tasks_total": 16,
+      "tasks_completed": 16,
+      "tasks_passed_exact": null,
+      "tasks_failed": null,
+      "tasks_unfinished": 0,
+      "task_accuracy": null,
+      "responses": 48,
+      "api_errors": 0,
+      "cancelled_requests": 0,
+      "scored_duration_s": 231.55,
+      "peak_scored_context_tokens": 101247,
+      "context_stop_tokens": null,
+      "memory_guardrail_gib": null,
+      "mem_available_before_gib": null,
+      "mem_available_at_stop_gib": null,
+      "prefix_cache_hit_share_pct": null,
+      "thinking_share_pct": 0,
+      "corrupted_tasks": [
+        {
+          "task_id": "L1/T2",
+          "expected_word_overlap_pct": 67
+        },
+        {
+          "task_id": "L1/T6",
+          "expected_word_overlap_pct": 65
+        },
+        {
+          "task_id": "L1/T10",
+          "expected_word_overlap_pct": 63
+        },
+        {
+          "task_id": "L1/T14",
+          "expected_word_overlap_pct": 58
+        }
+      ],
+      "comparisons": [],
+      "notes": "C=1 completed and its score, time and accuracy are valid; the overall batch was partial because C=2 stopped (harness: partial batch scores are provisional). Mixed record L1/T12 (94K), half credit. Major word corruption on the four tasks above (expected-word overlap). Exact passes not recorded; word match is not task accuracy. Buffered stream: 48/48 replies in one burst, no prefill/decode split. C=2 stopped in warmup, 0/16, at about 144,175 total context tokens (72,088 per stream); DGX Spark GB10 128GB hard-hung and needed a power cycle. C=4 not run. Across all phases: 54 responses, 1 cancelled."
+    },
     "measurements": [
       {
         "benchmark_id": "reasoning-10",
