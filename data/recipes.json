@@ -1469,5 +1469,101 @@
         "note": "Author-reported DGX Spark figure; pack and prompts unspecified (recipe default pack is METAMUSIL-1.5), so not directly comparable. Source: https://github.com/vcruz305/Meta-Muse-Glimmer-1.5-SAGE-REXL3-recipe/blob/main/dgx-spark/README.md"
       }
     ]
+  },
+  {
+    "id": "vcruz305-deepseek-v4-1-flash-1214-sage-rexl3-1-55bpw",
+    "title": "vcruz305 — DeepSeek-V4.1-Flash-1214 SAGE EXL3 1.55 bpw (REXL3)",
+    "version": "dgx-spark @ c03c45fb",
+    "author_id": "vcruz305",
+    "base_model_id": "deepseek-v4-1-flash-1214",
+    "model_version": "vcruz305/DSV4.1-Flash-1214-SAGE-REXL3-1.55bpw@943a30c66b391db14b70bf01efdeffde23d45a90",
+    "engine_id": "rexl3",
+    "engine_version": "0.1.5",
+    "quant_label": "1.55 bpw SAGE-REXL3",
+    "source": {
+      "post_url": null,
+      "repo_url": "https://github.com/vcruz305/DeepSeek-V4.1-Flash-1214-SAGE-REXL3-recipe",
+      "hf_checkpoint_url": "https://huggingface.co/vcruz305/DSV4.1-Flash-1214-SAGE-REXL3-1.55bpw/tree/943a30c66b391db14b70bf01efdeffde23d45a90",
+      "audit_source_url": null,
+      "published_at": "2026-12-21"
+    },
+    "stack": {
+      "precision": {
+        "experts": "SAGE EXL3 1.55 bpw (MTP layers and Engram tables excluded)",
+        "dense": null,
+        "kv": "q4 split-KV MLA",
+        "lm_head": null,
+        "ngram": null
+      },
+      "drafter": {
+        "type": "MTP/DSpark (built-in, 3-layer)",
+        "checkpoint": null,
+        "notes": "Engine auto-speculation (--spec auto) over the checkpoint's 3-layer MTP/DSpark head, with REXL3_DSV41_SPEC_LEARN=1 enabling traffic-learning adaptive verify."
+      },
+      "launch_flags": "REXL3_DSV41_KV=q4 REXL3_DSV41_SPEC_LEARN=1 REXL3_DSV41_MOE_TOPP=1.0 REXL3_GLM_PDL=15 --slots 4 --max-model-len 262144 --prefill-chunk 4096 --kv-dtype q4 --spec auto --default-thinking template --default-reasoning-effort high --prefix-cache on --request-timeout 3600 --queue-timeout 3600 --allow-unvalidated-pack --no-video",
+      "patches": [
+        "Requires --allow-unvalidated-pack: REXL3 v0.1.5 does not seal the 1214 pack.",
+        "The scored RealMark rerun added --no-vision and request reasoning_effort \"none\" to fit under the memory ceiling; the normal 6 GiB memory guardrail had to be lowered to 1.0 GiB for these tests."
+      ]
+    },
+    "editorial": {
+      "tier": 2,
+      "status": "evaluated",
+      "verdict_summary": "A validated 2026-12-28 run on one DGX Spark GB10 128 GB shows strong short-context results for a 552B MoE at 1.55 bpw — 26.2/50.8 tok/s 1-stream prose/code, GSM8K 100/100, 10-item gate 28/30 — but the memory ceiling blocks long-context use: the Vision ON RealMark attempt aborted at 89,480 context tokens and the --no-vision rerun finished only provisional 12/16 partial with 0/16 exact task passes and word corruption on four tasks. Not a Tier 1 daily driver on a single Spark; two Sparks at ~2.84–2.9 bpw would be the editorial sweet spot (no validated two-Spark results).",
+      "commentary": "This is the most ambitious single-Spark deployment yet measured here: a 552B MoE (16B active during decode, 8B during prefill) whose SAGE EXL3 1.55 bpw expert weights (98.318 GiB, all 15,360 experts resident, 0 streamed) plus a q4 split-KV MLA cache fit inside one DGX Spark GB10 128 GB, while the 188.9 GiB of unquantized BF16 Engram tables stream asynchronously from local NVMe with O_DIRECT. The short tests look excellent — gate 28/30 (reasoning 8/10, code 10/10, CoT 10/10), GSM8K 100/100, 26.2/50.8 tok/s 1-stream prose/code — consistent with full-expert routing being preserved and the author's reported high math/code/reasoning agreement. The two direct-answer reasoning failures (items 2 and 8) were answered correctly in the corresponding CoT tests. The limits are memory and long-context fidelity: with Vision ON only 1.834 GiB of MemAvailable remained after loading, so the first RealMark attempt aborted during warmup at 89,480 context tokens; the scored --no-vision rerun (reasoning_effort \"none\") reached 171,725 context tokens before tripping the 1.0 GiB guardrail at 12/16 measured tasks. RealMark RIPAL C=1 830.8 (B+) is provisional (12/16 partial) — 0 of 16 tasks passed exactly, and the 88.9% figure is edit quality, not accuracy — with major word corruption on L1/T2, L1/T6, L1/T8 and L1/T10. For balance, Qwen4-35B-A3B on REXL3 v0.1.5 scored 1,592.6 (A−) with 90.2% match and 16/16 complete (#13), but Qwen4 also flagged major word corruption on four tasks (L1/T2 67%, L1/T6 65%, L1/T10 63%, L1/T14 58%) and only one run completed for each configuration. The 262,144-token setting is not validated: neither RealMark run completed there. Two DGX Sparks at ~2.84–2.9 bpw is presented as an editorial recommendation only.",
+      "quality_risks": [
+        "RealMark RIPAL C=1 is provisional (12/16 partial): valid: false, score_status \"interrupted_partial\"; 0 of 16 tasks passed exactly (task_accuracy 0.0; 12 failed with partial credit, 4 unfinished). The 88.9% figure is edit/word quality, not task accuracy.",
+        "Major word corruption on RealMark tasks L1/T2 (62%), L1/T6 (56%), L1/T8 (59%) and L1/T10 (51%) expected-word overlap.",
+        "Memory ceiling: with Vision ON only 1.834 GiB of MemAvailable remained after loading; the first RealMark attempt aborted during warmup at 89,480 context tokens when MemAvailable hit 0.978 GiB. The standard 6 GiB memory guardrail had to be lowered to 1.0 GiB for these tests.",
+        "The --no-vision rerun stopped at 171,725 context tokens (MemAvailable 0.992 GiB); C=2 and C=4 were skipped because of the memory ceiling. The 262,144-token context setting is not validated.",
+        "The two RealMark attempts differ in settings: the aborted Vision ON attempt used reasoning_effort \"low\"; the scored rerun used --no-vision with reasoning_effort \"none\".",
+        "Buffered streaming through the tokenizer shim: 38 of 39 replies arrived in one burst, so per-request prefill/decode tok/s are left null.",
+        "Requires --allow-unvalidated-pack: REXL3 v0.1.5 does not seal the 1214 pack. Upstream notes draft-on output is not token-identical to draft-off output and concurrent greedy output can differ.",
+        "The comparison against Qwen4-35B-A3B REXL3 v0.1.5 (1,592.6 A−, 90.2% match, 16/16, issue #13) rests on one completed run each, and Qwen4 also had major word-corruption flags on four tasks."
+      ],
+      "x_draft": "LLemon Tier 2 (evaluated): vcruz305's DeepSeek-V4.1-Flash-1214 SAGE EXL3 1.55 bpw on REXL3 v0.1.5 — unrated. One DGX Spark GB10 128 GB: 26.2/50.8 tok/s 1-stream prose/code, GSM8K 100/100, gate 28/30 — but RealMark RIPAL C=1 stays provisional (12/16 partial) at 830.8 (B+) with 0/16 exact task passes.",
+      "rating_lemons": null,
+      "how_it_works": "The 552B MoE backbone is quantized with vcruz305's SAGE mixed-precision EXL3 to 1.55 bpw. All 15,360 experts stay resident in the single Spark's unified memory (98.318 GiB of expert weights, 0 streamed). The 188.9 GiB of unquantized BF16 Engram lookup tables live on local NVMe, read asynchronously with O_DIRECT. A q4 split-KV MLA cache cuts attention-cache memory; only 8B parameters are active per token during prefill and 16B during decode.",
+      "tricks": [
+        "Built-in 3-layer MTP/DSpark speculative decoding (--spec auto) with a traffic-learning adaptive verify budget (REXL3_DSV41_SPEC_LEARN=1).",
+        "4096-row aliased FP8 EXL3 prefill, tensor-core DSA indexer, Flash MLA prefill, segmented CUDA decode graphs, and Blackwell PDL kernel overlap (REXL3_GLM_PDL=15).",
+        "Host-RAM prefix caching; full MoE routing with REXL3_DSV41_MOE_TOPP=1.0 keeps all 15,360 experts resident with 0 streamed.",
+        "Why the short tests score well: the full expert set and routing are preserved and agreement is reported highest on math, code and reasoning — consistent with GSM8K 100/100 and the 28/30 gate, though those short tests do not establish long-context fidelity. The two direct-answer reasoning failures (items 2 and 8) were answered correctly in the corresponding CoT tests."
+      ],
+      "compromises": [
+        "With Vision ON, idle post-load MemAvailable is only 1.834 GiB; RealMark hit the memory guardrail (lowered to 1.0 GiB) during warmup at 89,480 context tokens.",
+        "--no-vision with reasoning_effort \"none\" extended the stop point to 171,725 context tokens, but RealMark still stopped at 12/16 measured tasks and showed word corruption on long-context transformation tasks; both vision and reasoning settings changed between the two attempts.",
+        "The server was configured for 262,144 tokens and upstream claims that context fits; neither validated RealMark run completed at that setting, so 262K is not validated.",
+        "Requires --allow-unvalidated-pack because REXL3 v0.1.5 does not seal the 1214 pack.",
+        "Upstream notes draft-on output is not token-identical to draft-off output, and concurrent greedy output can differ.",
+        "Two DGX Sparks at ~2.84–2.9 bpw is the recommended sweet spot — an editorial recommendation only; there are no validated two-Spark results."
+      ]
+    },
+    "claimed_metrics": [
+      {
+        "by": "author",
+        "metric": "Top-1 agreement vs official FP8/FP4 release (pack card)",
+        "value": "93.19%",
+        "note": "Author-reported on the pack card; claimed, not independently validated. Source: https://huggingface.co/vcruz305/DSV4.1-Flash-1214-SAGE-REXL3-1.55bpw/blob/943a30c66b391db14b70bf01efdeffde23d45a90/README.md"
+      },
+      {
+        "by": "author",
+        "metric": "Mean KLD vs official FP8/FP4 release (pack card)",
+        "value": 0.0573,
+        "note": "Author-reported on the pack card; claimed, not independently validated. Source: https://huggingface.co/vcruz305/DSV4.1-Flash-1214-SAGE-REXL3-1.55bpw/blob/943a30c66b391db14b70bf01efdeffde23d45a90/README.md"
+      },
+      {
+        "by": "author",
+        "metric": "Per-category top-1 agreement (pack card)",
+        "value": "96.50% code, 96.22% reasoning, 95.61% math, 86.36% prose/narrative",
+        "note": "Author-reported on the pack card; claimed, not independently validated. Source: https://huggingface.co/vcruz305/DSV4.1-Flash-1214-SAGE-REXL3-1.55bpw/blob/943a30c66b391db14b70bf01efdeffde23d45a90/README.md"
+      },
+      {
+        "by": "author",
+        "metric": "Pack size on disk (upstream recipe)",
+        "value": "298.3 GiB (109.4 GiB GPU weights + 188.9 GiB NVMe Engram tables)",
+        "note": "Author-reported; claimed. Source: https://github.com/vcruz305/DeepSeek-V4.1-Flash-1214-SAGE-REXL3-recipe/blob/c03c45fb9b008ee2e8105eaa5155320e91827129/README.md. Upstream speed figures were measured on pre-v0.1.5 builds and are omitted here."
+      }
+    ]
   }
 ]

@@ -161,6 +161,57 @@ export type RunMedia = {
   provenance?: RunMediaProvenance | null;
 };
 
+/** A RealMark task flagged for major word corruption (expected-word overlap). */
+export type RealmarkCorruptedTask = {
+  task_id: string;
+  expected_word_overlap_pct: number;
+};
+
+/** A recorded RealMark score from another configuration, shown for context only. */
+export type RealmarkComparison = {
+  label: string;
+  score: number;
+  grade?: string | null;
+  edit_match_pct?: number | null;
+  tasks_completed?: number | null;
+  tasks_total?: number | null;
+  source_url?: string | null;
+  notes?: string | null;
+};
+
+/** Structured RealMark harness record. Scores stay single-sourced in `measurements`. */
+export type RunRealmark = {
+  harness_version: string;
+  status: "complete" | "provisional_partial" | "aborted";
+  /** Harness-reported validity flag (e.g. valid: false for partial runs). */
+  valid?: boolean | null;
+  score_status?: string | null;
+  warmup_valid?: boolean | null;
+  reasoning_effort?: string | null;
+  tasks_total?: number | null;
+  tasks_completed?: number | null;
+  tasks_passed_exact?: number | null;
+  tasks_failed?: number | null;
+  tasks_unfinished?: number | null;
+  /** Exact task accuracy (0–1), distinct from the word/edit match in measurements. */
+  task_accuracy?: number | null;
+  responses?: number | null;
+  api_errors?: number | null;
+  cancelled_requests?: number | null;
+  scored_duration_s?: number | null;
+  peak_scored_context_tokens?: number | null;
+  /** Context tokens reached when the run stopped (e.g. memory guardrail trip). */
+  context_stop_tokens?: number | null;
+  memory_guardrail_gib?: number | null;
+  mem_available_before_gib?: number | null;
+  mem_available_at_stop_gib?: number | null;
+  prefix_cache_hit_share_pct?: number | null;
+  thinking_share_pct?: number | null;
+  corrupted_tasks?: RealmarkCorruptedTask[] | null;
+  comparisons?: RealmarkComparison[] | null;
+  notes?: string | null;
+};
+
 export type BenchmarkRun = {
   id: string;
   recipe_id: string;
@@ -207,6 +258,8 @@ export type BenchmarkRun = {
   };
   /** Run-level caveats and telemetry that don't fit the structured fields. */
   notes?: string | null;
+  /** Structured RealMark harness record; scores stay single-sourced in measurements. */
+  realmark?: RunRealmark | null;
   /** Original images published with the run (harness charts, screenshots). */
   media?: RunMedia[] | null;
 };

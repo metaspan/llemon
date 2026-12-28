@@ -258,6 +258,24 @@
     ]
   },
   {
+    "id": "deepseek-v4-1-flash-1214",
+    "name": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "family": "DeepSeek-V4",
+    "architecture": "MoE: 552B total, 16B active during decode / 8B during prefill, plus ~189 GiB external BF16 Engram lookup tables",
+    "params_total_b": 552,
+    "params_active_b": 16,
+    "hf_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "license": null,
+    "versions": [
+      {
+        "version": "vcruz305/DSV4.1-Flash-1214-SAGE-REXL3-1.55bpw@943a30c66b391db14b70bf01efdeffde23d45a90",
+        "checkpoint": "vcruz305/DSV4.1-Flash-1214-SAGE-REXL3-1.55bpw",
+        "precision_note": "SAGE mixed-precision EXL3 1.55 bpw pack for REXL3 (default base variant, not DEFUSED); base model revision 1589ebaa; 15,360 experts resident, ~188.9 GiB unquantized BF16 Engram tables served from local NVMe via O_DIRECT",
+        "hf_url": "https://huggingface.co/vcruz305/DSV4.1-Flash-1214-SAGE-REXL3-1.55bpw/tree/943a30c66b391db14b70bf01efdeffde23d45a90"
+      }
+    ]
+  },
+  {
     "id": "muse-glimmer-1-5-30b",
     "name": "meta-models/Muse-Glimmer-1.5-30B",
     "family": "Muse Glimmer",

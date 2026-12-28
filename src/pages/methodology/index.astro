@@ -28,7 +28,8 @@ const suiteRows = benchmarks.map((suite) => ({
       <h1>Methodology</h1>
       <p class="hero-lead">
         LLemon is a quality gate first, speed board second. Author marketing numbers never enter Tier 1
-        ranking. Every measured run pins exact upstream versions — and earns a lemon rating.
+        ranking. Every measured run pins exact upstream versions; lemon ratings are editorial calls made
+        after we review a run, not an automatic output of measurement.
       </p>
     </section>
 
@@ -49,7 +50,10 @@ const suiteRows = benchmarks.map((suite) => ({
       <ol>
         <li>
           <strong>Tier 1 — Measured + Quality Pass.</strong> Primary verified run must pass the quality bar
-          (reasoning / code / CoT). Ranked; resident daily driver called out when designated.
+          (the 10-item reasoning / code / CoT gate, or — where that gate was never run — a recognized
+          quality benchmark measured on DGX Spark, currently MMLU 5-shot, shown with its actual score and
+          any subset caveat, e.g. a 50-per-subject subset is labeled as such and not treated as full-suite
+          comparable). Ranked; resident daily driver called out when designated.
         </li>
         <li>
           <strong>Tier 2 — Measured Fail / Untested.</strong> We measured it and it failed the gate, or it
@@ -78,8 +82,10 @@ const suiteRows = benchmarks.map((suite) => ({
         <li><strong>128 GB headroom.</strong> Peak memory vs the unified envelope — room for co-resident services matters.</li>
       </ul>
       <p>
-        Watchlist / unmeasured entries show <em>Unrated · Watchlist</em> until we have a primary verified run.
-        Author claims never feed the lemon score.
+        Watchlist entries show <em>Unrated · Watchlist</em>; measured or evaluated entries that are not yet
+        reviewed show plain <em>Unrated</em>. Ratings come from editorial review, not automatically from
+        measurement — an unreviewed measured run stays unrated until we score it. Author claims never feed
+        the lemon score.
       </p>
     </div>
 
@@ -153,11 +159,12 @@ const suiteRows = benchmarks.map((suite) => ({
       <p>
         <span class="badge badge-verified">Verified</span> rows come from our own measurements in
         <code class="mono">data/runs.json</code>; each run states the hardware it was measured on.
-        <span class="badge badge-claim">Claim</span> metrics live only under
-        <code class="mono">claimed_metrics</code> on a recipe and are labeled <em>by: author</em>. Throughput
-        claims that include prompt time are annotated as not directly comparable to decode-only numbers.
-        Author claims that name a catalog suite (for example SparkModelBench) link to that suite’s metadata
-        but never populate <code class="mono">measurements[]</code>.
+        Author claims are always attributed: a claim that names a catalog suite is stored in
+        <code class="mono">measurements[]</code> with <code class="mono">provenance: "claimed"</code> and a
+        <code class="mono">source_url</code> link to the author's post, and recipe-level
+        <code class="mono">claimed_metrics</code> are labeled <em>by: author</em>. Throughput claims that
+        include prompt time are annotated as not directly comparable to decode-only numbers. Claims are
+        rendered separately from validated measurements and never enter Tier 1 ranking or lemon ratings.
       </p>
     </div>
 

@@ -8,6 +8,8 @@ import QuantBadge from "./QuantBadge.astro";
 import {
   DEFAULT_QUALITY_METRIC,
   formatMeasurementScore,
+  gateFallbackLabel,
+  gateFallbackMeasurement,
   measurementFor,
   qualityScoreLabel,
 } from "../lib/data";
@@ -62,6 +64,7 @@ const { rows, ranked = true, emptyMessage = "No entries in this tier." } = Astro
               }
             }
             const defaultMeas = measurementFor(run, DEFAULT_QUALITY_METRIC, "validated");
+            const gateFallbackLabel_ = gateFallbackLabel(gateFallbackMeasurement(run));
             return (
               <tr
                 data-title={row.recipe.title.toLowerCase()}
@@ -71,6 +74,7 @@ const { rows, ranked = true, emptyMessage = "No entries in this tier." } = Astro
                 data-scores={JSON.stringify(scores)}
                 data-gate-pass={row.qualityPass ? "1" : "0"}
                 data-reasoning={run?.quality.reasoning_10 ?? ""}
+                data-quality-fallback={gateFallbackLabel_ ?? undefined}
               >
                 {ranked && <td class="mono muted col-rank">{i + 1}</td>}
                 <td>
@@ -115,7 +119,10 @@ const { rows, ranked = true, emptyMessage = "No entries in this tier." } = Astro
                   <AuthorLink author={row.author} />
                 </td>
                 <td>
-                  <LemonRating rating={row.recipe.editorial.rating_lemons} />
+                  <LemonRating
+                    rating={row.recipe.editorial.rating_lemons}
+                    unratedLabel={status === "watchlist" ? "Unrated · Watchlist" : "Unrated"}
+                  />
                 </td>
                 <td>
                   <VersionBadges
@@ -145,10 +152,10 @@ const { rows, ranked = true, emptyMessage = "No entries in this tier." } = Astro
                 <td class="mono quality-metric-cell">
                   {run ? (
                     <>
-                      <span data-quality-score>
+                      <span data-quality-score class={defaultMeas ? undefined : "muted"}>
                         {defaultMeas
                           ? formatMeasurementScore(defaultMeas)
-                          : "Not measured"}
+                          : gateFallbackLabel_ ?? "Not measured"}
                       </span>
                       <div class="muted" style="font-size:0.72rem;margin-top:0.2rem" data-quality-gate-summary>
                         Gate {qualityScoreLabel(run)}
